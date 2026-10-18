@@ -28,6 +28,7 @@ function App() {
     setCart([...cart, product]);
   }
 
+  /*Calculating the total price of items in the cart*/
   const cartTotal = cart.reduce((total, product) => total + product.price, 0);
 
   return (
@@ -44,6 +45,7 @@ function App() {
         ))}
       </ul>
 
+      {/*Display cart items*/}
       <h2>Your cart</h2>
       <ul>
         {cart.map((product, index) => (
@@ -53,6 +55,7 @@ function App() {
           </li>
         ))}
       </ul>
+      {/*Display total price*/}
       <p>
         <strong>Total: ${cartTotal.toFixed(2)}</strong>
       </p>
