@@ -3,6 +3,8 @@ import { useState } from "react";
 function App() {
   const [cart, setCart] = useState([]);
 
+  const [receiptWidth, setReceiptWidth] = useState("80mm");
+
   const products = [
     {
       id: 1,
@@ -159,7 +161,23 @@ function App() {
 
       <div className="receipt">
         {receipt && (
-          <section>
+          <section
+            style={{
+              width: receiptWidth,
+              maxWidth: "100%",
+              boxSizing: "border-box",
+            }}
+          >
+            <label>
+              Receipt size
+              <select
+                value={receiptWidth}
+                onChange={(event) => setReceiptWidth(event.target.value)}
+              >
+                <option value="58mm">58 mm</option>
+                <option value="80mm">80 mm</option>
+              </select>
+            </label>
             <h2>Receipt</h2>
             <p>Customer: {receipt.customer}</p>
 
