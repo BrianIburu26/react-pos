@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 function App() {
-  const [cart, setCart] = useState(0);
+  const [cart, setCart] = useState([]);
 
   const products = [
     {
@@ -24,6 +24,12 @@ function App() {
     },
   ];
 
+  function addToCart(product) {
+    setCart([...cart, product]);
+  }
+
+  const cartTotal = cart.reduce((total, product) => total + product.price, 0);
+
   return (
     <main>
       <h2>Products</h2>
@@ -33,11 +39,23 @@ function App() {
             <h3>{product.name}</h3>
             <p>Price: ${product.price}</p>
             <p>{product.description}</p>
-            <button onClick={() => setCart(cart + 1)}>Add to Cart</button>
+            <button onClick={() => addToCart(product)}>Add to Cart</button>
           </li>
         ))}
       </ul>
-      <p>Cart: {cart}</p>
+
+      <h2>Your cart</h2>
+      <ul>
+        {cart.map((product, index) => (
+          <li key={index}>
+            <h3>{product.name}</h3>
+            <p>Price: ${product.price}</p>
+          </li>
+        ))}
+      </ul>
+      <p>
+        <strong>Total: ${cartTotal.toFixed(2)}</strong>
+      </p>
     </main>
   );
 }
