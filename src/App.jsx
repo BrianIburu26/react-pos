@@ -24,6 +24,7 @@ function App() {
     },
   ];
 
+  /*Function to add products to the cart*/
   function addToCart(product) {
     const productAlreadyInCart = cart.find(
       (cartProduct) => cartProduct.id === product.id,
@@ -52,41 +53,102 @@ function App() {
     }
   }
 
+  /*Function to remove products from the cart*/
+  function removeFromCart(productId) {
+    const updatedCart = cart.filter(
+      (cartProduct) => cartProduct.id !== productId,
+    );
+    setCart(updatedCart);
+  }
+
+  function decreaseQuantity(productId) {
+    const updatedCart = cart
+      .map((product) => {
+        if (product.id === productId) {
+          return {
+            ...product,
+            quantity: product.quantity - 1,
+          };
+        }
+        return product;
+      })
+      .filter((product) => product.quantity > 0);
+
+    setCart(updatedCart);
+  }
+
   /*Calculating the total price of items in the cart*/
   const cartTotal = cart.reduce(
     (total, product) => total + product.price * product.quantity,
     0,
   );
 
+  function handleCheckOut() {
+    if (cart.length === 0) {
+      alert(
+        "Your cart is empty. Please add items to the cart before checking out.",
+      );
+      return;
+    }
+
+    // Proceed with checkout logic here
+    alert(
+      `Thank you for your purchase, ${customerName || "Walk in Customer"}!`,
+    );
+    setCart([]); // Clear the cart after checkout
+  }
+
+  const [customerName, setCustomerName] = useState("");
+
   return (
     <main>
-      <h2>Products</h2>
-      <ul>
-        {products.map((product) => (
-          <li key={product.id}>
-            <h3>{product.name}</h3>
-            <p>Price: ${product.price}</p>
-            <p>{product.description}</p>
-            <button onClick={() => addToCart(product)}>Add to Cart</button>
-          </li>
-        ))}
-      </ul>
+      <div className="customer-name">
+        <h2>Welcome, {customerName || "Walk in Customer"}!</h2>
+        <input
+          type="text"
+          placeholder="Enter your name"
+          value={customerName}
+          onChange={(e) => setCustomerName(e.target.value)}
+        />
+      </div>
+
+      <div className="Products">
+        <h2>Products</h2>
+        <ul>
+          {products.map((product) => (
+            <li key={product.id}>
+              <h3>{product.name}</h3>
+              <p>Price: Ksh {product.price}</p>
+              <p>{product.description}</p>
+              <button onClick={() => addToCart(product)}>Add to Cart</button>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       {/*Display cart items*/}
-      <h2>Your cart</h2>
-      <ul>
-        {cart.map((product, index) => (
-          <li key={index}>
-            <h3>{product.name}</h3>
-            <p>Price: ${product.price}</p>
-            <p>Quantity: {product.quantity}</p>
-          </li>
-        ))}
-      </ul>
-      {/*Display total price*/}
-      <p>
-        <strong>Total: ${cartTotal.toFixed(2)}</strong>
-      </p>
+      <div className="cart">
+        <h2>Your cart</h2>
+        <ul>
+          {cart.map((product, index) => (
+            <li key={index}>
+              <h3>{product.name}</h3>
+              <p>Price: Ksh {product.price}</p>
+              <p>Quantity: {product.quantity}</p>
+              <button onClick={() => removeFromCart(product.id)}>Remove</button>
+              <button onClick={() => decreaseQuantity(product.id)}>
+                Decrease Quantity
+              </button>
+            </li>
+          ))}
+        </ul>
+        {/*Display total price*/}
+        <p>
+          <strong>Total: ${cartTotal.toFixed(2)}</strong>
+        </p>
+      </div>
+
+      <button onClick={handleCheckOut}>Checkout</button>
     </main>
   );
 }
