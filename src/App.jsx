@@ -25,11 +25,38 @@ function App() {
   ];
 
   function addToCart(product) {
-    setCart([...cart, product]);
+    const productAlreadyInCart = cart.find(
+      (cartProduct) => cartProduct.id === product.id,
+    );
+
+    if (productAlreadyInCart) {
+      const updatedCart = cart.map((cartProduct) => {
+        if (cartProduct.id === product.id) {
+          return {
+            ...cartProduct,
+            quantity: cartProduct.quantity + 1,
+          };
+        }
+
+        return cartProduct;
+      });
+
+      setCart(updatedCart);
+    } else {
+      const newCartProduct = {
+        ...product,
+        quantity: 1,
+      };
+
+      setCart([...cart, newCartProduct]);
+    }
   }
 
   /*Calculating the total price of items in the cart*/
-  const cartTotal = cart.reduce((total, product) => total + product.price, 0);
+  const cartTotal = cart.reduce(
+    (total, product) => total + product.price * product.quantity,
+    0,
+  );
 
   return (
     <main>
@@ -52,6 +79,7 @@ function App() {
           <li key={index}>
             <h3>{product.name}</h3>
             <p>Price: ${product.price}</p>
+            <p>Quantity: {product.quantity}</p>
           </li>
         ))}
       </ul>
