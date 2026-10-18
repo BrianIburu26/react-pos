@@ -83,6 +83,8 @@ function App() {
     0,
   );
 
+  const [receipt, setReceipt] = useState(null);
+
   function handleCheckOut() {
     if (cart.length === 0) {
       alert(
@@ -92,10 +94,15 @@ function App() {
     }
 
     // Proceed with checkout logic here
-    alert(
-      `Thank you for your purchase, ${customerName || "Walk in Customer"}!`,
-    );
-    setCart([]); // Clear the cart after checkout
+    setReceipt({
+      customer: customerName || "Walk-in customer",
+      products: [...cart],
+      total: cartTotal,
+    });
+
+    /*Clear the cart and customer name after checkout*/
+    setCart([]);
+    setCustomerName("");
   }
 
   const [customerName, setCustomerName] = useState("");
@@ -118,7 +125,7 @@ function App() {
           {products.map((product) => (
             <li key={product.id}>
               <h3>{product.name}</h3>
-              <p>Price: Ksh {product.price}</p>
+              <p>Price: Ksh {product.price.toFixed(2)}</p>
               <p>{product.description}</p>
               <button onClick={() => addToCart(product)}>Add to Cart</button>
             </li>
@@ -133,7 +140,7 @@ function App() {
           {cart.map((product, index) => (
             <li key={index}>
               <h3>{product.name}</h3>
-              <p>Price: Ksh {product.price}</p>
+              <p>Price: Ksh {product.price.toFixed(2)}</p>
               <p>Quantity: {product.quantity}</p>
               <button onClick={() => removeFromCart(product.id)}>Remove</button>
               <button onClick={() => decreaseQuantity(product.id)}>
@@ -144,11 +151,32 @@ function App() {
         </ul>
         {/*Display total price*/}
         <p>
-          <strong>Total: ${cartTotal.toFixed(2)}</strong>
+          <strong>Total: KSh {cartTotal.toFixed(2)}</strong>
         </p>
       </div>
 
       <button onClick={handleCheckOut}>Checkout</button>
+
+      <div className="receipt">
+        {receipt && (
+          <section>
+            <h2>Receipt</h2>
+            <p>Customer: {receipt.customer}</p>
+
+            <ul>
+              {receipt.products.map((product) => (
+                <li key={product.id}>
+                  {product.name} —{" "}
+                  {(product.quantity * product.price).toFixed(2)}
+                  {" = "}KSh {(product.quantity * product.price).toFixed(2)}
+                </li>
+              ))}
+            </ul>
+
+            <p>Total: KSh {receipt.total.toFixed(2)}</p>
+          </section>
+        )}
+      </div>
     </main>
   );
 }
