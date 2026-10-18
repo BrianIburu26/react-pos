@@ -148,6 +148,9 @@ function App() {
               <button onClick={() => decreaseQuantity(product.id)}>
                 Decrease Quantity
               </button>
+              <button onClick={() => addToCart(product)}>
+                Increase Quantity
+              </button>
             </li>
           ))}
         </ul>
