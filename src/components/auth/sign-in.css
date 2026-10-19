@@ -50,3 +50,10 @@
   font-weight: 600;
   cursor: pointer;
 }
+.sign-in-section .password-toggle {
+  justify-self: start;
+  margin-top: 0;
+  padding: 0;
+  background: transparent;
+  color: #078ba6;
+}
