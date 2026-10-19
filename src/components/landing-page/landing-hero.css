@@ -1,0 +1,56 @@
+.landing-hero {
+  min-height: 480px;
+  padding: 72px 8%;
+  background-color: #f1f7f9;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.landing-eyebrow {
+  color: #078ba6;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.landing-hero h1 {
+  max-width: 700px;
+  margin: 12px 0;
+  color: #123642;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1.05;
+}
+
+.landing-hero > p:not(.landing-eyebrow) {
+  max-width: 540px;
+  color: #5d7077;
+  line-height: 1.6;
+}
+
+.landing-primary-button {
+  margin-top: 20px;
+  padding: 12px 18px;
+  border-radius: 8px;
+  background-color: #078ba6;
+  color: white;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.landing-primary-button:hover {
+  background-color: #06758d;
+}
+
+@media (max-width: 600px) {
+  .landing-hero {
+    min-height: 400px;
+    padding: 48px 24px;
+  }
+
+  .landing-hero h1 {
+    font-size: 2.6rem;
+  }
+}

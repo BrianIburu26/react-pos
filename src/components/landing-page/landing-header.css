@@ -1,0 +1,35 @@
+.landing-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  box-sizing: border-box;
+  z-index: 100;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 5%;
+  background: white;
+  border-bottom: 1px solid #e5ecef;
+}
+
+.landing-brand {
+  color: #083746;
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.landing-sign-in {
+  padding: 9px 16px;
+  border-radius: 8px;
+  background: #078ba6;
+  color: white;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.landing-sign-in:hover {
+  background: #06758d;
+}
