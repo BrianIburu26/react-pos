@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./App.css";
 
 function App() {
   const [cart, setCart] = useState([]);
@@ -95,19 +96,41 @@ function App() {
       return;
     }
 
+    const receiptNumber = `R-${String(nextReceiptNumber).padStart(4, "0")}`;
+
     // Proceed with checkout logic here
     setReceipt({
       customer: customerName || "Walk-in customer",
       products: [...cart],
       total: cartTotal,
+      date: new Date(),
+      receiptNumber,
     });
 
+    setNextReceiptNumber((currentNumber) => currentNumber + 1);
     /*Clear the cart and customer name after checkout*/
     setCart([]);
     setCustomerName("");
   }
 
   const [customerName, setCustomerName] = useState("");
+
+  function printReceipt() {
+    if (!receipt) {
+      alert("No receipt to print. Please checkout first.");
+      return;
+    }
+
+    window.print();
+  }
+
+  const business = {
+    name: "Brayo Electronics",
+    phone: "+254719204530",
+    email: "brianiburu2024@gmail.com",
+  };
+
+  const [nextReceiptNumber, setNextReceiptNumber] = useState(1);
 
   return (
     <main>
@@ -148,9 +171,7 @@ function App() {
               <button onClick={() => decreaseQuantity(product.id)}>
                 Decrease Quantity
               </button>
-              <button onClick={() => addToCart(product)}>
-                Increase Quantity
-              </button>
+              <button onClick={() => addToCart(product)}>Add Item</button>
             </li>
           ))}
         </ul>
@@ -163,6 +184,16 @@ function App() {
       <button onClick={handleCheckOut}>Checkout</button>
 
       <div className="receipt">
+        <label htmlFor="receipt-width">Receipt Width: </label>
+        <select
+          id="receipt-width"
+          value={receiptWidth}
+          onChange={(e) => setReceiptWidth(e.target.value)}
+        >
+          <option value="58mm">58 mm</option>
+          <option value="80mm">80 mm</option>
+        </select>
+
         {receipt && (
           <section
             style={{
@@ -171,11 +202,18 @@ function App() {
               boxSizing: "border-box",
             }}
           >
+            <header className="receipt-header">
+              <h2>{business.name}</h2>
+              <p>{business.phone} </p>
+              <p>{business.email} </p>
+              <p>Receipt Number: {receipt.receiptNumber} </p>
+            </header>
+
             <label>
               Receipt size
               <select
                 value={receiptWidth}
-                onChange={(event) => setReceiptWidth(event.target.value)}
+                onChange={(e) => setReceiptWidth(e.target.value)}
               >
                 <option value="58mm">58 mm</option>
                 <option value="80mm">80 mm</option>
@@ -184,17 +222,32 @@ function App() {
             <h2>Receipt</h2>
             <p>Customer: {receipt.customer}</p>
 
-            <ul>
-              {receipt.products.map((product) => (
-                <li key={product.id}>
-                  {product.name} —{" "}
-                  {(product.quantity * product.price).toFixed(2)}
-                  {" = "}KSh {(product.quantity * product.price).toFixed(2)}
-                </li>
-              ))}
-            </ul>
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Qty</th>
+                  <th>Price</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {receipt.products.map((product) => (
+                  <tr key={product.id}>
+                    <td>{product.name}</td>
+                    <td>{product.quantity}</td>
+                    <td>KSh {product.price.toFixed(2)}</td>
+                    <td>KSh {(product.price * product.quantity).toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
 
             <p>Total: KSh {receipt.total.toFixed(2)}</p>
+            <p>Date of transaction: {receipt.date.toLocaleString("en-ke")} </p>
+
+            <button onClick={printReceipt}>Print receipt</button>
           </section>
         )}
       </div>
