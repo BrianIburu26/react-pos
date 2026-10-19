@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./sign-in.css";
 
-function SignIn() {
+function SignIn({ onCreateAccount }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -9,13 +9,11 @@ function SignIn() {
 
   function handleSubmit(e) {
     e.preventDefault();
-    setMessage(
-      `The sign-in form received ${email}. Login will be connected later.`,
-    );
+    setMessage("Form received. Real sign-in will be connected later.");
   }
 
   return (
-    <section id="sign-in" className="sign-in-section">
+    <section id="sign-in-form" className="sign-in-section">
       <h2>Sign in to your workspace</h2>
       <p>Enter your account details to continue.</p>
 
@@ -47,8 +45,18 @@ function SignIn() {
 
         <button type="submit">Sign in</button>
       </form>
+      <p className="auth-switch-copy">
+        New to Counter POS?{" "}
+        <button className="auth-switch" type="button" onClick={onCreateAccount}>
+          Create an account
+        </button>
+      </p>
 
-      <p>{message}</p>
+      {message && (
+        <p className="sign-in-message" role="status">
+          {message}
+        </p>
+      )}
     </section>
   );
 }

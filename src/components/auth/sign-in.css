@@ -57,3 +57,161 @@
   background: transparent;
   color: #078ba6;
 }
+.sign-in-message {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background-color: #e8f7fb;
+  color: #075d70;
+}
+.password-strength-track {
+  width: 100%;
+  height: 8px;
+  margin: 10px 0 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: #e2eaed;
+}
+
+.password-strength-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f2b84b, #078ba6, #14804a);
+  transition: width 200ms ease;
+}
+
+.password-strength-text {
+  margin: 0;
+  color: #5d7077;
+  font-size: 0.85rem;
+}
+.password-rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.password-rule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #71838b;
+  font-size: 0.85rem;
+}
+
+.password-rule span {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  place-items: center;
+  border: 1px solid #cbd9de;
+  border-radius: 50%;
+  color: #71838b;
+  font-size: 0.75rem;
+}
+
+.password-rule.passed {
+  color: #14804a;
+}
+
+.password-rule.passed span {
+  border-color: #88d6ad;
+  background-color: #e8f7ef;
+  color: #14804a;
+}
+
+@media (max-width: 480px) {
+  .password-rules {
+    grid-template-columns: 1fr;
+  }
+}
+.password-strength-fill {
+  height: 100%;
+  border-radius: inherit;
+  background-color: #d2dbe0;
+  transition:
+    width 200ms ease,
+    background-color 200ms ease;
+}
+
+.password-strength-fill.weak {
+  background-color: #d85c5c;
+}
+
+.password-strength-fill.medium {
+  background-color: #e6a52e;
+}
+
+.password-strength-fill.strong {
+  background-color: #14804a;
+}
+
+.password-strength-text.weak {
+  color: #c64f4f;
+}
+
+.password-strength-text.medium {
+  color: #ad7105;
+}
+
+.password-strength-text.strong {
+  color: #14804a;
+}
+.auth-switch-copy {
+  margin-top: 18px;
+  color: #5d7077;
+  text-align: center;
+}
+
+.sign-in-section .auth-switch {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #078ba6;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sign-in-section .password-toggle {
+  justify-self: start;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: #078ba6;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sign-in-section select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd9de;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #123642;
+  font: inherit;
+}
+.sign-in-section textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 90px;
+  padding: 12px;
+  border: 1px solid #cbd9de;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #123642;
+  font: inherit;
+  resize: vertical;
+}
+
+.sign-in-section textarea:focus,
+.sign-in-section select:focus {
+  border-color: #078ba6;
+  outline: 3px solid rgb(7 139 166 / 15%);
+}
