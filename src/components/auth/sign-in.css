@@ -1,0 +1,52 @@
+.sign-in-section {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 460px;
+  margin: 64px auto;
+  padding: 32px;
+  border: 1px solid #e2eaed;
+  border-radius: 16px;
+  background-color: #ffffff;
+  box-shadow: 0 12px 32px rgb(18 54 66 / 8%);
+}
+
+.sign-in-section h2 {
+  margin-top: 0;
+  color: #123642;
+}
+
+.sign-in-section form {
+  display: grid;
+  gap: 10px;
+}
+
+.sign-in-section label {
+  color: #34515b;
+  font-weight: 600;
+}
+
+.sign-in-section input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd9de;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.sign-in-section input:focus {
+  border-color: #078ba6;
+  outline: 3px solid rgb(7 139 166 / 15%);
+}
+
+.sign-in-section button {
+  margin-top: 10px;
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  background-color: #078ba6;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

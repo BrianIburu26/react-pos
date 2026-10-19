@@ -1,3 +1,48 @@
-function SignIn() {}
+import { useState } from "react";
+import "./sign-in.css";
+
+function SignIn() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    setMessage(
+      `The sign-in form received ${email}. Login will be connected later.`,
+    );
+  }
+
+  return (
+    <section id="sign-in" className="sign-in-section">
+      <h2>Sign in to your workspace</h2>
+      <p>Enter your account details to continue.</p>
+
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+
+        <label htmlFor="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+
+        <button type="submit">Sign in</button>
+      </form>
+
+      <p>{message}</p>
+    </section>
+  );
+}
 
 export default SignIn;
