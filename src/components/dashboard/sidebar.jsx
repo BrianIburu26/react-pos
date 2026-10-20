@@ -10,16 +10,19 @@ import {
 } from "lucide-react";
 
 const menuItems = [
-  { label: "Dashboard", Icon: LayoutDashboard, active: true },
-  { label: "Sales & POS", Icon: ShoppingCart },
-  { label: "Inventory", Icon: Package },
-  { label: "Customers", Icon: UsersRound },
-  { label: "Expenses", Icon: Wallet },
-  { label: "Reports", Icon: ChartNoAxesCombined },
-  { label: "Settings", Icon: Settings },
+  { id: "dashboard", label: "Dashboard", Icon: LayoutDashboard },
+  { id: "sales", label: "Sales & POS", Icon: ShoppingCart },
+  { id: "inventory", label: "Inventory", Icon: Package },
+  { id: "customers", label: "Customers", Icon: UsersRound },
+  { id: "expenses", label: "Expenses", Icon: Wallet },
+  { id: "reports", label: "Reports", Icon: ChartNoAxesCombined },
+  { id: "settings", label: "Settings", Icon: Settings },
 ];
+import { useState } from "react";
 
 function Sidebar(prop) {
+  const [activeItem, setActiveItem] = useState("dashboard");
+
   return (
     <aside className="dashboard-sidebar">
       <div className="dashboard-brand">
@@ -33,17 +36,19 @@ function Sidebar(prop) {
       <p className="dashboard-section-label">WORKSPACE</p>
 
       <nav className="dashboard-nav" aria-label="Main navigation">
-        {menuItems.map(({ label, Icon, active }) => (
-          <div
-            key={label}
-            className={`dashboard-nav-item ${active ? "active" : ""}`}
-            aria-current={active ? "page" : undefined}
+        {menuItems.map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            type="button"
+            className={`dashboard-nav-item ${activeItem === id ? "active" : ""}`}
+            onClick={() => setActiveItem(id)}
+            aria-current={activeItem === id ? "page" : undefined}
           >
             <span className="dashboard-nav-icon">
               <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
             </span>
             <span>{label}</span>
-          </div>
+          </button>
         ))}
       </nav>
 

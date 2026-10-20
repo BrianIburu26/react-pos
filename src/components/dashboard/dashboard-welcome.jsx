@@ -3,7 +3,7 @@ function DashboardWelcome(prop) {
     <div>
       <header className="dashboard-topbar">
         <span>Counter POS</span>
-        <span className="dashboard-topbar-account">Workspace owner</span>
+        <span className="dashboard-topbar-account">{prop.username} </span>
       </header>
 
       <section className="dashboard-welcome">
