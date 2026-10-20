@@ -1,18 +1,60 @@
 .sign-in-section {
   box-sizing: border-box;
-  width: 100%;
-  max-width: 460px;
-  margin: 64px auto;
-  padding: 32px;
-  border: 1px solid #e2eaed;
-  border-radius: 16px;
-  background-color: #ffffff;
-  box-shadow: 0 12px 32px rgb(18 54 66 / 8%);
+  width: min(460px, calc(100% - 32px));
+  margin: clamp(36px, 8vh, 80px) auto 40px;
+  padding: clamp(24px, 5vw, 36px);
+  border: 1px solid var(--pos-border);
+  border-radius: 22px;
+  background: var(--pos-surface);
+  color: var(--pos-ink);
+  box-shadow: 0 18px 50px rgb(11 46 58 / 10%);
 }
 
-.sign-in-section h2 {
-  margin-top: 0;
-  color: #123642;
+.sign-in-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 38px;
+  color: var(--pos-navy);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.sign-in-logo {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--pos-teal);
+  color: white;
+  box-shadow: 0 8px 18px rgb(11 145 165 / 22%);
+}
+
+.sign-in-intro {
+  margin-bottom: 26px;
+}
+
+.sign-in-eyebrow {
+  margin: 0 0 8px;
+  color: var(--pos-teal-dark);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sign-in-intro h2 {
+  margin: 0;
+  color: var(--pos-navy);
+  font-size: clamp(1.6rem, 5vw, 2rem);
+  letter-spacing: -0.03em;
+}
+
+.sign-in-intro > p:last-child {
+  margin: 10px 0 0;
+  color: var(--pos-muted);
+  line-height: 1.6;
 }
 
 .sign-in-section form {
@@ -21,75 +63,145 @@
 }
 
 .sign-in-section label {
-  color: #34515b;
+  margin-top: 8px;
+  color: var(--pos-ink);
+  font-size: 0.92rem;
   font-weight: 600;
 }
 
 .sign-in-section input {
   box-sizing: border-box;
   width: 100%;
-  padding: 12px;
-  border: 1px solid #cbd9de;
-  border-radius: 8px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--pos-border);
+  border-radius: 10px;
+  background: var(--pos-surface);
+  color: var(--pos-ink);
   font: inherit;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.sign-in-section input::placeholder {
+  color: var(--pos-muted);
+  opacity: 0.75;
 }
 
 .sign-in-section input:focus {
-  border-color: #078ba6;
-  outline: 3px solid rgb(7 139 166 / 15%);
+  border-color: var(--pos-teal);
+  outline: 3px solid rgb(11 145 165 / 14%);
 }
 
-.sign-in-section button {
-  margin-top: 10px;
-  padding: 12px;
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 76px;
+}
+
+.sign-in-section .password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  margin: 0;
+  padding: 6px 8px;
+  transform: translateY(-50%);
   border: 0;
-  border-radius: 8px;
-  background-color: #078ba6;
-  color: white;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--pos-teal-dark);
   font: inherit;
-  font-weight: 600;
+  font-size: 0.85rem;
+  font-weight: 700;
   cursor: pointer;
 }
-.sign-in-section .password-toggle {
-  justify-self: start;
-  margin-top: 0;
-  padding: 0;
-  background: transparent;
-  color: #078ba6;
-}
-.sign-in-message {
-  margin-top: 16px;
-  padding: 12px 14px;
-  border-radius: 8px;
-  background-color: #e8f7fb;
-  color: #075d70;
-}
-.password-strength-track {
-  width: 100%;
-  height: 8px;
-  margin: 10px 0 6px;
-  overflow: hidden;
-  border-radius: 999px;
-  background-color: #e2eaed;
+
+.sign-in-section .password-toggle:hover,
+.sign-in-section .auth-switch:hover {
+  color: var(--pos-navy);
+  text-decoration: underline;
 }
 
-.password-strength-fill {
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #f2b84b, #078ba6, #14804a);
-  transition: width 200ms ease;
+.sign-in-section .sign-in-submit {
+  min-height: 50px;
+  margin-top: 14px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--pos-teal);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgb(11 145 165 / 20%);
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease;
 }
 
-.password-strength-text {
+.sign-in-section .sign-in-submit:hover {
+  transform: translateY(-1px);
+  background: var(--pos-teal-dark);
+}
+
+.sign-in-section button:focus-visible {
+  outline: 3px solid var(--pos-teal);
+  outline-offset: 3px;
+}
+
+.auth-switch-copy {
+  margin: 24px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--pos-border);
+  color: var(--pos-muted);
+  font-size: 0.92rem;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.sign-in-section .auth-switch {
   margin: 0;
-  color: #5d7077;
-  font-size: 0.85rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--pos-teal-dark);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sign-in-message {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border: 1px solid rgb(11 145 165 / 18%);
+  border-radius: 10px;
+  background: rgb(11 145 165 / 8%);
+  color: var(--pos-teal-dark);
+  line-height: 1.5;
+}
+
+.sign-in-section input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--pos-surface, #ffffff) inset;
+  -webkit-text-fill-color: var(--pos-ink, #18323b);
+}
+
+@media (max-width: 480px) {
+  .sign-in-section {
+    margin-top: 24px;
+    border-radius: 18px;
+  }
+
+  .sign-in-brand {
+    margin-bottom: 30px;
+  }
 }
 .password-rules {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px 14px;
-  margin: 4px 0;
+  margin: 8px 0;
   padding: 0;
   list-style: none;
 }
@@ -98,8 +210,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #71838b;
-  font-size: 0.85rem;
+  color: var(--pos-muted, #6b7d84);
+  font-size: 0.88rem;
 }
 
 .password-rule span {
@@ -108,9 +220,8 @@
   height: 20px;
   flex: 0 0 20px;
   place-items: center;
-  border: 1px solid #cbd9de;
+  border: 1px solid var(--pos-border, #dce5e8);
   border-radius: 50%;
-  color: #71838b;
   font-size: 0.75rem;
 }
 
@@ -120,34 +231,39 @@
 
 .password-rule.passed span {
   border-color: #88d6ad;
-  background-color: #e8f7ef;
-  color: #14804a;
+  background: #e8f7ef;
 }
 
-@media (max-width: 480px) {
-  .password-rules {
-    grid-template-columns: 1fr;
-  }
+.password-strength-track {
+  width: 100%;
+  height: 8px;
+  margin: 4px 0 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--pos-border, #dce5e8);
 }
+
 .password-strength-fill {
   height: 100%;
   border-radius: inherit;
-  background-color: #d2dbe0;
+  background: #d85c5c;
   transition:
     width 200ms ease,
     background-color 200ms ease;
 }
 
-.password-strength-fill.weak {
-  background-color: #d85c5c;
-}
-
 .password-strength-fill.medium {
-  background-color: #e6a52e;
+  background: #e6a52e;
 }
 
 .password-strength-fill.strong {
-  background-color: #14804a;
+  background: #14804a;
+}
+
+.password-strength-text {
+  margin: 0 0 8px;
+  color: var(--pos-muted, #6b7d84);
+  font-size: 0.88rem;
 }
 
 .password-strength-text.weak {
@@ -161,57 +277,166 @@
 .password-strength-text.strong {
   color: #14804a;
 }
-.auth-switch-copy {
-  margin-top: 18px;
-  color: #5d7077;
-  text-align: center;
+
+@media (max-width: 480px) {
+  .password-rules {
+    grid-template-columns: 1fr;
+  }
 }
 
-.sign-in-section .auth-switch {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #078ba6;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
+.sign-in-section.business-setup-section {
+  width: min(820px, calc(100% - 32px));
+  max-width: 820px;
 }
-.sign-in-section .password-toggle {
-  justify-self: start;
-  margin: 0;
-  padding: 0;
-  background: transparent;
-  color: #078ba6;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
+
+.business-setup-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
 }
-.sign-in-section select {
+
+.business-field {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+
+.business-field-full,
+.business-submit {
+  grid-column: 1 / -1;
+}
+
+.business-setup-form input,
+.business-setup-form select,
+.business-setup-form textarea {
   box-sizing: border-box;
   width: 100%;
-  padding: 12px;
-  border: 1px solid #cbd9de;
-  border-radius: 8px;
-  background-color: #ffffff;
-  color: #123642;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--pos-border);
+  border-radius: 10px;
+  background: var(--pos-surface);
+  color: var(--pos-ink);
   font: inherit;
 }
-.sign-in-section textarea {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 90px;
-  padding: 12px;
-  border: 1px solid #cbd9de;
-  border-radius: 8px;
-  background-color: #ffffff;
-  color: #123642;
-  font: inherit;
+
+.business-setup-form textarea {
+  min-height: 100px;
   resize: vertical;
 }
 
-.sign-in-section textarea:focus,
-.sign-in-section select:focus {
-  border-color: #078ba6;
-  outline: 3px solid rgb(7 139 166 / 15%);
+.business-setup-form input:focus,
+.business-setup-form select:focus,
+.business-setup-form textarea:focus {
+  border-color: var(--pos-teal);
+  outline: 3px solid rgb(11 145 165 / 14%);
+}
+
+.business-submit {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.business-review {
+  margin-top: 28px;
+  padding: 22px;
+  border: 1px solid var(--pos-border);
+  border-radius: 16px;
+  background: var(--pos-page);
+}
+
+.business-review-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.business-review-heading h3 {
+  margin: 0;
+  color: var(--pos-navy);
+}
+
+.business-review-heading .sign-in-eyebrow {
+  margin-bottom: 4px;
+}
+
+.business-review-check {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 13px;
+  background: #e8f7ef;
+  color: #14804a;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.business-review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.business-review-item {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--pos-border);
+  border-radius: 11px;
+  background: var(--pos-surface);
+}
+
+.business-review-item span {
+  color: var(--pos-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.business-review-item strong {
+  overflow-wrap: anywhere;
+  color: var(--pos-ink);
+  font-weight: 600;
+}
+
+.business-review-full {
+  grid-column: 1 / -1;
+}
+
+.business-edit-button {
+  margin-top: 16px;
+  padding: 10px 15px;
+  border: 1px solid var(--pos-border);
+  border-radius: 9px;
+  background: var(--pos-surface);
+  color: var(--pos-navy);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.business-edit-button:hover {
+  border-color: var(--pos-teal);
+  color: var(--pos-teal-dark);
+}
+
+@media (max-width: 600px) {
+  .business-setup-form,
+  .business-review-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .business-field-full,
+  .business-submit,
+  .business-review-full {
+    grid-column: auto;
+  }
+
+  .business-review {
+    padding: 16px;
+  }
 }

@@ -22,14 +22,22 @@
 }
 
 .landing-sign-in {
-  padding: 9px 16px;
-  border-radius: 8px;
-  background: #078ba6;
-  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 10px;
+  color: var(--pos-teal-dark);
   font-weight: 600;
   text-decoration: none;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
 }
 
-.landing-sign-in:hover {
-  background: #06758d;
+.landing-sign-in:hover,
+.landing-sign-in:focus-visible {
+  background: var(--pos-teal);
+  color: var(--pos-surface);
 }

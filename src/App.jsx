@@ -1,27 +1,38 @@
-import LandingHeader from "./components/landing-page/landing-header.jsx";
-import LandingHero from "./components/landing-page/landing-hero.jsx";
-import LandingFeatures from "./components/landing-page/landing-features.jsx";
+import { Routes, Route, useNavigate } from "react-router-dom";
+import LandingPage from "./components/landing-page/landing-page.jsx";
 import SignIn from "./components/auth/sign-in.jsx";
 import AccountRegistration from "./components/auth/registration.jsx";
-import BusinessStup from "./components/business-setup/business-setup.jsx";
-import { useState } from "react";
+import BusinessSetup from "./components/business-setup/business-setup.jsx";
+import Dashboard from "./components/dashboard/dashboard.jsx";
 
 function App() {
-  const [showRegistration, setShowRegistration] = useState(false);
+  const navigate = useNavigate();
+
   return (
     <main>
-      <LandingHeader />
-      <LandingHero />
-      <LandingFeatures />
-      <div id="sign-in">
-        {showRegistration ? (
-          <AccountRegistration onSignIn={() => setShowRegistration(false)} />
-        ) : (
-          <SignIn onCreateAccount={() => setShowRegistration(true)} />
-        )}
-      </div>
-      <BusinessStup />
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+
+        <Route
+          path="/login"
+          element={<SignIn onCreateAccount={() => navigate("/register")} />}
+        />
+
+        <Route
+          path="/register"
+          element={
+            <AccountRegistration
+              onSignIn={() => navigate("/login")}
+              onRegistrationComplete={() => navigate("/business")}
+            />
+          }
+        />
+
+        <Route path="/business" element={<BusinessSetup />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+      </Routes>
     </main>
   );
 }
+
 export default App;

@@ -14,37 +14,59 @@ function SignIn({ onCreateAccount }) {
 
   return (
     <section id="sign-in-form" className="sign-in-section">
-      <h2>Sign in to your workspace</h2>
-      <p>Enter your account details to continue.</p>
+      <div className="sign-in-brand">
+        <span className="sign-in-logo" aria-hidden="true">
+          CP
+        </span>
+        <span>Counter POS</span>
+      </div>
+
+      <div className="sign-in-intro">
+        <p className="sign-in-eyebrow">Workspace access</p>
+        <h2>Sign in to your workspace</h2>
+        <p>Enter your account details to continue.</p>
+      </div>
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="email">Email</label>
         <input
           id="email"
           type="email"
+          placeholder="you@business.com"
+          autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
         />
 
         <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          type={showPassword ? "text" : "password"}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        <button
-          className="password-toggle"
-          type="button"
-          onClick={() => setShowPassword(!showPassword)}
-        >
-          {showPassword ? "Hide password" : "Show password"}
-        </button>
+        <div className="password-field">
+          <input
+            id="password"
+            type={showPassword ? "text" : "password"}
+            placeholder="Enter your password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
 
-        <button type="submit">Sign in</button>
+          <button
+            className="password-toggle"
+            type="button"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            onClick={() => setShowPassword(!showPassword)}
+          >
+            {showPassword ? "Hide" : "Show"}
+          </button>
+        </div>
+
+        <button className="sign-in-submit" type="submit">
+          Sign in
+        </button>
       </form>
+
       <p className="auth-switch-copy">
         New to Counter POS?{" "}
         <button className="auth-switch" type="button" onClick={onCreateAccount}>

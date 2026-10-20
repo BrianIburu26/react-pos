@@ -1,4 +1,5 @@
 import "./landing-hero.css";
+import { Link } from "react-router-dom";
 
 function LandingHero() {
   return (
@@ -12,9 +13,9 @@ function LandingHero() {
         workspace.
       </p>
 
-      <a className="landing-primary-button" href="#sign-in">
+      <Link className="landing-primary-button" to="/register">
         Create a business workspace
-      </a>
+      </Link>
     </section>
   );
 }

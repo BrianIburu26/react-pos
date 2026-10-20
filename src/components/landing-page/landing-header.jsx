@@ -1,4 +1,5 @@
 import "./landing-header.css";
+import { Link } from "react-router-dom";
 
 function LandingHeader() {
   return (
@@ -7,9 +8,9 @@ function LandingHeader() {
         Counter POS
       </a>
 
-      <a className="landing-sign-in" href="#login">
+      <Link className="landing-sign-in" to="/login">
         Sign in
-      </a>
+      </Link>
     </header>
   );
 }

@@ -1,7 +1,7 @@
 import "./sign-in.css";
 import { useState } from "react";
 
-function AccountRegistration({ onSignIn }) {
+function AccountRegistration({ onSignIn, onRegistrationComplete }) {
   /* Declaring Variable*/
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -9,7 +9,7 @@ function AccountRegistration({ onSignIn }) {
   const [message, setMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [showConfirmPassword, setShowConfirmPassword] = useState("");
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   /*Generating the password rules to be used in our system*/
   const passwordRules = [
     {
@@ -57,29 +57,41 @@ function AccountRegistration({ onSignIn }) {
 
   function handleRegister(e) {
     e.preventDefault();
+
     if (!allPasswordRulesPassed) {
       setMessage("Please meet all password requirements.");
       return;
     }
+
     if (password !== confirmPassword) {
       setMessage("Passwords do not match.");
       return;
     }
-    setMessage(
-      `Your details are ready, ${fullName} email, ${email}. Account creation comes later.`,
-    );
+
+    onRegistrationComplete();
   }
 
   return (
     <section id="create-account" className="sign-in-section">
-      <h2>Create your account</h2>
-      <p>Start by entering your personal account details.</p>
+      <div className="sign-in-brand">
+        <span className="sign-in-logo" aria-hidden="true">
+          CP
+        </span>
+        <span>Counter POS</span>
+      </div>
+
+      <div className="sign-in-intro">
+        <p className="sign-in-eyebrow">Create your workspace</p>
+        <h2>Create your account</h2>
+        <p>Enter your personal account details to get started.</p>
+      </div>
 
       <form onSubmit={handleRegister}>
         <label htmlFor="full-name">Full name</label>
         <input
           id="full-name"
           type="text"
+          autoComplete="name"
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
           required
@@ -89,20 +101,34 @@ function AccountRegistration({ onSignIn }) {
         <input
           id="register-email"
           type="email"
+          autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
         />
 
         <label htmlFor="register-password">Password</label>
-        <input
-          id="register-password"
-          type={showPassword ? "text" : "password"}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          minLength={8}
-          required
-        />
+        <div className="password-field">
+          <input
+            id="register-password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            minLength={8}
+            required
+          />
+          <button
+            className="password-toggle"
+            type="button"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            onClick={() => setShowPassword(!showPassword)}
+          >
+            {showPassword ? "Hide" : "Show"}
+          </button>
+        </div>
+
         <ul className="password-rules">
           {passwordRules.map((rule) => (
             <li
@@ -114,9 +140,10 @@ function AccountRegistration({ onSignIn }) {
             </li>
           ))}
         </ul>
+
         <div className="password-strength-track">
           <div
-            className="password-strength-fill"
+            className={`password-strength-fill ${strengthClass}`}
             style={{ width: `${strengthPercent}%` }}
           />
         </div>
@@ -125,34 +152,37 @@ function AccountRegistration({ onSignIn }) {
           Password strength: {strengthLabel} ({passedRuleCount} of{" "}
           {passwordRules.length} rules)
         </p>
-        <button
-          className="password-toggle"
-          type="button"
-          onClick={() => setShowPassword(!showPassword)}
-        >
-          {showPassword ? "Hide password" : "Show password"}
-        </button>
 
         <label htmlFor="confirm-password">Confirm password</label>
-        <input
-          id="confirm-password"
-          type={showConfirmPassword ? "text" : "password"}
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          required
-        />
-        <button
-          className="password-toggle"
-          type="button"
-          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-        >
-          {showConfirmPassword
-            ? "Hide Confirmation password"
-            : "Show Confirmation password"}
-        </button>
+        <div className="password-field">
+          <input
+            id="confirm-password"
+            type={showConfirmPassword ? "text" : "password"}
+            autoComplete="new-password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            required
+          />
+          <button
+            className="password-toggle"
+            type="button"
+            aria-label={
+              showConfirmPassword
+                ? "Hide confirmation password"
+                : "Show confirmation password"
+            }
+            aria-pressed={showConfirmPassword}
+            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+          >
+            {showConfirmPassword ? "Hide" : "Show"}
+          </button>
+        </div>
 
-        <button type="submit">Create account</button>
+        <button className="sign-in-submit" type="submit">
+          Create account
+        </button>
       </form>
+
       <p className="auth-switch-copy">
         Already have an account?{" "}
         <button className="auth-switch" type="button" onClick={onSignIn}>

@@ -1,0 +1,26 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+:root {
+  --pos-teal: #0b91a5;
+  --pos-teal-dark: #087486;
+  --pos-navy: #0b2e3a;
+  --pos-ink: #18323b;
+  --pos-muted: #6b7d84;
+  --pos-page: #f4f7f8;
+  --pos-surface: #ffffff;
+  --pos-border: #dce5e8;
+  --pos-radius: 16px;
+}
+body {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  min-height: 100vh;
+}

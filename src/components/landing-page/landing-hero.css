@@ -1,16 +1,23 @@
 .landing-hero {
-  min-height: 480px;
-  padding: 72px 8%;
-  background-color: #f1f7f9;
+  min-height: clamp(480px, calc(100vh - 72px), 720px);
+  padding: clamp(56px, 8vw, 96px) clamp(24px, 8vw, 120px);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
+  background:
+    radial-gradient(
+      circle at 88% 20%,
+      rgb(11 145 165 / 12%),
+      transparent 26rem
+    ),
+    var(--pos-page);
 }
 
 .landing-eyebrow {
-  color: #078ba6;
-  font-size: 0.8rem;
+  margin: 0 0 12px;
+  color: var(--pos-teal-dark);
+  font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -18,39 +25,60 @@
 
 .landing-hero h1 {
   max-width: 700px;
-  margin: 12px 0;
-  color: #123642;
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  line-height: 1.05;
+  margin: 0;
+  color: var(--pos-navy);
+  font-size: clamp(2.7rem, 6vw, 5rem);
+  letter-spacing: -0.04em;
+  line-height: 1.04;
 }
 
 .landing-hero > p:not(.landing-eyebrow) {
   max-width: 540px;
-  color: #5d7077;
-  line-height: 1.6;
+  margin: 20px 0 0;
+  color: var(--pos-muted);
+  font-size: 1.05rem;
+  line-height: 1.7;
 }
 
 .landing-primary-button {
-  margin-top: 20px;
-  padding: 12px 18px;
-  border-radius: 8px;
-  background-color: #078ba6;
-  color: white;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  margin-top: 28px;
+  padding: 0 22px;
+  border-radius: 12px;
+  background: var(--pos-teal);
+  color: var(--pos-surface);
+  font-weight: 700;
   text-decoration: none;
+  box-shadow: 0 10px 24px rgb(11 145 165 / 20%);
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .landing-primary-button:hover {
-  background-color: #06758d;
+  background: var(--pos-teal-dark);
+  transform: translateY(-2px);
+}
+
+.landing-primary-button:focus-visible {
+  outline: 3px solid var(--pos-navy);
+  outline-offset: 3px;
 }
 
 @media (max-width: 600px) {
   .landing-hero {
-    min-height: 400px;
-    padding: 48px 24px;
+    min-height: 420px;
+    padding: 56px 24px;
   }
 
   .landing-hero h1 {
-    font-size: 2.6rem;
+    font-size: clamp(2.6rem, 12vw, 3.6rem);
+  }
+
+  .landing-hero > p:not(.landing-eyebrow) {
+    font-size: 1rem;
   }
 }
