@@ -1,8 +1,5 @@
 import Sidebar from "./sidebar";
-import DashboardSummary from "./summary";
-import DashboardProfit from "./dashboard-profit";
-import DashboardInsights from "./dashboard-insights";
-import DashboardWelcome from "./dashboard-welcome";
+import DashboardHome from "./dashboard-home";
 
 function Dashboard() {
   return (
@@ -10,10 +7,7 @@ function Dashboard() {
       <Sidebar username="Brian" />
 
       <main className="dashboard-main">
-        <DashboardWelcome username="Brian" />
-        <DashboardSummary />
-        <DashboardProfit />
-        <DashboardInsights />
+        <DashboardHome />
       </main>
     </div>
   );

@@ -18,11 +18,8 @@ const menuItems = [
   { id: "reports", label: "Reports", Icon: ChartNoAxesCombined },
   { id: "settings", label: "Settings", Icon: Settings },
 ];
-import { useState } from "react";
 
 function Sidebar(prop) {
-  const [activeItem, setActiveItem] = useState("dashboard");
-
   return (
     <aside className="dashboard-sidebar">
       <div className="dashboard-brand">
@@ -40,9 +37,9 @@ function Sidebar(prop) {
           <button
             key={id}
             type="button"
-            className={`dashboard-nav-item ${activeItem === id ? "active" : ""}`}
-            onClick={() => setActiveItem(id)}
-            aria-current={activeItem === id ? "page" : undefined}
+            className={`dashboard-nav-item ${prop.activeItem === id ? "active" : ""}`}
+            onClick={() => prop.onNavigate(id)}
+            aria-current={prop.activeItem === id ? "page" : undefined}
           >
             <span className="dashboard-nav-icon">
               <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
