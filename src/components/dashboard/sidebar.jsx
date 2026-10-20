@@ -1,45 +1,47 @@
 import "./dashboard.css";
-import {
-  LayoutDashboard,
-  ShoppingCart,
-  Package,
-  UsersRound,
-  Wallet,
-  ChartNoAxesCombined,
-  Settings,
-} from "lucide-react";
+import dashboardNavigation from "./dashboard-navigation";
+import { X } from "lucide-react";
 
-const menuItems = [
-  { id: "dashboard", label: "Dashboard", Icon: LayoutDashboard },
-  { id: "sales", label: "Sales & POS", Icon: ShoppingCart },
-  { id: "inventory", label: "Inventory", Icon: Package },
-  { id: "customers", label: "Customers", Icon: UsersRound },
-  { id: "expenses", label: "Expenses", Icon: Wallet },
-  { id: "reports", label: "Reports", Icon: ChartNoAxesCombined },
-  { id: "settings", label: "Settings", Icon: Settings },
-];
+function Sidebar({ activeItem, onNavigate, username, isOpen, onClose }) {
+  const firstInitial = username ? username.charAt(0).toUpperCase() : "U";
 
-function Sidebar(prop) {
   return (
-    <aside className="dashboard-sidebar">
+    <aside
+      id="main-navigation"
+      className={`dashboard-sidebar ${isOpen ? "is-open" : ""}`}
+    >
       <div className="dashboard-brand">
         <span className="dashboard-brand-mark">CP</span>
+
         <div>
           <strong>Counter POS</strong>
           <small>Point of sale</small>
         </div>
+
+        <button
+          className="dashboard-sidebar-close"
+          type="button"
+          aria-label="Close navigation"
+          onClick={onClose}
+        >
+          <X size={20} aria-hidden="true" />
+        </button>
       </div>
 
       <p className="dashboard-section-label">WORKSPACE</p>
 
       <nav className="dashboard-nav" aria-label="Main navigation">
-        {menuItems.map(({ id, label, Icon }) => (
+        {dashboardNavigation.map(({ id, label, Icon, path }) => (
           <button
             key={id}
             type="button"
-            className={`dashboard-nav-item ${prop.activeItem === id ? "active" : ""}`}
-            onClick={() => prop.onNavigate(id)}
-            aria-current={prop.activeItem === id ? "page" : undefined}
+            aria-label={label}
+            aria-current={activeItem === id ? "page" : undefined}
+            data-tooltip={label}
+            className={`dashboard-nav-item ${
+              activeItem === id ? "active" : ""
+            }`}
+            onClick={() => onNavigate(path)}
           >
             <span className="dashboard-nav-icon">
               <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
@@ -50,13 +52,14 @@ function Sidebar(prop) {
       </nav>
 
       <div className="dashboard-sidebar-account">
-        <span className="dashboard-avatar">U</span>
+        <span className="dashboard-avatar">{firstInitial}</span>
         <div>
-          <strong>{prop.username} </strong>
+          <strong>{username}</strong>
           <small>Signed in</small>
         </div>
       </div>
     </aside>
   );
 }
+
 export default Sidebar;

@@ -4,6 +4,7 @@ import SignIn from "./components/auth/sign-in.jsx";
 import AccountRegistration from "./components/auth/registration.jsx";
 import BusinessSetup from "./components/business-setup/business-setup.jsx";
 import Dashboard from "./components/dashboard/dashboard.jsx";
+import dashboardNavigation from "./components/dashboard/dashboard-navigation.js";
 
 function App() {
   const navigate = useNavigate();
@@ -29,8 +30,9 @@ function App() {
         />
 
         <Route path="/business" element={<BusinessSetup />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/inventory" element={<Dashboard />} />
+        {dashboardNavigation.map(({ path }) => (
+          <Route key={path} path={path} element={<Dashboard />} />
+        ))}
       </Routes>
     </main>
   );
