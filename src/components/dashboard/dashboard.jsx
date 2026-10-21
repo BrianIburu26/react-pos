@@ -1,10 +1,8 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { Menu } from "lucide-react";
-
+import DashboardHeader from "./dashboard-components/dashboard-header";
 import Sidebar from "./sidebar/sidebar";
-import DashboardHome from "./dashboard-components/dashboard-home";
-import Inventory from "../inventory/inventory";
+import DashboardRoute from "./dashboard-components/dashboard-route";
 import dashboardNavigation from "./dashboard-navigation";
 
 function Dashboard() {
@@ -49,47 +47,16 @@ function Dashboard() {
       )}
 
       <main className="dashboard-main">
-        <header className="dashboard-topbar">
-          <div className="dashboard-topbar-controls">
-            <button
-              className="dashboard-mobile-menu"
-              type="button"
-              aria-controls="main-navigation"
-              aria-expanded={isSidebarOpen}
-              aria-label="Open navigation"
-              onClick={() => setIsSidebarOpen(true)}
-            >
-              <Menu aria-hidden="true" />
-            </button>
-
-            <button
-              className="dashboard-desktop-toggle"
-              type="button"
-              aria-controls="main-navigation"
-              aria-expanded={!isSidebarCollapsed}
-              aria-label={
-                isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"
-              }
-              title={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-              onClick={() => setIsSidebarCollapsed((collapsed) => !collapsed)}
-            >
-              <Menu aria-hidden="true" />
-            </button>
-          </div>
-
-          <strong className="dashboard-topbar-title">Counter POS</strong>
-          <span className="dashboard-topbar-account">{username}</span>
-        </header>
-
-        {activePage.id === "dashboard" && <DashboardHome />}
-        {activePage.id === "inventory" && <Inventory />}
-
-        {activePage.id !== "dashboard" && activePage.id !== "inventory" && (
-          <section className="dashboard-panel">
-            <h2>{activePage.label}</h2>
-            <p>We’ll build this section together.</p>
-          </section>
-        )}
+        <DashboardHeader
+          username={username}
+          isSidebarOpen={isSidebarOpen}
+          isSidebarCollapsed={isSidebarCollapsed}
+          onOpenSidebar={() => setIsSidebarOpen(true)}
+          onToggleSidebar={() =>
+            setIsSidebarCollapsed((collapsed) => !collapsed)
+          }
+        />
+        <DashboardRoute activePage={activePage} />
       </main>
     </div>
   );

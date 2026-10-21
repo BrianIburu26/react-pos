@@ -1,0 +1,45 @@
+import { Menu } from "lucide-react";
+
+function DashboardHeader({
+  username,
+  isSidebarOpen,
+  isSidebarCollapsed,
+  onOpenSidebar,
+  onToggleSidebar,
+}) {
+  return (
+    <header className="dashboard-topbar">
+      <div className="dashboard-topbar-controls">
+        <button
+          className="dashboard-mobile-menu"
+          type="button"
+          aria-controls="main-navigation"
+          aria-expanded={isSidebarOpen}
+          aria-label="Open navigation"
+          onClick={onOpenSidebar}
+        >
+          <Menu aria-hidden="true" />
+        </button>
+
+        <button
+          className="dashboard-desktop-toggle"
+          type="button"
+          aria-controls="main-navigation"
+          aria-expanded={!isSidebarCollapsed}
+          aria-label={
+            isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"
+          }
+          title={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          onClick={onToggleSidebar}
+        >
+          <Menu aria-hidden="true" />
+        </button>
+      </div>
+
+      <strong className="dashboard-topbar-title">Counter POS</strong>
+      <span className="dashboard-topbar-account">{username}</span>
+    </header>
+  );
+}
+
+export default DashboardHeader;
