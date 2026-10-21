@@ -2,11 +2,11 @@ import { useState } from "react";
 import InventoryHeader from "./inventory-components/inventory-header";
 import InventoryList from "./inventory-components/inventory-list";
 import InventoryDialogs from "./inventory-components/inventory-dialogs";
-
-import { initialProducts } from "./inventory-products";
+import useInventoryProducts from "./inventory-components/inventory-const-data";
 
 function Inventory() {
-  const [products, setProducts] = useState(initialProducts);
+  const { products, addProduct, updateProduct, removeProduct } =
+    useInventoryProducts();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [productToEdit, setProductToEdit] = useState(null);
   const [productToDelete, setProductToDelete] = useState(null);
@@ -44,34 +44,9 @@ function Inventory() {
     setProductToEdit(null);
   }
 
-  function handleAddProduct(newProduct) {
-    setProducts((currentProducts) => [...currentProducts, newProduct]);
-    closeProductDialog();
-  }
-
-  function handleUpdateProduct(updatedProduct) {
-    setProducts((currentProducts) =>
-      currentProducts.map((product) =>
-        product.id === updatedProduct.id ? updatedProduct : product,
-      ),
-    );
-
-    closeProductDialog();
-  }
-
   function handleRequestEdit(product) {
     setIsFormOpen(false);
     setProductToEdit(product);
-  }
-
-  function handleConfirmDelete() {
-    if (!productToDelete) return;
-
-    setProducts((currentProducts) =>
-      currentProducts.filter((product) => product.id !== productToDelete.id),
-    );
-
-    setProductToDelete(null);
   }
   function handleItemsPerPageChange(newItemsPerPage) {
     setItemsPerPage(newItemsPerPage);
@@ -86,6 +61,23 @@ function Inventory() {
   function handleSearchChange(value) {
     setSearchTerm(value);
     setCurrentPage(1);
+  }
+
+  function handleAddProduct(newProduct) {
+    addProduct(newProduct);
+    closeProductDialog();
+  }
+
+  function handleUpdateProduct(updatedProduct) {
+    updateProduct(updatedProduct);
+    closeProductDialog();
+  }
+
+  function handleConfirmDelete() {
+    if (!productToDelete) return;
+
+    removeProduct(productToDelete.id);
+    setProductToDelete(null);
   }
 
   return (
