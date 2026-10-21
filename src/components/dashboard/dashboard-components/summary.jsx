@@ -1,4 +1,4 @@
-import { summaryCards } from "./dashboard-data.js";
+import { summaryCards } from "../dashboard-data.js";
 
 function DashboardSummary() {
   return (

@@ -2,8 +2,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Menu } from "lucide-react";
 
-import Sidebar from "./sidebar";
-import DashboardHome from "./dashboard-home";
+import Sidebar from "./sidebar/sidebar";
+import DashboardHome from "./dashboard-components/dashboard-home";
 import Inventory from "../inventory/inventory";
 import dashboardNavigation from "./dashboard-navigation";
 

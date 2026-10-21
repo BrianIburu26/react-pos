@@ -1,4 +1,4 @@
-import { profitItems } from "./dashboard-data";
+import { profitItems } from "../dashboard-data";
 function DashboardProfit() {
   return (
     <section className="dashboard-profit-card">
