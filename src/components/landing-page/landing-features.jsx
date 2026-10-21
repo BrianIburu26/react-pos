@@ -1,5 +1,3 @@
-import "./landing-features.css";
-
 const features = [
   {
     id: 1,

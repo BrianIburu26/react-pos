@@ -1,41 +1,52 @@
 import { useState } from "react";
 
-function ProductForm({ onAddProduct }) {
-  const [name, setName] = useState("");
-  const [category, setCategory] = useState("");
-  const [buyPrice, setBuyPrice] = useState("");
-  const [sellPrice, setSellPrice] = useState("");
-  const [stock, setStock] = useState("");
+function ProductForm({ product, onAddProduct, onUpdateProduct }) {
+  const isEditing = Boolean(product);
+
+  const [name, setName] = useState(product?.name ?? "");
+  const [category, setCategory] = useState(product?.category ?? "");
+  const [buyPrice, setBuyPrice] = useState(
+    product ? String(product.buyPrice ?? "") : "",
+  );
+  const [sellPrice, setSellPrice] = useState(
+    product ? String(product.sellPrice ?? "") : "",
+  );
+  const [stock, setStock] = useState(
+    product ? String(product.stock ?? "") : "",
+  );
 
   function handleSubmit(event) {
     event.preventDefault();
 
-    const id = Date.now();
+    const id = isEditing ? product.id : Date.now();
 
-    onAddProduct({
+    const productDetails = {
       id,
       name,
       category,
-      sku: `PRD-${id}`,
+      sku: isEditing ? product.sku : `PRD-${id}`,
       buyPrice: Number(buyPrice),
       sellPrice: Number(sellPrice),
       stock: Number(stock),
-    });
+    };
 
-    setName("");
-    setCategory("");
-    setBuyPrice("");
-    setSellPrice("");
-    setStock("");
+    if (isEditing) {
+      onUpdateProduct(productDetails);
+      return;
+    }
+
+    onAddProduct(productDetails);
   }
 
   return (
-    <form onSubmit={handleSubmit} className="product-form">
+    <form className="product-form" onSubmit={handleSubmit}>
       <label>
         Product name
         <input
+          type="text"
           value={name}
           onChange={(event) => setName(event.target.value)}
+          placeholder="e.g. Phone charger"
           required
         />
       </label>
@@ -43,8 +54,10 @@ function ProductForm({ onAddProduct }) {
       <label>
         Category
         <input
+          type="text"
           value={category}
           onChange={(event) => setCategory(event.target.value)}
+          placeholder="e.g. Accessories"
           required
         />
       </label>
@@ -85,7 +98,9 @@ function ProductForm({ onAddProduct }) {
         />
       </label>
 
-      <button type="submit">Add product</button>
+      <button type="submit">
+        {isEditing ? "Save changes" : "Add product"}
+      </button>
     </form>
   );
 }

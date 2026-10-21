@@ -1,4 +1,3 @@
-import "./landing-hero.css";
 import { Link } from "react-router-dom";
 
 function LandingHero() {

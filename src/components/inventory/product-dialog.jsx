@@ -1,18 +1,21 @@
 import { PackagePlus, X } from "lucide-react";
 import ProductForm from "./product-form";
 
-function ProductDialog({ onClose, onAddProduct }) {
+function ProductDialog({ product, onClose, onAddProduct, onUpdateProduct }) {
+  const isEditing = Boolean(product);
+
   return (
     <div
       className="product-dialog-backdrop"
-      onClick={onClose}
       role="presentation"
+      onClick={onClose}
     >
       <section
         className="product-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby="product-dialog-title"
+        aria-describedby="product-dialog-description"
         onClick={(event) => event.stopPropagation()}
       >
         <header className="product-dialog-header">
@@ -22,11 +25,20 @@ function ProductDialog({ onClose, onAddProduct }) {
             </span>
 
             <div>
-              <p>INVENTORY</p>
-              <h2 id="product-dialog-title">Add a new product</h2>
-              <span className="product-dialog-description">
-                Enter the product, pricing and stock details.
-              </span>
+              <p>{isEditing ? "EDIT PRODUCT" : "INVENTORY"}</p>
+
+              <h2 id="product-dialog-title">
+                {isEditing ? "Edit product" : "Add a new product"}
+              </h2>
+
+              <p
+                className="product-dialog-description"
+                id="product-dialog-description"
+              >
+                {isEditing
+                  ? "Update the product, pricing and stock details."
+                  : "Enter the product, pricing and stock details."}
+              </p>
             </div>
           </div>
 
@@ -40,7 +52,12 @@ function ProductDialog({ onClose, onAddProduct }) {
           </button>
         </header>
 
-        <ProductForm onAddProduct={onAddProduct} />
+        <ProductForm
+          key={product?.id ?? "new-product"}
+          product={product}
+          onAddProduct={onAddProduct}
+          onUpdateProduct={onUpdateProduct}
+        />
       </section>
     </div>
   );

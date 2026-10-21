@@ -1,18 +1,67 @@
 import { useState } from "react";
+import InventoryHeader from "./inventory-components/inventory-header";
+import InventoryList from "./inventory-components/inventory-list";
+import InventoryDialogs from "./inventory-components/inventory-dialogs";
 
-import DeleteProductDialog from "./delete-product-dialog";
-import InventoryTable from "./inventory-table";
 import { initialProducts } from "./inventory-products";
-import ProductDialog from "./product-dialog";
 
 function Inventory() {
   const [products, setProducts] = useState(initialProducts);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [productToEdit, setProductToEdit] = useState(null);
   const [productToDelete, setProductToDelete] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(5);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const normalizedSearchTerm = searchTerm.trim().toLowerCase();
+
+  const filteredProducts = products.filter((product) => {
+    const searchableText =
+      `${product.name} ${product.category} ${product.sku}`.toLowerCase();
+
+    return searchableText.includes(normalizedSearchTerm);
+  });
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredProducts.length / itemsPerPage),
+  );
+
+  const startIndex = (currentPage - 1) * itemsPerPage;
+
+  const visibleProducts = filteredProducts.slice(
+    startIndex,
+    startIndex + itemsPerPage,
+  );
+
+  const emptyMessage = searchTerm
+    ? "No products match your search."
+    : "No products yet. Add your first product.";
+
+  function closeProductDialog() {
+    setIsFormOpen(false);
+    setProductToEdit(null);
+  }
 
   function handleAddProduct(newProduct) {
     setProducts((currentProducts) => [...currentProducts, newProduct]);
+    closeProductDialog();
+  }
+
+  function handleUpdateProduct(updatedProduct) {
+    setProducts((currentProducts) =>
+      currentProducts.map((product) =>
+        product.id === updatedProduct.id ? updatedProduct : product,
+      ),
+    );
+
+    closeProductDialog();
+  }
+
+  function handleRequestEdit(product) {
     setIsFormOpen(false);
+    setProductToEdit(product);
   }
 
   function handleConfirmDelete() {
@@ -24,44 +73,52 @@ function Inventory() {
 
     setProductToDelete(null);
   }
+  function handleItemsPerPageChange(newItemsPerPage) {
+    setItemsPerPage(newItemsPerPage);
+    setCurrentPage(1);
+  }
+
+  function handleOpenAddProduct() {
+    setProductToEdit(null);
+    setIsFormOpen(true);
+  }
+
+  function handleSearchChange(value) {
+    setSearchTerm(value);
+    setCurrentPage(1);
+  }
 
   return (
     <section className="dashboard-panel inventory-panel">
-      <div className="dashboard-panel-heading">
-        <div>
-          <h2>Products &amp; stock</h2>
-          <p>Manage products, prices and stock levels.</p>
-        </div>
-
-        <button
-          className="inventory-add-button"
-          type="button"
-          aria-expanded={isFormOpen}
-          onClick={() => setIsFormOpen((isOpen) => !isOpen)}
-        >
-          {isFormOpen ? "Cancel" : "Add product"}
-        </button>
-      </div>
-
-      {isFormOpen && (
-        <ProductDialog
-          onClose={() => setIsFormOpen(false)}
-          onAddProduct={handleAddProduct}
-        />
-      )}
-
-      <InventoryTable
-        products={products}
-        onRequestDelete={setProductToDelete}
+      <InventoryHeader
+        onAddProduct={handleOpenAddProduct}
+        searchTerm={searchTerm}
+        onSearchChange={handleSearchChange}
       />
 
-      {productToDelete && (
-        <DeleteProductDialog
-          product={productToDelete}
-          onCancel={() => setProductToDelete(null)}
-          onConfirm={handleConfirmDelete}
-        />
-      )}
+      <InventoryDialogs
+        isFormOpen={isFormOpen}
+        productToEdit={productToEdit}
+        productToDelete={productToDelete}
+        onCloseProductDialog={closeProductDialog}
+        onAddProduct={handleAddProduct}
+        onUpdateProduct={handleUpdateProduct}
+        onCancelDelete={() => setProductToDelete(null)}
+        onConfirmDelete={handleConfirmDelete}
+      />
+
+      <InventoryList
+        products={visibleProducts}
+        totalProducts={products.length}
+        onRequestEdit={handleRequestEdit}
+        onRequestDelete={setProductToDelete}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        itemsPerPage={itemsPerPage}
+        onPageChange={setCurrentPage}
+        onItemsPerPageChange={handleItemsPerPageChange}
+        emptyMessage={emptyMessage}
+      />
     </section>
   );
 }

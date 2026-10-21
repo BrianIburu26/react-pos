@@ -1,4 +1,3 @@
-import "./landing-header.css";
 import { Link } from "react-router-dom";
 
 function LandingHeader() {

@@ -1,6 +1,7 @@
 import LandingFeatures from "./landing-features";
 import LandingHeader from "./landing-header";
 import LandingHero from "./landing-hero";
+import "./landing.css";
 
 function LandingPage() {
   return (

@@ -1,4 +1,9 @@
-function InventoryTable({ products, onRequestDelete }) {
+function InventoryTable({
+  products,
+  onRequestEdit,
+  onRequestDelete,
+  emptyMessage = "No products yet. Add your first product.",
+}) {
   return (
     <div className="inventory-table-wrap">
       <table className="inventory-table">
@@ -15,28 +20,45 @@ function InventoryTable({ products, onRequestDelete }) {
         </thead>
 
         <tbody>
-          {products.map((product) => (
-            <tr key={product.id}>
-              <td>{product.name}</td>
-              <td>{product.category}</td>
-              <td>{product.sku}</td>
-              <td>KSh {product.buyPrice.toLocaleString()}</td>
-              <td>KSh {product.sellPrice.toLocaleString()}</td>
-              <td>{product.stock}</td>
-              <td>
-                <button
-                  className="product-delete-button"
-                  type="button"
-                  onClick={() => onRequestDelete(product)}
-                >
-                  Delete
-                </button>
-              </td>
+          {products.length === 0 ? (
+            <tr>
+              <td colSpan="7">{emptyMessage}</td>
             </tr>
-          ))}
+          ) : (
+            products.map((product) => (
+              <tr key={product.id}>
+                <td>{product.name}</td>
+                <td>{product.category}</td>
+                <td>{product.sku}</td>
+                <td>KSh {Number(product.buyPrice).toFixed(2)}</td>
+                <td>KSh {Number(product.sellPrice).toFixed(2)}</td>
+                <td>{product.stock}</td>
+                <td>
+                  <div className="inventory-row-actions">
+                    <button
+                      type="button"
+                      className="product-edit-button"
+                      onClick={() => onRequestEdit(product)}
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      type="button"
+                      className="product-delete-button"
+                      onClick={() => onRequestDelete(product)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))
+          )}
         </tbody>
       </table>
     </div>
   );
 }
+
 export default InventoryTable;
