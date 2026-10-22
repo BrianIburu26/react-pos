@@ -1,4 +1,4 @@
-import { Menu } from "lucide-react";
+import { PanelLeftOpen, PanelLeftClose } from "lucide-react";
 
 function DashboardHeader({
   username,
@@ -18,7 +18,7 @@ function DashboardHeader({
           aria-label="Open navigation"
           onClick={onOpenSidebar}
         >
-          <Menu aria-hidden="true" />
+          <PanelLeftOpen aria-hidden="true" />
         </button>
 
         <button
@@ -32,7 +32,11 @@ function DashboardHeader({
           title={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           onClick={onToggleSidebar}
         >
-          <Menu aria-hidden="true" />
+          {isSidebarCollapsed ? (
+            <PanelLeftOpen aria-hidden="true" />
+          ) : (
+            <PanelLeftClose aria-hidden="true" />
+          )}
         </button>
       </div>
 

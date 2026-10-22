@@ -35,6 +35,8 @@ function Dashboard() {
         username={username}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
+        isCollapsed={isSidebarCollapsed}
+        onExpandSidebar={() => setIsSidebarCollapsed(false)}
       />
 
       {isSidebarOpen && (

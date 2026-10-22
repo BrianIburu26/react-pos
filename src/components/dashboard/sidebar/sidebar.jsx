@@ -9,9 +9,7 @@ function Sidebar({ activeItem, onNavigate, username, isOpen, onClose }) {
       id="main-navigation"
       className={`dashboard-sidebar ${isOpen ? "is-open" : ""}`}
     >
-      <div className="dashboard-brand">
-        <SidebarBrand onClose={onClose} />
-      </div>
+      <SidebarBrand onClose={onClose} />
 
       <nav className="dashboard-nav" aria-label="Main navigation">
         <SidebarNavigation activeItem={activeItem} onNavigate={onNavigate} />
