@@ -41,7 +41,6 @@ function Sales() {
             paymentMethod={paymentMethod}
             onPaymentMethodChange={setPaymentMethod}
             onCompleteSale={handleCompleteSale}
-            completedSale={completedSale}
             checkoutError={checkoutError}
           />
         </aside>

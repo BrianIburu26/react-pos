@@ -78,23 +78,48 @@ function SalesFunction({ initialProducts }) {
   const [completedSale, setCompletedSale] = useState(null);
   const [checkoutError, setCheckoutError] = useState("");
 
-  function handleCompleteSale() {
-    setCheckoutError("");
+  function makeReceiptNumber() {
+    const randomNumber = Math.floor(Math.random() * 10000);
 
-    if (cart.length === 0) {
-      setCheckoutError("Add a product before completing the sale.");
+    return `R-${String(randomNumber).padStart(4, "0")}`;
+  }
+
+  function handleCompleteSale() {
+    const saleItems = cart
+      .filter((item) => item.quantity > 0)
+      .map((item) => {
+        const unitPrice = Number(item.sellPrice);
+        const quantity = Number(item.quantity);
+
+        return {
+          id: item.id,
+          name: item.name,
+          quantity,
+          unitPrice,
+          lineTotal: Number((unitPrice * quantity).toFixed(2)),
+        };
+      });
+
+    if (saleItems.length === 0) {
+      setCheckoutError("Add a product to the sale before completing checkout.");
       return;
     }
 
-    setCompletedSale({
-      number: `S-${Date.now()}`,
-      items: cart.map((item) => ({ ...item })),
-      total: cartTotal,
-      paymentMethod,
-      completedAt: new Date().toLocaleString(),
-    });
+    const completedAt = new Date();
+    const total = Number(
+      saleItems.reduce((sum, item) => sum + item.lineTotal, 0).toFixed(2),
+    );
 
+    setCompletedSale({
+      receiptNumber: makeReceiptNumber(),
+      items: saleItems,
+      total,
+      paymentMethod,
+      customerName: "Walk-in customer",
+      completedAt: completedAt.toISOString(),
+    });
     setLineItems([createEmptyLine()]);
+    setCheckoutError("");
   }
 
   function handleCloseReceipt() {
