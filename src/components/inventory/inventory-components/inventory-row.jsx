@@ -3,6 +3,22 @@ import InventoryRowActions from "./inventory-row-actions";
 function InventoryRow({ product, onRequestEdit, onRequestDelete }) {
   return (
     <tr>
+      <td className="inventory-image-cell">
+        {product.imageUrl ? (
+          <img
+            className="inventory-product-image"
+            src={product.imageUrl}
+            alt=""
+          />
+        ) : (
+          <span
+            className="inventory-product-image-placeholder"
+            aria-hidden="true"
+          >
+            ▧
+          </span>
+        )}
+      </td>
       <td>{product.name}</td>
       <td>{product.category}</td>
       <td>{product.sku}</td>

@@ -15,6 +15,22 @@ function ProductForm({ product, onAddProduct, onUpdateProduct }) {
     product ? String(product.stock ?? "") : "",
   );
 
+  const [imageUrl, setImageUrl] = useState(product?.imageUrl ?? "");
+
+  function handleImageChange(event) {
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      setImageUrl(reader.result);
+    };
+
+    reader.readAsDataURL(file);
+  }
+
   function handleSubmit(event) {
     event.preventDefault();
 
@@ -24,10 +40,11 @@ function ProductForm({ product, onAddProduct, onUpdateProduct }) {
       id,
       name,
       category,
-      sku: isEditing ? product.sku : `PRD-${id}`,
+      sku: product ? product.sku : `PRD-${id}`,
       buyPrice: Number(buyPrice),
       sellPrice: Number(sellPrice),
       stock: Number(stock),
+      imageUrl,
     };
 
     if (isEditing) {
@@ -40,6 +57,45 @@ function ProductForm({ product, onAddProduct, onUpdateProduct }) {
 
   return (
     <form className="product-form" onSubmit={handleSubmit}>
+      <div className="product-image-picker">
+        <div className="product-image-preview-frame">
+          {imageUrl ? (
+            <img
+              src={imageUrl}
+              alt={`Preview of ${name || "product"}`}
+              className="product-image-preview"
+            />
+          ) : (
+            <div className="product-image-empty">
+              <span aria-hidden="true">▧</span>
+              <small>Image preview</small>
+            </div>
+          )}
+        </div>
+
+        <div className="product-image-picker-content">
+          <p className="product-image-eyebrow">PRODUCT PHOTO</p>
+          <h3>Product image</h3>
+          <p className="product-image-help">
+            Add a clear picture to help identify this product.
+          </p>
+
+          <label className="product-image-button" htmlFor="product-image">
+            {imageUrl ? "Change photo" : "Choose photo"}
+          </label>
+
+          <span className="product-image-types">JPG, PNG or WEBP</span>
+
+          <input
+            id="product-image"
+            className="product-image-file"
+            type="file"
+            accept="image/*"
+            onChange={handleImageChange}
+          />
+        </div>
+      </div>
+
       <label>
         Product name
         <input

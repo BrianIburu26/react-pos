@@ -2,6 +2,7 @@ function InventoryTableHeader() {
   return (
     <thead>
       <tr>
+        <th scope="col">Image</th>
         <th scope="col">Product</th>
         <th scope="col">Category</th>
         <th scope="col">SKU</th>
