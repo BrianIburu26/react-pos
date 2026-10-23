@@ -74,14 +74,46 @@ function SalesFunction({ initialProducts }) {
     0,
   );
 
+  const [paymentMethod, setPaymentMethod] = useState("cash");
+  const [completedSale, setCompletedSale] = useState(null);
+  const [checkoutError, setCheckoutError] = useState("");
+
+  function handleCompleteSale() {
+    setCheckoutError("");
+
+    if (cart.length === 0) {
+      setCheckoutError("Add a product before completing the sale.");
+      return;
+    }
+
+    setCompletedSale({
+      number: `S-${Date.now()}`,
+      items: cart.map((item) => ({ ...item })),
+      total: cartTotal,
+      paymentMethod,
+      completedAt: new Date().toLocaleString(),
+    });
+
+    setLineItems([createEmptyLine()]);
+  }
+
+  function handleCloseReceipt() {
+    setCompletedSale(null);
+  }
+
   return {
     cart,
     cartTotal,
-    createEmptyLine,
+    lineItems,
+    paymentMethod,
+    setPaymentMethod,
+    completedSale,
+    checkoutError,
     handleAddLine,
     handleChangeLine,
     handleRemoveLine,
-    lineItems,
+    handleCompleteSale,
+    handleCloseReceipt,
   };
 }
 

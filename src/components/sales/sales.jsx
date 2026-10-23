@@ -3,15 +3,22 @@ import SalesHeader from "./sales-components/sales-header";
 import SalesLayout from "./sales-components/sales-layout";
 import SalesCart from "./sales-components/sales-cart";
 import SalesFunction from "./sales-components/sales-functions";
+import SalesReceipt from "./sales-components/sales-receipt";
 
 function Sales() {
   const {
     cart,
     cartTotal,
     lineItems,
+    paymentMethod,
+    setPaymentMethod,
+    completedSale,
+    checkoutError,
     handleAddLine,
     handleChangeLine,
     handleRemoveLine,
+    handleCompleteSale,
+    handleCloseReceipt,
   } = SalesFunction({ initialProducts });
 
   return (
@@ -28,9 +35,20 @@ function Sales() {
         />
 
         <aside className="sales-cart-panel">
-          <SalesCart cart={cart} total={cartTotal} />
+          <SalesCart
+            cart={cart}
+            total={cartTotal}
+            paymentMethod={paymentMethod}
+            onPaymentMethodChange={setPaymentMethod}
+            onCompleteSale={handleCompleteSale}
+            completedSale={completedSale}
+            checkoutError={checkoutError}
+          />
         </aside>
       </div>
+      {completedSale && (
+        <SalesReceipt sale={completedSale} onClose={handleCloseReceipt} />
+      )}
     </section>
   );
 }
