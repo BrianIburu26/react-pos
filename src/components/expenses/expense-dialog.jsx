@@ -1,0 +1,41 @@
+import { X } from "lucide-react";
+import ExpenseForm from "./expense-form";
+
+function ExpenseDialog({ onClose, onAddExpense }) {
+  return (
+    <div
+      className="expense-dialog-backdrop"
+      role="presentation"
+      onClick={onClose}
+    >
+      <section
+        className="expense-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="expense-dialog-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <header className="expense-dialog-header">
+          <div>
+            <p>EXPENSES</p>
+            <h2 id="expense-dialog-title">Add an expense</h2>
+            <span>Record a cost for your business.</span>
+          </div>
+
+          <button
+            className="expense-dialog-close"
+            type="button"
+            aria-label="Close dialog"
+            onClick={onClose}
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </header>
+
+        <ExpenseForm onAddExpense={onAddExpense} onCancel={onClose} />
+      </section>
+    </div>
+  );
+}
+
+export default ExpenseDialog;

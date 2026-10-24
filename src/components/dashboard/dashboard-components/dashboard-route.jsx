@@ -2,6 +2,7 @@ import DashboardHome from "./dashboard-home";
 import Inventory from "../../inventory/inventory";
 import Sales from "../../sales/sales";
 import Customer from "../../customer/customer";
+import Expense from "../../expenses/expense";
 
 function DashboardRoute({ activePage }) {
   if (activePage.id === "dashboard") {
@@ -18,6 +19,10 @@ function DashboardRoute({ activePage }) {
 
   if (activePage.id === "customers") {
     return <Customer />;
+  }
+
+  if (activePage.id === "expenses") {
+    return <Expense />;
   }
 
   return (

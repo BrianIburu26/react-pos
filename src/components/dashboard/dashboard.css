@@ -2960,7 +2960,11 @@
 
 .product-dialog-header,
 .customer-dialog-header {
-  background: linear-gradient(135deg, var(--pos-dialog-start), var(--pos-dialog-end));
+  background: linear-gradient(
+    135deg,
+    var(--pos-dialog-start),
+    var(--pos-dialog-end)
+  );
 }
 
 .customer-delete-dialog {
@@ -2998,3 +3002,304 @@
   }
 }
 
+/* =========================
+   Expenses section
+   ========================= */
+
+/* Expenses table */
+
+.expenses-panel .dashboard-panel-heading {
+  margin-bottom: 18px;
+}
+
+.expenses-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--pos-border, #dce7ea);
+  border-radius: 14px;
+  background: var(--pos-surface, #ffffff);
+}
+
+.expenses-table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+  color: var(--pos-ink, #183640);
+  text-align: left;
+}
+
+.expenses-table th,
+.expenses-table td {
+  padding: 15px 16px;
+  border-bottom: 1px solid var(--pos-border, #e4ecef);
+  vertical-align: middle;
+}
+
+.expenses-table th {
+  background: var(--pos-surface-soft, #f6f9fa);
+  color: var(--pos-muted, #60747b);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.expenses-table td {
+  font-size: 0.9rem;
+}
+
+.expenses-table tbody tr {
+  transition: background-color 150ms ease;
+}
+
+.expenses-table tbody tr:hover {
+  background: var(--pos-hover, #f4f9fa);
+}
+
+.expenses-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.expenses-table th:nth-child(4),
+.expenses-table td:nth-child(4) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.expenses-table td:nth-child(4) {
+  color: var(--pos-teal-dark, #087c91);
+  font-weight: 700;
+}
+
+/* Add expense dialog */
+
+.expense-dialog-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(11 35 44 / 48%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.expense-dialog {
+  width: min(680px, 100%);
+  max-height: min(88vh, 760px);
+  overflow-y: auto;
+  border: 1px solid var(--pos-border, #dce7ea);
+  border-radius: 20px;
+  background: var(--pos-surface, #ffffff);
+  color: var(--pos-ink, #183640);
+  box-shadow: 0 24px 70px rgb(10 36 45 / 24%);
+  animation: expense-dialog-appear 180ms ease-out;
+}
+
+.expense-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--pos-border, #dce7ea);
+  background: linear-gradient(
+    135deg,
+    var(--pos-dialog-start, #f0fafb),
+    var(--pos-dialog-end, #ffffff)
+  );
+}
+
+.expense-dialog-header p {
+  margin: 0 0 7px;
+  color: var(--pos-teal-dark, #087c91);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.expense-dialog-header h2 {
+  margin: 0;
+  color: var(--pos-ink, #183640);
+  font-size: 1.4rem;
+}
+
+.expense-dialog-header span {
+  display: block;
+  margin-top: 7px;
+  color: var(--pos-muted, #60747b);
+  font-size: 0.9rem;
+}
+
+.expense-dialog-close {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border: 1px solid var(--pos-border, #dce7ea);
+  border-radius: 11px;
+  background: var(--pos-surface, #ffffff);
+  color: var(--pos-muted, #60747b);
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.expense-dialog-close:hover {
+  border-color: var(--pos-teal, #0b91a5);
+  background: var(--pos-surface-soft, #f6f9fa);
+  color: var(--pos-ink, #183640);
+}
+
+/* Expense form */
+
+.expense-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  padding: 26px 28px 28px;
+}
+
+.expense-form label {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  color: var(--pos-ink, #183640);
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.expense-form input,
+.expense-form select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 13px;
+  border: 1px solid var(--pos-border, #dce7ea);
+  border-radius: 10px;
+  background: var(--pos-input, #ffffff);
+  color: var(--pos-ink, #183640);
+  font: inherit;
+  font-size: 0.92rem;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.expense-form input:focus,
+.expense-form select:focus {
+  border-color: var(--pos-teal, #0b91a5);
+  outline: 3px solid rgb(11 145 165 / 14%);
+}
+
+.expense-form input::placeholder {
+  color: var(--pos-muted, #60747b);
+  opacity: 0.75;
+}
+
+.expense-form-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+  padding-top: 18px;
+  border-top: 1px solid var(--pos-border, #dce7ea);
+}
+
+.expense-form-actions button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.expense-form-actions button:hover {
+  transform: translateY(-1px);
+}
+
+.expense-form-actions button[type="button"] {
+  border-color: var(--pos-border, #dce7ea);
+  background: var(--pos-surface, #ffffff);
+  color: var(--pos-ink, #183640);
+}
+
+.expense-form-actions button[type="button"]:hover {
+  background: var(--pos-surface-soft, #f6f9fa);
+}
+
+.expense-form-actions button[type="submit"] {
+  background: var(--pos-teal, #0b91a5);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgb(11 145 165 / 18%);
+}
+
+.expense-form-actions button[type="submit"]:hover {
+  background: var(--pos-teal-dark, #087c91);
+}
+
+.expense-dialog button:focus-visible {
+  outline: 3px solid var(--pos-teal, #0b91a5);
+  outline-offset: 3px;
+}
+
+@keyframes expense-dialog-appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  .expenses-table th,
+  .expenses-table td {
+    padding: 12px;
+    font-size: 0.84rem;
+  }
+
+  .expense-dialog-backdrop {
+    align-items: end;
+    padding: 12px;
+  }
+
+  .expense-dialog {
+    max-height: 92vh;
+    border-radius: 18px;
+  }
+
+  .expense-dialog-header {
+    padding: 20px;
+  }
+
+  .expense-form {
+    grid-template-columns: 1fr;
+    gap: 15px;
+    padding: 20px;
+  }
+
+  .expense-form-actions {
+    grid-column: auto;
+  }
+
+  .expense-form-actions button {
+    flex: 1;
+    padding: 0 12px;
+  }
+}
