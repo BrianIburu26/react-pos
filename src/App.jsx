@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Routes, Route, useNavigate } from "react-router-dom";
 import LandingPage from "./components/landing-page/landing-page.jsx";
 import SignIn from "./components/auth/sign-in.jsx";
@@ -8,6 +9,7 @@ import dashboardNavigation from "./components/dashboard/dashboard-navigation.js"
 
 function App() {
   const navigate = useNavigate();
+  const [theme, setTheme] = useState("system");
 
   return (
     <main>
@@ -30,8 +32,15 @@ function App() {
         />
 
         <Route path="/business" element={<BusinessSetup />} />
+
         {dashboardNavigation.map(({ path }) => (
-          <Route key={path} path={path} element={<Dashboard />} />
+          <Route
+            key={path}
+            path={path}
+            element={
+              <Dashboard theme={theme} onThemeChange={setTheme} />
+            }
+          />
         ))}
       </Routes>
     </main>

@@ -5,7 +5,7 @@ import Sidebar from "./sidebar/sidebar";
 import DashboardRoute from "./dashboard-components/dashboard-route";
 import dashboardNavigation from "./dashboard-navigation";
 
-function Dashboard() {
+function Dashboard({ theme, onThemeChange }) {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -28,6 +28,7 @@ function Dashboard() {
       className={`dashboard-layout ${
         isSidebarCollapsed ? "sidebar-collapsed" : ""
       }`}
+      data-theme={theme}
     >
       <Sidebar
         activeItem={activePage.id}
@@ -51,6 +52,8 @@ function Dashboard() {
       <main className="dashboard-main">
         <DashboardHeader
           username={username}
+          theme={theme}
+          onThemeChange={onThemeChange}
           isSidebarOpen={isSidebarOpen}
           isSidebarCollapsed={isSidebarCollapsed}
           onOpenSidebar={() => setIsSidebarOpen(true)}
@@ -58,6 +61,7 @@ function Dashboard() {
             setIsSidebarCollapsed((collapsed) => !collapsed)
           }
         />
+
         <DashboardRoute activePage={activePage} />
       </main>
     </div>

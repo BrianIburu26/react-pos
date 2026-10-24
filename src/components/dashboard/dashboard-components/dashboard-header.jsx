@@ -1,4 +1,10 @@
-import { PanelLeftOpen, PanelLeftClose } from "lucide-react";
+import {
+  PanelLeftOpen,
+  PanelLeftClose,
+  Sun,
+  Monitor,
+  Moon,
+} from "lucide-react";
 
 function DashboardHeader({
   username,
@@ -6,7 +12,15 @@ function DashboardHeader({
   isSidebarCollapsed,
   onOpenSidebar,
   onToggleSidebar,
+  theme,
+  onThemeChange,
 }) {
+  const themeOptions = [
+    { value: "light", label: "Light theme", Icon: Sun },
+    { value: "system", label: "System theme", Icon: Monitor },
+    { value: "dark", label: "Dark theme", Icon: Moon },
+  ];
+
   return (
     <header className="dashboard-topbar">
       <div className="dashboard-topbar-controls">
@@ -41,6 +55,29 @@ function DashboardHeader({
       </div>
 
       <strong className="dashboard-topbar-title">Counter POS</strong>
+
+      <div
+        className="dashboard-theme-picker"
+        role="group"
+        aria-label="Choose theme"
+      >
+        {themeOptions.map(({ value, label, Icon }) => (
+          <button
+            key={value}
+            className={`dashboard-theme-option ${
+              theme === value ? "active" : ""
+            }`}
+            type="button"
+            aria-label={label}
+            aria-pressed={theme === value}
+            title={label}
+            onClick={() => onThemeChange(value)}
+          >
+            <Icon aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+
       <span className="dashboard-topbar-account">{username}</span>
     </header>
   );
