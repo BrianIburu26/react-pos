@@ -3,6 +3,8 @@ import Inventory from "../../inventory/inventory";
 import Sales from "../../sales/sales";
 import Customer from "../../customer/customer";
 import Expense from "../../expenses/expense";
+import Reports from "../../reports/reports";
+import Settings from "../../settings/setting";
 
 function DashboardRoute({ activePage }) {
   if (activePage.id === "dashboard") {
@@ -23,6 +25,14 @@ function DashboardRoute({ activePage }) {
 
   if (activePage.id === "expenses") {
     return <Expense />;
+  }
+
+  if (activePage.id === "reports") {
+    return <Reports />;
+  }
+
+  if (activePage.id === "settings") {
+    return <Settings />;
   }
 
   return (

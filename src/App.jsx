@@ -55,7 +55,9 @@ function App() {
               theme={theme}
               onThemeChange={setTheme}
               onSignIn={() => navigate("/login")}
-              onRegistrationComplete={() => navigate("/business")}
+              onRegistrationComplete={(account) =>
+                navigate("/business", { state: { account } })
+              }
             />
           }
         />

@@ -1,7 +1,13 @@
 const businessTypes = [
-  ["retail", "Retail"],
-  ["service", "Service business"],
-  ["both", "Products and services"],
+  ["retail", "Retail shop"],
+  ["wholesale", "Wholesale"],
+  ["food-beverage", "Food and beverage"],
+  ["electronics", "Electronics"],
+  ["clothing-fashion", "Clothing and fashion"],
+  ["beauty-personal-care", "Beauty and personal care"],
+  ["health-pharmacy", "Health and pharmacy"],
+  ["repair-maintenance", "Repair and maintenance"],
+  ["professional-services", "Professional services"],
   ["other", "Other"],
 ];
 
