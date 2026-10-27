@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Routes, Route, useNavigate } from "react-router-dom";
 import LandingPage from "./components/landing-page/landing-page.jsx";
 import SignIn from "./components/auth/sign-in.jsx";
@@ -10,7 +10,24 @@ import PrivacyPage from "./privacy.jsx";
 
 function App() {
   const navigate = useNavigate();
-  const [theme, setTheme] = useState("system");
+  const [theme, setTheme] = useState(() => {
+    try {
+      const savedTheme = window.localStorage.getItem("pos-theme");
+      return ["system", "light", "dark"].includes(savedTheme)
+        ? savedTheme
+        : "system";
+    } catch {
+      return "system";
+    }
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("pos-theme", theme);
+    } catch {
+      // The selected theme still works for this visit if storage is unavailable.
+    }
+  }, [theme]);
 
   return (
     <main className="app-shell" data-theme={theme}>
@@ -22,7 +39,13 @@ function App() {
 
         <Route
           path="/login"
-          element={<SignIn onCreateAccount={() => navigate("/register")} />}
+          element={
+            <SignIn
+              theme={theme}
+              onThemeChange={setTheme}
+              onCreateAccount={() => navigate("/register")}
+            />
+          }
         />
 
         <Route
