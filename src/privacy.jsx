@@ -1,4 +1,3 @@
-import { useState } from "react";
 import "./privacy.css";
 
 const pageLinks = [
@@ -28,9 +27,7 @@ function PrivacySection({ number, title, id, children }) {
   );
 }
 
-function PrivacyPage() {
-  const [theme, setTheme] = useState("system");
-
+function PrivacyPage({ theme = "system", onThemeChange }) {
   return (
     <div className={`privacy-page theme-${theme}`}>
       <header className="privacy-header">
@@ -49,7 +46,7 @@ function PrivacyPage() {
             <span>Theme</span>
             <select
               value={theme}
-              onChange={(event) => setTheme(event.target.value)}
+              onChange={(event) => onThemeChange?.(event.target.value)}
             >
               <option value="system">System</option>
               <option value="light">Light</option>

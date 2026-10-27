@@ -52,13 +52,18 @@ function App() {
           path="/register"
           element={
             <AccountRegistration
+              theme={theme}
+              onThemeChange={setTheme}
               onSignIn={() => navigate("/login")}
               onRegistrationComplete={() => navigate("/business")}
             />
           }
         />
 
-        <Route path="/business" element={<BusinessSetup />} />
+        <Route
+          path="/business"
+          element={<BusinessSetup theme={theme} onThemeChange={setTheme} />}
+        />
 
         {dashboardNavigation.map(({ path }) => (
           <Route
@@ -68,7 +73,10 @@ function App() {
           />
         ))}
 
-        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route
+          path="/privacy"
+          element={<PrivacyPage theme={theme} onThemeChange={setTheme} />}
+        />
       </Routes>
     </main>
   );
