@@ -12,9 +12,12 @@ function App() {
   const [theme, setTheme] = useState("system");
 
   return (
-    <main>
+    <main className="app-shell" data-theme={theme}>
       <Routes>
-        <Route path="/" element={<LandingPage />} />
+        <Route
+          path="/"
+          element={<LandingPage theme={theme} onThemeChange={setTheme} />}
+        />
 
         <Route
           path="/login"
@@ -37,9 +40,7 @@ function App() {
           <Route
             key={path}
             path={path}
-            element={
-              <Dashboard theme={theme} onThemeChange={setTheme} />
-            }
+            element={<Dashboard theme={theme} onThemeChange={setTheme} />}
           />
         ))}
       </Routes>

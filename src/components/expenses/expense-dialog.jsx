@@ -1,7 +1,9 @@
 import { X } from "lucide-react";
 import ExpenseForm from "./expense-form";
 
-function ExpenseDialog({ onClose, onAddExpense }) {
+function ExpenseDialog({ expense, onClose, onAddExpense, onUpdateExpense }) {
+  const isEditing = Boolean(expense);
+
   return (
     <div
       className="expense-dialog-backdrop"
@@ -18,8 +20,14 @@ function ExpenseDialog({ onClose, onAddExpense }) {
         <header className="expense-dialog-header">
           <div>
             <p>EXPENSES</p>
-            <h2 id="expense-dialog-title">Add an expense</h2>
-            <span>Record a cost for your business.</span>
+            <h2 id="expense-dialog-title">
+              {isEditing ? "Edit expense" : "Add an expense"}
+            </h2>
+            <span>
+              {isEditing
+                ? "Update the details for this expense."
+                : "Record a cost for your business."}
+            </span>
           </div>
 
           <button
@@ -32,7 +40,12 @@ function ExpenseDialog({ onClose, onAddExpense }) {
           </button>
         </header>
 
-        <ExpenseForm onAddExpense={onAddExpense} onCancel={onClose} />
+        <ExpenseForm
+          expense={expense}
+          onAddExpense={onAddExpense}
+          onUpdateExpense={onUpdateExpense}
+          onCancel={onClose}
+        />
       </section>
     </div>
   );

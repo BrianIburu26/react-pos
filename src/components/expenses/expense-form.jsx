@@ -1,17 +1,21 @@
 import { useState } from "react";
 
-function ExpenseForm({ onAddExpense, onCancel }) {
-  const [date, setDate] = useState("");
-  const [category, setCategory] = useState("");
-  const [description, setDescription] = useState("");
-  const [amount, setAmount] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("");
+function ExpenseForm({ expense, onAddExpense, onUpdateExpense, onCancel }) {
+  const isEditing = Boolean(expense);
+
+  const [date, setDate] = useState(expense?.date ?? "");
+  const [category, setCategory] = useState(expense?.category ?? "");
+  const [description, setDescription] = useState(expense?.description ?? "");
+  const [amount, setAmount] = useState(expense ? String(expense.amount) : "");
+  const [paymentMethod, setPaymentMethod] = useState(
+    expense?.paymentMethod ?? "",
+  );
 
   function handleSubmit(event) {
     event.preventDefault();
 
-    const newExpense = {
-      id: Date.now(),
+    const expenseDetails = {
+      id: expense ? expense.id : Date.now(),
       date,
       category,
       description,
@@ -19,7 +23,11 @@ function ExpenseForm({ onAddExpense, onCancel }) {
       paymentMethod,
     };
 
-    onAddExpense(newExpense);
+    if (isEditing) {
+      onUpdateExpense(expenseDetails);
+    } else {
+      onAddExpense(expenseDetails);
+    }
   }
 
   return (
@@ -92,7 +100,9 @@ function ExpenseForm({ onAddExpense, onCancel }) {
         <button type="button" onClick={onCancel}>
           Cancel
         </button>
-        <button type="submit">Save expense</button>
+        <button type="submit">
+          {isEditing ? "Save changes" : "Save expense"}
+        </button>
       </div>
     </form>
   );

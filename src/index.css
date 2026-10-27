@@ -9,18 +9,68 @@ body,
   min-height: 100%;
   margin: 0;
 }
+
 :root {
-  --pos-teal: #0b91a5;
-  --pos-teal-dark: #087486;
-  --pos-navy: #0b2e3a;
-  --pos-ink: #18323b;
-  --pos-muted: #6b7d84;
-  --pos-page: #f4f7f8;
+  --pos-page: #f3f7f8;
   --pos-surface: #ffffff;
-  --pos-border: #dce5e8;
+  --pos-surface-soft: #f7fafb;
+  --pos-input: #fbfdfd;
+  --pos-hover: #f5fafb;
+  --pos-ink: #15343d;
+  --pos-muted: #667b84;
+  --pos-border: #dce7ea;
+  --pos-teal: #078ba6;
+  --pos-teal-dark: #06758d;
+  --pos-navy: #123642;
+  --pos-dialog-start: #effafb;
+  --pos-dialog-end: #f8fcfd;
   --pos-radius: 16px;
 }
+
 body {
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
   min-height: 100vh;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.app-shell {
+  min-height: 100vh;
+  background: var(--pos-page);
+  color: var(--pos-ink);
+  color-scheme: light;
+}
+
+.app-shell[data-theme="dark"] {
+  --pos-page: #0c171c;
+  --pos-surface: #14252c;
+  --pos-surface-soft: #1a3038;
+  --pos-input: #102128;
+  --pos-hover: #1b333c;
+  --pos-ink: #e5eef1;
+  --pos-muted: #a4b7bd;
+  --pos-border: #2a424b;
+  --pos-teal: #19a1b6;
+  --pos-teal-dark: #0a849a;
+  --pos-navy: #d7e8ec;
+  --pos-dialog-start: #172d35;
+  --pos-dialog-end: #12262e;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  .app-shell[data-theme="system"] {
+    --pos-page: #0c171c;
+    --pos-surface: #14252c;
+    --pos-surface-soft: #1a3038;
+    --pos-input: #102128;
+    --pos-hover: #1b333c;
+    --pos-ink: #e5eef1;
+    --pos-muted: #a4b7bd;
+    --pos-border: #2a424b;
+    --pos-teal: #19a1b6;
+    --pos-teal-dark: #0a849a;
+    --pos-navy: #d7e8ec;
+    --pos-dialog-start: #172d35;
+    --pos-dialog-end: #12262e;
+    color-scheme: dark;
+  }
 }

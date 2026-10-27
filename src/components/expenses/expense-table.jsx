@@ -1,4 +1,4 @@
-function ExpenseTable({ expenses }) {
+function ExpenseTable({ expenses, onRequestEdit, onRequestDelete }) {
   return (
     <div className="expenses-table-wrap">
       <table className="expenses-table">
@@ -9,6 +9,7 @@ function ExpenseTable({ expenses }) {
             <th>Description</th>
             <th>Amount</th>
             <th>Payment method</th>
+            <th>Actions</th>
           </tr>
         </thead>
 
@@ -20,6 +21,25 @@ function ExpenseTable({ expenses }) {
               <td>{expense.description}</td>
               <td>KSh {Number(expense.amount).toFixed(2)}</td>
               <td>{expense.paymentMethod}</td>
+              <td>
+                <div className="expense-row-actions">
+                  <button
+                    className="expense-edit-button"
+                    type="button"
+                    onClick={() => onRequestEdit(expense)}
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    className="expense-delete-button"
+                    type="button"
+                    onClick={() => onRequestDelete(expense)}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </td>
             </tr>
           ))}
         </tbody>
