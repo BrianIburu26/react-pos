@@ -6,6 +6,7 @@ import AccountRegistration from "./components/auth/registration.jsx";
 import BusinessSetup from "./components/business-setup/business-setup.jsx";
 import Dashboard from "./components/dashboard/dashboard.jsx";
 import dashboardNavigation from "./components/dashboard/dashboard-navigation.js";
+import PrivacyPage from "./privacy.jsx";
 
 function App() {
   const navigate = useNavigate();
@@ -43,6 +44,8 @@ function App() {
             element={<Dashboard theme={theme} onThemeChange={setTheme} />}
           />
         ))}
+
+        <Route path="/privacy" element={<PrivacyPage />} />
       </Routes>
     </main>
   );

@@ -1,4 +1,5 @@
 import { ArrowRight, ShieldCheck } from "lucide-react";
+import { Link } from "react-router-dom";
 
 function LandingPrivacy() {
   return (
@@ -18,10 +19,10 @@ function LandingPrivacy() {
             </p>
           </div>
 
-          <a className="landing-privacy-link" href="/privacy.html">
+          <Link className="landing-privacy-link" to="/privacy">
             Read the privacy notice
             <ArrowRight size={16} aria-hidden="true" />
-          </a>
+          </Link>
         </div>
       </div>
     </section>
