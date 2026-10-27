@@ -960,3 +960,626 @@
     min-height: 58px;
   }
 }
+
+/* Registration form */
+.registration-content {
+  width: min(100%, 440px);
+}
+.registration-form {
+  gap: 7px;
+}
+.registration-form > label {
+  margin-top: 4px;
+}
+.registration-password-rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 12px;
+  margin: 5px 0 2px;
+  padding: 0;
+  list-style: none;
+  color: #9aafb8;
+  font-size: 10px;
+}
+.registration-password-rules li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.registration-password-rules li > span {
+  width: 15px;
+  color: #8298a2;
+  text-align: center;
+}
+.registration-password-rules li.passed,
+.registration-password-rules li.passed > span {
+  color: #4ec39b;
+}
+.registration-strength {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #2b414d;
+}
+.registration-strength > span {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: #cf5961;
+  transition:
+    width 0.2s ease,
+    background-color 0.2s ease;
+}
+.registration-strength-label {
+  margin: 0 0 5px;
+  color: #9aafb8;
+  font-size: 10px;
+}
+.registration-strength-wrap.strength-fair .registration-strength-label {
+  color: #e5b45b;
+}
+.registration-strength-wrap.strength-good .registration-strength-label {
+  color: #55bfd0;
+}
+.registration-strength-wrap.strength-strong .registration-strength-label {
+  color: #4ec39b;
+}
+.registration-strength-wrap.strength-weak .registration-strength > span {
+  background: #cf5961;
+}
+.registration-strength-wrap.strength-fair .registration-strength > span {
+  background: #d79c3e;
+}
+.registration-strength-wrap.strength-good .registration-strength > span {
+  background: #26a7bb;
+}
+.registration-strength-wrap.strength-strong .registration-strength > span {
+  background: #32ae82;
+}
+
+/* Four-step business setup */
+.workspace-setup-page {
+  grid-template-columns: minmax(590px, 1.05fr) minmax(470px, 0.95fr);
+  overflow: visible;
+}
+.workspace-setup-panel {
+  min-height: 100vh;
+  padding: 26px clamp(28px, 4.6vw, 74px) 18px;
+}
+.workspace-setup-content {
+  width: min(100%, 610px);
+  padding: clamp(20px, 4vh, 42px) 0;
+}
+.workspace-setup-content .signin-description {
+  margin-bottom: 22px;
+}
+.workspace-progress {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 26px;
+  padding: 0;
+  list-style: none;
+}
+.workspace-progress li {
+  min-width: 0;
+  color: #8298a2;
+}
+.workspace-progress li > span {
+  height: 4px;
+  display: block;
+  margin-bottom: 7px;
+  border-radius: 99px;
+  background: #2b414d;
+  transition: background-color 0.18s ease;
+}
+.workspace-progress li.current > span,
+.workspace-progress li.done > span {
+  background: #23adc2;
+}
+.workspace-progress li small {
+  font-size: 10px;
+}
+.workspace-setup-form {
+  gap: 16px;
+}
+.workspace-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+.signin-form .workspace-field {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  color: #dce7eb;
+}
+.workspace-field > span {
+  font-size: 11px;
+  font-weight: 650;
+}
+.workspace-field em {
+  color: #8da1aa;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 400;
+}
+.workspace-field input,
+.workspace-field select {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 11px;
+  border: 1px solid #334a57;
+  border-radius: 9px;
+  outline: none;
+  background: #142630;
+  color: #f4f8fa;
+  font: inherit;
+  font-size: 11px;
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    background 0.16s ease;
+}
+.workspace-field input::placeholder {
+  color: #8298a2;
+}
+.workspace-field input:focus,
+.workspace-field select:focus {
+  border-color: #26b2c4;
+  background: #1a303a;
+  box-shadow: 0 0 0 3px #22a9bd25;
+}
+.workspace-field.wide {
+  grid-column: 1 / -1;
+}
+.workspace-field-note {
+  grid-column: 1 / -1;
+  margin: -2px 0 0;
+  color: #9aafb8;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.workspace-setup-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 7px;
+}
+.workspace-setup-actions .signin-submit {
+  min-width: 130px;
+  padding: 0 18px;
+}
+.workspace-back-button {
+  min-height: 43px;
+  padding: 0 16px;
+  border: 1px solid #344b56;
+  border-radius: 9px;
+  background: #162a34;
+  color: #d4e2e6;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.workspace-back-button:hover {
+  border-color: #58a6b3;
+  background: #1c3742;
+}
+.workspace-review-intro {
+  margin: 0 0 13px;
+  color: #9aafb8;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.workspace-review-list {
+  margin: 0;
+  border-top: 1px solid #2b414d;
+}
+.workspace-review-list > div {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1.2fr);
+  gap: 12px;
+  padding: 7px 2px;
+  border-bottom: 1px solid #253b46;
+  font-size: 10px;
+}
+.workspace-review-list dt {
+  color: #9aafb8;
+}
+.workspace-review-list dd {
+  margin: 0;
+  color: #edf4f6;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.workspace-setup-footer {
+  width: 100%;
+}
+.workspace-showcase {
+  position: relative;
+  min-width: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 42px clamp(20px, 3vw, 44px) 0;
+  background: radial-gradient(
+    ellipse at 46% 8%,
+    #0b6776 0%,
+    #073e53 47%,
+    #042c3e 100%
+  );
+  color: #fff;
+}
+.workspace-showcase::after {
+  position: absolute;
+  right: -170px;
+  bottom: -260px;
+  width: 620px;
+  height: 620px;
+  border: 1px solid #ffffff0d;
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+.workspace-showcase-copy {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 600px);
+  margin: 0 auto 38px;
+  text-align: center;
+}
+.workspace-showcase-copy > p {
+  margin: 0 0 18px;
+  color: #b6e6eb;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+.workspace-showcase-copy h2 {
+  max-width: 530px;
+  margin: 0 auto 12px;
+  color: #f5fafb;
+  font-size: clamp(35px, 4vw, 54px);
+  line-height: 1.08;
+  letter-spacing: -0.05em;
+}
+.workspace-showcase-copy > span {
+  display: block;
+  max-width: 430px;
+  margin: 0 auto;
+  color: #d3ebee;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.workspace-catalog-preview {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: min(100%, 690px);
+  min-height: 290px;
+  grid-template-columns: 112px minmax(0, 1fr);
+  margin: 4px auto 0;
+  overflow: hidden;
+  border: 7px solid #173e4d;
+  border-bottom: 0;
+  border-radius: 17px 17px 0 0;
+  background: #fff;
+  box-shadow: 0 20px 45px #001d2c65;
+  color: #18313b;
+}
+.workspace-catalog-preview > aside {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 13px 8px;
+  background: #082f40;
+  color: #c7d5da;
+  font-size: 8px;
+}
+.workspace-catalog-preview > aside strong {
+  margin-bottom: 7px;
+  color: white;
+  font-size: 9px;
+}
+.workspace-catalog-preview > aside > span {
+  padding: 7px 6px;
+  border-radius: 5px;
+}
+.workspace-catalog-preview > aside > span.selected {
+  background: #087f9b;
+  color: white;
+}
+.workspace-catalog-main {
+  min-width: 0;
+  padding: 12px;
+}
+.workspace-catalog-main header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #e7edef;
+  font-size: 11px;
+}
+.workspace-catalog-main header small {
+  color: #7a898f;
+  font-size: 8px;
+}
+.workspace-catalog-main nav {
+  display: flex;
+  gap: 14px;
+  padding: 9px 0;
+  color: #087f94;
+  font-size: 8px;
+}
+.workspace-catalog-main nav span {
+  color: #77868d;
+}
+.workspace-catalog-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.workspace-catalog-stats article {
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px;
+  border: 1px solid #edf1f2;
+  border-radius: 6px;
+}
+.workspace-catalog-stats small,
+.workspace-catalog-stats b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workspace-catalog-stats small {
+  color: #77868d;
+  font-size: 6px;
+}
+.workspace-catalog-stats b {
+  margin-top: 4px;
+  font-size: 8px;
+}
+.workspace-catalog-table {
+  margin-top: 11px;
+  border: 1px solid #e9eef0;
+  border-radius: 6px;
+  font-size: 7px;
+}
+.workspace-catalog-table > div {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr 0.9fr 0.6fr;
+  gap: 4px;
+  padding: 7px 5px;
+  border-bottom: 1px solid #edf1f2;
+}
+.workspace-catalog-table > div:first-child {
+  color: #718087;
+  font-weight: 700;
+}
+.workspace-catalog-table span {
+  color: #6d7e85;
+}
+
+.signin-page.theme-light .registration-password-rules {
+  color: #657983;
+}
+.signin-page.theme-light .registration-password-rules li > span {
+  color: #87979e;
+}
+.signin-page.theme-light .registration-password-rules li.passed,
+.signin-page.theme-light .registration-password-rules li.passed > span {
+  color: #168b64;
+}
+.signin-page.theme-light .registration-strength {
+  background: #dce6ea;
+}
+.signin-page.theme-light .registration-strength-label {
+  color: #657983;
+}
+.signin-page.theme-light .workspace-progress li {
+  color: #71838b;
+}
+.signin-page.theme-light .workspace-progress li > span {
+  background: #dce6ea;
+}
+.signin-page.theme-light .workspace-progress li.current > span,
+.signin-page.theme-light .workspace-progress li.done > span {
+  background: #1599ae;
+}
+.signin-page.theme-light .signin-form .workspace-field {
+  color: #304d59;
+}
+.signin-page.theme-light .workspace-field input,
+.signin-page.theme-light .workspace-field select {
+  border-color: #d3e0e5;
+  background: #fff;
+  color: #173542;
+}
+.signin-page.theme-light .workspace-field input::placeholder {
+  color: #899aa1;
+}
+.signin-page.theme-light .workspace-field input:focus,
+.signin-page.theme-light .workspace-field select:focus {
+  border-color: #1599ae;
+  background: #fff;
+  box-shadow: 0 0 0 3px #22a9bd21;
+}
+.signin-page.theme-light .workspace-back-button {
+  border-color: #d4e1e5;
+  background: #fff;
+  color: #526b76;
+}
+.signin-page.theme-light .workspace-back-button:hover {
+  border-color: #8cc6d0;
+  background: #eff8f9;
+  color: #08758a;
+}
+.signin-page.theme-light .workspace-review-list {
+  border-color: #dce6ea;
+}
+.signin-page.theme-light .workspace-review-list > div {
+  border-color: #e5ecef;
+}
+.signin-page.theme-light .workspace-review-list dt {
+  color: #657983;
+}
+.signin-page.theme-light .workspace-review-list dd {
+  color: #173542;
+}
+.signin-page.theme-light .workspace-review-intro,
+.signin-page.theme-light .workspace-field-note {
+  color: #657983;
+}
+
+@media (prefers-color-scheme: light) {
+  .signin-page.theme-system .registration-password-rules {
+    color: #657983;
+  }
+  .signin-page.theme-system .registration-password-rules li > span {
+    color: #87979e;
+  }
+  .signin-page.theme-system .registration-password-rules li.passed,
+  .signin-page.theme-system .registration-password-rules li.passed > span {
+    color: #168b64;
+  }
+  .signin-page.theme-system .registration-strength {
+    background: #dce6ea;
+  }
+  .signin-page.theme-system .registration-strength-label {
+    color: #657983;
+  }
+  .signin-page.theme-system .workspace-progress li {
+    color: #71838b;
+  }
+  .signin-page.theme-system .workspace-progress li > span {
+    background: #dce6ea;
+  }
+  .signin-page.theme-system .workspace-progress li.current > span,
+  .signin-page.theme-system .workspace-progress li.done > span {
+    background: #1599ae;
+  }
+  .signin-page.theme-system .signin-form .workspace-field {
+    color: #304d59;
+  }
+  .signin-page.theme-system .workspace-field input,
+  .signin-page.theme-system .workspace-field select {
+    border-color: #d3e0e5;
+    background: #fff;
+    color: #173542;
+  }
+  .signin-page.theme-system .workspace-field input::placeholder {
+    color: #899aa1;
+  }
+  .signin-page.theme-system .workspace-field input:focus,
+  .signin-page.theme-system .workspace-field select:focus {
+    border-color: #1599ae;
+    background: #fff;
+    box-shadow: 0 0 0 3px #22a9bd21;
+  }
+  .signin-page.theme-system .workspace-back-button {
+    border-color: #d4e1e5;
+    background: #fff;
+    color: #526b76;
+  }
+  .signin-page.theme-system .workspace-back-button:hover {
+    border-color: #8cc6d0;
+    background: #eff8f9;
+    color: #08758a;
+  }
+  .signin-page.theme-system .workspace-review-list {
+    border-color: #dce6ea;
+  }
+  .signin-page.theme-system .workspace-review-list > div {
+    border-color: #e5ecef;
+  }
+  .signin-page.theme-system .workspace-review-list dd {
+    color: #173542;
+  }
+  .signin-page.theme-system .workspace-review-list dt {
+    color: #657983;
+  }
+  .signin-page.theme-system .workspace-review-intro,
+  .signin-page.theme-system .workspace-field-note {
+    color: #657983;
+  }
+  .signin-page.theme-system .workspace-setup-actions {
+    background: #f5f8fa;
+  }
+}
+
+@media (max-width: 1080px) {
+  .workspace-setup-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace-showcase {
+    display: none;
+  }
+  .workspace-setup-panel {
+    padding-inline: clamp(24px, 8vw, 90px);
+  }
+}
+
+@media (max-width: 640px) {
+  .workspace-setup-panel {
+    padding: 20px 18px;
+  }
+  .workspace-setup-content {
+    padding: 29px 0;
+  }
+  .workspace-progress {
+    gap: 6px;
+    margin-bottom: 21px;
+  }
+  .workspace-progress li small {
+    font-size: clamp(9px, 2.8vw, 10px);
+  }
+  .workspace-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .workspace-field.wide,
+  .workspace-field-note {
+    grid-column: auto;
+  }
+  .workspace-setup-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding: 10px 0 max(8px, env(safe-area-inset-bottom));
+    background: #0e1d26;
+  }
+  .signin-page.theme-light .workspace-setup-actions {
+    background: #f5f8fa;
+  }
+  .workspace-review-list > div {
+    grid-template-columns: minmax(100px, 0.8fr) minmax(0, 1.2fr);
+  }
+  .registration-password-rules {
+    grid-template-columns: 1fr 1fr;
+  }
+  .registration-content {
+    padding-block: 26px;
+  }
+}
+
+@media (max-width: 380px) {
+  .workspace-progress {
+    gap: 4px;
+  }
+  .workspace-progress li small {
+    font-size: 9px;
+  }
+  .registration-password-rules {
+    grid-template-columns: 1fr;
+  }
+}

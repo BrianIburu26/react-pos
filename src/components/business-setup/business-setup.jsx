@@ -1,155 +1,132 @@
 import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import "../auth/sign-in.css";
+import SignInBrand from "../auth/sign-in-components/signin-brand";
+import SignInToast from "../auth/sign-in-components/signin-toast";
+import { useSignInMessage } from "../auth/sign-in-components/signin-message";
+import BusinessSetupProgress from "./business-progress";
+import BusinessSetupShowcase from "./business-showcase";
+import WorkspaceStepFields from "./workspace-fields";
 
-function BusinessSetup() {
-  const [businessName, setBusinessName] = useState("");
-  const [businessType, setBusinessType] = useState("");
-  const [businessPhone, setBusinessPhone] = useState("");
-  const [businessEmail, setBusinessEmail] = useState("");
-  const [businessLocation, setBusinessLocation] = useState("");
-  const [setupMessage, setSetupMessage] = useState("");
+const stepTitles = ["Business", "Operations", "Account", "Review"];
 
-  function handleBusinessSubmit(event) {
+function BusinessSetup({ theme = "system", onThemeChange, onComplete }) {
+  const location = useLocation();
+  const registeredAccount = location.state?.account ?? {};
+  const [activeStep, setActiveStep] = useState(0);
+  const [details, setDetails] = useState({
+    businessName: "",
+    businessType: "",
+    registrationNumber: "",
+    taxPin: "",
+    offering: "",
+    location: "",
+    phone: "",
+    businessEmail: "",
+    currency: "KES",
+    timezone: "Africa/Nairobi",
+    ownerName: registeredAccount.fullName ?? "",
+    ownerEmail: registeredAccount.email ?? "",
+    ownerRole: "owner",
+  });
+  const { message, messageRevision, showMessage, dismissMessage } =
+    useSignInMessage();
+
+  function handleFieldChange(field, value) {
+    setDetails((currentDetails) => ({ ...currentDetails, [field]: value }));
+  }
+
+  function handleSubmit(event) {
     event.preventDefault();
-    setSetupMessage("Your business details are ready to review.");
+    dismissMessage();
+
+    if (activeStep < stepTitles.length - 1) {
+      setActiveStep((currentStep) => currentStep + 1);
+      return;
+    }
+
+    onComplete?.(details);
+    showMessage(
+      "Your workspace details are ready. Connect the backend to submit them for administrator review.",
+    );
+  }
+
+  function handleBack() {
+    dismissMessage();
+    setActiveStep((currentStep) => Math.max(0, currentStep - 1));
   }
 
   return (
-    <section className="sign-in-section business-setup-section">
-      <div className="sign-in-brand">
-        <span className="sign-in-logo" aria-hidden="true">
-          CP
-        </span>
-        <span>Counter POS</span>
-      </div>
+    <div className={`signin-page workspace-setup-page theme-${theme}`}>
+      <SignInToast
+        message={message}
+        revision={messageRevision}
+        onDismiss={dismissMessage}
+      />
 
-      <div className="sign-in-intro">
-        <p className="sign-in-eyebrow">Business setup · Step 1</p>
-        <h2>Tell us about your business</h2>
-        <p>Enter your business details, then review them before continuing.</p>
-      </div>
+      <section
+        className="signin-form-panel workspace-setup-panel"
+        aria-labelledby="workspace-step-title"
+      >
+        <SignInBrand
+          businessName="Counter POS"
+          theme={theme}
+          onThemeChange={onThemeChange}
+        />
 
-      <form className="business-setup-form" onSubmit={handleBusinessSubmit}>
-        <div className="business-field">
-          <label htmlFor="business-name">Business name</label>
-          <input
-            id="business-name"
-            type="text"
-            value={businessName}
-            onChange={(e) => setBusinessName(e.target.value)}
-            placeholder="e.g. Brayo Electronics"
-            required
-          />
-        </div>
+        <div className="signin-content workspace-setup-content">
+          <p className="signin-eyebrow">SET UP YOUR WORKSPACE</p>
+          <h1 id="workspace-step-title">{stepTitles[activeStep]}</h1>
+          <p className="signin-description">
+            Step {activeStep + 1} of {stepTitles.length} · New workspaces remain
+            inactive until approved.
+          </p>
 
-        <div className="business-field">
-          <label htmlFor="business-type">Business type</label>
-          <select
-            id="business-type"
-            value={businessType}
-            onChange={(e) => setBusinessType(e.target.value)}
-            required
+          <BusinessSetupProgress activeStep={activeStep} />
+
+          <form
+            className="signin-form workspace-setup-form"
+            onSubmit={handleSubmit}
           >
-            <option value="">Select business type</option>
-            <option value="retail">Retail</option>
-            <option value="service">Service business</option>
-            <option value="both">Products and services</option>
-          </select>
+            <WorkspaceStepFields
+              step={activeStep}
+              details={details}
+              onChange={handleFieldChange}
+            />
+
+            <div className="workspace-setup-actions">
+              {activeStep > 0 ? (
+                <button
+                  className="workspace-back-button"
+                  type="button"
+                  onClick={handleBack}
+                >
+                  Back
+                </button>
+              ) : (
+                <span />
+              )}
+              <button className="signin-submit" type="submit">
+                {activeStep === stepTitles.length - 1
+                  ? "Submit for review"
+                  : "Continue"}
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </form>
         </div>
 
-        <div className="business-field">
-          <label htmlFor="business-phone">Business phone number</label>
-          <input
-            id="business-phone"
-            type="tel"
-            value={businessPhone}
-            onChange={(e) => setBusinessPhone(e.target.value)}
-            placeholder="+254 7XX XXX XXX"
-          />
-        </div>
+        <footer className="signin-footer workspace-setup-footer">
+          <span>© 2026 Counter POS</span>
+          <Link className="signin-back-home" to="/login">
+            <span aria-hidden="true">←</span> Back to sign in
+          </Link>
+        </footer>
+      </section>
 
-        <div className="business-field">
-          <label htmlFor="business-email">Business email</label>
-          <input
-            id="business-email"
-            type="email"
-            value={businessEmail}
-            onChange={(e) => setBusinessEmail(e.target.value)}
-            placeholder="name@business.com"
-          />
-        </div>
-
-        <div className="business-field business-field-full">
-          <label htmlFor="business-location">Business location</label>
-          <textarea
-            id="business-location"
-            rows="3"
-            value={businessLocation}
-            onChange={(e) => setBusinessLocation(e.target.value)}
-            placeholder="Enter the town or street address"
-          />
-        </div>
-
-        <button className="sign-in-submit business-submit" type="submit">
-          Review details
-        </button>
-      </form>
-
-      {setupMessage && (
-        <div className="business-review" role="status">
-          <div className="business-review-heading">
-            <span className="business-review-check" aria-hidden="true">
-              ✓
-            </span>
-            <div>
-              <p className="sign-in-eyebrow">Details entered</p>
-              <h3>Review your business details</h3>
-            </div>
-          </div>
-
-          <div className="business-review-grid">
-            <div className="business-review-item">
-              <span>Business name</span>
-              <strong>{businessName}</strong>
-            </div>
-
-            <div className="business-review-item">
-              <span>Business type</span>
-              <strong>
-                {businessType === "retail"
-                  ? "Retail"
-                  : businessType === "service"
-                    ? "Service business"
-                    : "Products and services"}
-              </strong>
-            </div>
-
-            <div className="business-review-item">
-              <span>Phone</span>
-              <strong>{businessPhone || "Not provided"}</strong>
-            </div>
-
-            <div className="business-review-item">
-              <span>Email</span>
-              <strong>{businessEmail || "Not provided"}</strong>
-            </div>
-
-            <div className="business-review-item business-review-full">
-              <span>Location</span>
-              <strong>{businessLocation || "Not provided"}</strong>
-            </div>
-          </div>
-
-          <button
-            className="business-edit-button"
-            type="button"
-            onClick={() => setSetupMessage("")}
-          >
-            Edit details
-          </button>
-        </div>
-      )}
-    </section>
+      <BusinessSetupShowcase />
+    </div>
   );
 }
+
 export default BusinessSetup;
