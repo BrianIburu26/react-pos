@@ -17,7 +17,7 @@ function LandingFooter() {
         <p>Point of sale and business workspace</p>
 
         <nav className="landing-footer-links" aria-label="Footer navigation">
-          <a href="/privacy.html">Privacy</a>
+          <Link to="/privacy">Privacy</Link>
           <a href="/counter-pos-quick-start-manual.pdf" download>
             Download sample manual
           </a>
