@@ -35,8 +35,12 @@ function SalesLayout({
               >
                 <option value="">Choose a product</option>
                 {products.map((product) => (
-                  <option key={product.id} value={product.id}>
-                    {product.name}
+                  <option
+                    key={product.id}
+                    value={product.id}
+                    disabled={Number(product.stock) < 1}
+                  >
+                    {product.name} · {product.stock} in stock
                   </option>
                 ))}
               </select>

@@ -14,34 +14,42 @@ function ExpenseTable({ expenses, onRequestEdit, onRequestDelete }) {
         </thead>
 
         <tbody>
-          {expenses.map((expense) => (
-            <tr key={expense.id}>
-              <td>{expense.date}</td>
-              <td>{expense.category}</td>
-              <td>{expense.description}</td>
-              <td>KSh {Number(expense.amount).toFixed(2)}</td>
-              <td>{expense.paymentMethod}</td>
-              <td>
-                <div className="expense-row-actions">
-                  <button
-                    className="expense-edit-button"
-                    type="button"
-                    onClick={() => onRequestEdit(expense)}
-                  >
-                    Edit
-                  </button>
-
-                  <button
-                    className="expense-delete-button"
-                    type="button"
-                    onClick={() => onRequestDelete(expense)}
-                  >
-                    Delete
-                  </button>
-                </div>
+          {expenses.length === 0 ? (
+            <tr>
+              <td colSpan="6" className="expenses-empty-row">
+                No expenses match your search.
               </td>
             </tr>
-          ))}
+          ) : (
+            expenses.map((expense) => (
+              <tr key={expense.id}>
+                <td>{expense.date}</td>
+                <td>{expense.category}</td>
+                <td>{expense.description}</td>
+                <td>KSh {Number(expense.amount).toFixed(2)}</td>
+                <td>{expense.paymentMethod}</td>
+                <td>
+                  <div className="expense-row-actions">
+                    <button
+                      className="expense-edit-button"
+                      type="button"
+                      onClick={() => onRequestEdit(expense)}
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      className="expense-delete-button"
+                      type="button"
+                      onClick={() => onRequestDelete(expense)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))
+          )}
         </tbody>
       </table>
     </div>

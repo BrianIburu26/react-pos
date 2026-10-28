@@ -1,12 +1,17 @@
 import { useState } from "react";
-import { initialExpenses } from "./expense-data";
 import ExpenseDeleteDialog from "./expense-delete-dialog";
 import ExpenseDialog from "./expense-dialog";
 import ExpenseTable from "./expense-table";
 import ExpenseSummary from "./expense-summary";
+import usePosData from "../../contexts/use-pos-data";
 
 function Expense() {
-  const [expenses, setExpenses] = useState(initialExpenses);
+  const {
+    expenses,
+    addExpense,
+    updateExpense,
+    removeExpense,
+  } = usePosData();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [expenseToDelete, setExpenseToDelete] = useState(null);
   const [expenseToEdit, setExpenseToEdit] = useState(null);
@@ -23,26 +28,20 @@ function Expense() {
   });
 
   function handleAddExpense(newExpense) {
-    setExpenses((currentExpenses) => [newExpense, ...currentExpenses]);
+    addExpense(newExpense);
     setIsFormOpen(false);
   }
 
   function handleConfirmDelete() {
     if (!expenseToDelete) return;
 
-    setExpenses((currentExpenses) =>
-      currentExpenses.filter((expense) => expense.id !== expenseToDelete.id),
-    );
+    removeExpense(expenseToDelete.id);
 
     setExpenseToDelete(null);
   }
 
   function handleUpdateExpense(updatedExpense) {
-    setExpenses((currentExpenses) =>
-      currentExpenses.map((expense) =>
-        expense.id === updatedExpense.id ? updatedExpense : expense,
-      ),
-    );
+    updateExpense(updatedExpense);
 
     setExpenseToEdit(null);
     setIsFormOpen(false);

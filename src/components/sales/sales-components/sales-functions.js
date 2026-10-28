@@ -1,5 +1,5 @@
 import { useState } from "react";
-function SalesFunction({ initialProducts }) {
+function useSalesFunction({ products, customers, onRecordSale }) {
   const [lineItems, setLineItems] = useState(() => [createEmptyLine()]);
 
   function createEmptyLine() {
@@ -24,7 +24,7 @@ function SalesFunction({ initialProducts }) {
 
         // When a product is selected, fill in its usual selling price.
         if (field === "productId") {
-          const selectedProduct = initialProducts.find(
+          const selectedProduct = products.find(
             (product) => String(product.id) === value,
           );
 
@@ -51,7 +51,7 @@ function SalesFunction({ initialProducts }) {
 
   // Build the selected products for the sale summary.
   const cart = lineItems.flatMap((line) => {
-    const product = initialProducts.find(
+    const product = products.find(
       (item) => String(item.id) === line.productId,
     );
 
@@ -63,6 +63,7 @@ function SalesFunction({ initialProducts }) {
       {
         ...product,
         id: line.id,
+        productId: product.id,
         quantity: Number(line.quantity) || 0,
         sellPrice: Number(line.unitPrice) || 0,
       },
@@ -75,6 +76,7 @@ function SalesFunction({ initialProducts }) {
   );
 
   const [paymentMethod, setPaymentMethod] = useState("cash");
+  const [selectedCustomerId, setSelectedCustomerId] = useState("");
   const [completedSale, setCompletedSale] = useState(null);
   const [checkoutError, setCheckoutError] = useState("");
 
@@ -85,6 +87,24 @@ function SalesFunction({ initialProducts }) {
   }
 
   function handleCompleteSale() {
+    const requestedQuantities = cart.reduce((quantities, item) => {
+      quantities[item.productId] =
+        (quantities[item.productId] ?? 0) + item.quantity;
+      return quantities;
+    }, {});
+
+    const unavailableProduct = products.find(
+      (product) =>
+        (requestedQuantities[product.id] ?? 0) > Number(product.stock),
+    );
+
+    if (unavailableProduct) {
+      setCheckoutError(
+        `Only ${unavailableProduct.stock} ${unavailableProduct.name} available in stock.`,
+      );
+      return;
+    }
+
     const saleItems = cart
       .filter((item) => item.quantity > 0)
       .map((item) => {
@@ -93,9 +113,11 @@ function SalesFunction({ initialProducts }) {
 
         return {
           id: item.id,
+          productId: item.productId,
           name: item.name,
           quantity,
           unitPrice,
+          costPrice: Number(item.buyPrice),
           lineTotal: Number((unitPrice * quantity).toFixed(2)),
         };
       });
@@ -106,19 +128,33 @@ function SalesFunction({ initialProducts }) {
     }
 
     const completedAt = new Date();
+    const selectedCustomer = customers.find(
+      (customer) => String(customer.id) === selectedCustomerId,
+    );
     const total = Number(
       saleItems.reduce((sum, item) => sum + item.lineTotal, 0).toFixed(2),
     );
 
-    setCompletedSale({
+    const sale = {
       receiptNumber: makeReceiptNumber(),
       items: saleItems,
       total,
+      cost: Number(
+        saleItems
+          .reduce((sum, item) => sum + item.costPrice * item.quantity, 0)
+          .toFixed(2),
+      ),
       paymentMethod,
-      customerName: "Walk-in customer",
+      customerId: selectedCustomer?.id ?? null,
+      customerName: selectedCustomer?.name ?? "Walk-in customer",
+      date: getLocalDateKey(completedAt),
       completedAt: completedAt.toISOString(),
-    });
+    };
+
+    onRecordSale(sale);
+    setCompletedSale(sale);
     setLineItems([createEmptyLine()]);
+    setSelectedCustomerId("");
     setCheckoutError("");
   }
 
@@ -132,6 +168,8 @@ function SalesFunction({ initialProducts }) {
     lineItems,
     paymentMethod,
     setPaymentMethod,
+    selectedCustomerId,
+    setSelectedCustomerId,
     completedSale,
     checkoutError,
     handleAddLine,
@@ -142,4 +180,11 @@ function SalesFunction({ initialProducts }) {
   };
 }
 
-export default SalesFunction;
+function getLocalDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export default useSalesFunction;

@@ -1,17 +1,22 @@
-import { initialProducts } from "../inventory/inventory-products";
 import SalesHeader from "./sales-components/sales-header";
 import SalesLayout from "./sales-components/sales-layout";
 import SalesCart from "./sales-components/sales-cart";
-import SalesFunction from "./sales-components/sales-functions";
+import useSalesFunction from "./sales-components/sales-functions";
 import SalesReceipt from "./sales-components/sales-receipt";
+import useInventoryProducts from "../inventory/inventory-components/inventory-const-data";
+import usePosData from "../../contexts/use-pos-data";
 
 function Sales() {
+  const { products } = useInventoryProducts();
+  const { customers, recordSale } = usePosData();
   const {
     cart,
     cartTotal,
     lineItems,
     paymentMethod,
     setPaymentMethod,
+    selectedCustomerId,
+    setSelectedCustomerId,
     completedSale,
     checkoutError,
     handleAddLine,
@@ -19,7 +24,7 @@ function Sales() {
     handleRemoveLine,
     handleCompleteSale,
     handleCloseReceipt,
-  } = SalesFunction({ initialProducts });
+  } = useSalesFunction({ products, customers, onRecordSale: recordSale });
 
   return (
     <section className="dashboard-panel">
@@ -27,7 +32,7 @@ function Sales() {
 
       <div className="sales-pos-layout">
         <SalesLayout
-          products={initialProducts}
+          products={products}
           lineItems={lineItems}
           onAddLine={handleAddLine}
           onChangeLine={handleChangeLine}
@@ -40,6 +45,9 @@ function Sales() {
             total={cartTotal}
             paymentMethod={paymentMethod}
             onPaymentMethodChange={setPaymentMethod}
+            customers={customers}
+            selectedCustomerId={selectedCustomerId}
+            onCustomerChange={setSelectedCustomerId}
             onCompleteSale={handleCompleteSale}
             checkoutError={checkoutError}
           />

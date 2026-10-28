@@ -7,17 +7,36 @@ import {
   Save,
   ShieldCheck,
 } from "lucide-react";
+import usePosData from "../../contexts/use-pos-data";
 
 function Settings() {
-  const [businessName, setBusinessName] = useState("Brayo Electronics");
-  const [businessEmail, setBusinessEmail] = useState("");
-  const [businessPhone, setBusinessPhone] = useState("");
-  const [receiptWidth, setReceiptWidth] = useState("80mm");
-  const [includeContact, setIncludeContact] = useState(true);
+  const { businessSettings, updateBusinessSettings } = usePosData();
+  const [businessName, setBusinessName] = useState(
+    businessSettings.businessName,
+  );
+  const [businessEmail, setBusinessEmail] = useState(
+    businessSettings.businessEmail,
+  );
+  const [businessPhone, setBusinessPhone] = useState(
+    businessSettings.businessPhone,
+  );
+  const [receiptWidth, setReceiptWidth] = useState(
+    businessSettings.receiptWidth,
+  );
+  const [includeContact, setIncludeContact] = useState(
+    businessSettings.includeContact,
+  );
   const [saved, setSaved] = useState(false);
 
   function handleSave(event) {
     event.preventDefault();
+    updateBusinessSettings({
+      businessName: businessName.trim(),
+      businessEmail: businessEmail.trim(),
+      businessPhone: businessPhone.trim(),
+      receiptWidth,
+      includeContact,
+    });
     setSaved(true);
   }
 
@@ -41,9 +60,8 @@ function Settings() {
       <div className="settings-preview-note" role="note">
         <ShieldCheck size={18} aria-hidden="true" />
         <p>
-          This is a frontend preview. Settings are held in this page only and
-          will reset when you leave this page or refresh until we connect the
-          database.
+          Settings are shared across the app during this visit. Refreshing the
+          page resets this demo until we connect the database.
         </p>
       </div>
 
@@ -172,12 +190,12 @@ function Settings() {
           {saved && (
             <p className="settings-saved-message" role="status">
               <Check size={16} aria-hidden="true" />
-              Preview settings saved for this page session.
+              Settings saved for this visit. They reset when you refresh.
             </p>
           )}
           <button className="settings-save-button" type="submit">
             <Save size={17} aria-hidden="true" />
-            Save preview settings
+            Save settings
           </button>
         </div>
       </form>

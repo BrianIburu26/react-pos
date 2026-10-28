@@ -41,6 +41,7 @@ function ExpenseDialog({ expense, onClose, onAddExpense, onUpdateExpense }) {
         </header>
 
         <ExpenseForm
+          key={expense?.id ?? "new-expense"}
           expense={expense}
           onAddExpense={onAddExpense}
           onUpdateExpense={onUpdateExpense}

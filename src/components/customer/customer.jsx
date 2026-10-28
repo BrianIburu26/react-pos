@@ -1,11 +1,16 @@
 import { useState } from "react";
 import { Search } from "lucide-react";
-import { initialCustomers } from "./customer-data";
 import CustomerForm from "./customer-form";
 import CustomerDeleteDialog from "./customer-delete-dialog";
+import usePosData from "../../contexts/use-pos-data";
 
 function Customer() {
-  const [customers, setCustomers] = useState(initialCustomers);
+  const {
+    customers,
+    addCustomer,
+    updateCustomer,
+    removeCustomer,
+  } = usePosData();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [customerToEdit, setCustomerToEdit] = useState(null);
   const [customerToDelete, setCustomerToDelete] = useState(null);
@@ -19,7 +24,7 @@ function Customer() {
   }
 
   function handleAddCustomer(newCustomer) {
-    setCustomers((currentCustomers) => [newCustomer, ...currentCustomers]);
+    addCustomer(newCustomer);
     closeCustomerDialog();
   }
 
@@ -29,12 +34,7 @@ function Customer() {
   }
 
   function handleUpdateCustomer(updatedCustomer) {
-    setCustomers((currentCustomers) =>
-      currentCustomers.map((customer) =>
-        customer.id === updatedCustomer.id ? updatedCustomer : customer,
-      ),
-    );
-
+    updateCustomer(updatedCustomer);
     closeCustomerDialog();
   }
 
@@ -46,12 +46,7 @@ function Customer() {
   function handleConfirmDelete() {
     if (!customerToDelete) return;
 
-    setCustomers((currentCustomers) =>
-      currentCustomers.filter(
-        (customer) => customer.id !== customerToDelete.id,
-      ),
-    );
-
+    removeCustomer(customerToDelete.id);
     setCustomerToDelete(null);
   }
 

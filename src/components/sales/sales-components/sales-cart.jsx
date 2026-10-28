@@ -3,8 +3,10 @@ function SalesCart({
   total,
   paymentMethod,
   onPaymentMethodChange,
+  customers,
+  selectedCustomerId,
+  onCustomerChange,
   onCompleteSale,
-  completedSale,
   checkoutError,
 }) {
   return (
@@ -29,6 +31,22 @@ function SalesCart({
           ))}
         </ul>
       )}
+
+      <label className="sales-payment-field" htmlFor="sale-customer">
+        Customer
+        <select
+          id="sale-customer"
+          value={selectedCustomerId}
+          onChange={(event) => onCustomerChange(event.target.value)}
+        >
+          <option value="">Walk-in customer</option>
+          {customers.map((customer) => (
+            <option key={customer.id} value={customer.id}>
+              {customer.name}
+            </option>
+          ))}
+        </select>
+      </label>
 
       <label className="sales-payment-field" htmlFor="payment-method">
         Payment method
@@ -61,11 +79,6 @@ function SalesCart({
         </p>
       )}
 
-      {completedSale && (
-        <p className="sales-checkout-success" role="status">
-          Sale {completedSale.number} completed.
-        </p>
-      )}
     </div>
   );
 }

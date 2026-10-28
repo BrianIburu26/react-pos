@@ -1,27 +1,7 @@
-import { useState } from "react";
-import { initialProducts } from "../inventory-products";
+import usePosData from "../../../contexts/use-pos-data";
 
 function useInventoryProducts() {
-  const [products, setProducts] = useState(initialProducts);
-
-  function addProduct(newProduct) {
-    setProducts((currentProducts) => [...currentProducts, newProduct]);
-  }
-
-  function updateProduct(updatedProduct) {
-    setProducts((currentProducts) =>
-      currentProducts.map((product) =>
-        product.id === updatedProduct.id ? updatedProduct : product,
-      ),
-    );
-  }
-
-  function removeProduct(productId) {
-    setProducts((currentProducts) =>
-      currentProducts.filter((product) => product.id !== productId),
-    );
-  }
-
+  const { products, addProduct, updateProduct, removeProduct } = usePosData();
   return {
     products,
     addProduct,

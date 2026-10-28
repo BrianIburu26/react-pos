@@ -1,5 +1,4 @@
-import { profitItems } from "../dashboard-data";
-function DashboardProfit() {
+function DashboardProfit({ items }) {
   return (
     <section className="dashboard-profit-card">
       <div className="dashboard-profit-heading">
@@ -9,7 +8,7 @@ function DashboardProfit() {
       </div>
 
       <div className="dashboard-profit-values">
-        {profitItems.map(({ label, value, net }) => (
+        {items.map(({ label, value, net }) => (
           <div className={`profit-value ${net ? "net" : ""}`} key={label}>
             <span>{label}</span>
             <strong>{value}</strong>

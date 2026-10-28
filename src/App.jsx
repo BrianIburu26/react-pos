@@ -7,6 +7,7 @@ import BusinessSetup from "./components/business-setup/business-setup.jsx";
 import Dashboard from "./components/dashboard/dashboard.jsx";
 import dashboardNavigation from "./components/dashboard/dashboard-navigation.js";
 import PrivacyPage from "./privacy.jsx";
+import { PosDataProvider } from "./contexts/pos-data-provider";
 
 function App() {
   const navigate = useNavigate();
@@ -30,8 +31,9 @@ function App() {
   }, [theme]);
 
   return (
-    <main className="app-shell" data-theme={theme}>
-      <Routes>
+    <PosDataProvider>
+      <main className="app-shell" data-theme={theme}>
+        <Routes>
         <Route
           path="/"
           element={<LandingPage theme={theme} onThemeChange={setTheme} />}
@@ -79,8 +81,9 @@ function App() {
           path="/privacy"
           element={<PrivacyPage theme={theme} onThemeChange={setTheme} />}
         />
-      </Routes>
-    </main>
+        </Routes>
+      </main>
+    </PosDataProvider>
   );
 }
 

@@ -1,14 +1,28 @@
-import { saveReceiptPdf } from "./save-receipt-pdf";
+import { useState } from "react";
+import usePosData from "../../../contexts/use-pos-data";
 
 function formatMoney(amount) {
   return `KSh ${Number(amount).toFixed(2)}`;
 }
 
 function SalesReceipt({ sale, onClose }) {
+  const { businessSettings } = usePosData();
+  const [pdfError, setPdfError] = useState("");
   const saleDate = new Date(sale.completedAt).toLocaleString("en-KE", {
     dateStyle: "medium",
     timeStyle: "short",
   });
+
+  async function handleSavePdf() {
+    setPdfError("");
+
+    try {
+      const { saveReceiptPdf } = await import("./save-receipt-pdf");
+      saveReceiptPdf(sale, businessSettings);
+    } catch {
+      setPdfError("The PDF could not be created. Please try again.");
+    }
+  }
 
   return (
     <div className="receipt-overlay" onClick={onClose}>
@@ -27,7 +41,7 @@ function SalesReceipt({ sale, onClose }) {
           <button
             className="receipt-save-button"
             type="button"
-            onClick={() => saveReceiptPdf(sale, "Bravo Electronics")}
+            onClick={handleSavePdf}
           >
             Save as PDF
           </button>
@@ -37,10 +51,18 @@ function SalesReceipt({ sale, onClose }) {
           </button>
         </div>
 
-        <article className="receipt-paper">
+        {pdfError && (
+          <p className="receipt-pdf-error" role="alert">
+            {pdfError}
+          </p>
+        )}
+
+        <article
+          className={`receipt-paper receipt-paper-${businessSettings.receiptWidth}`}
+        >
           <header className="receipt-heading">
             <span className="receipt-brand-mark">C</span>
-            <h2 id="receipt-title">Counter POS</h2>
+            <h2 id="receipt-title">{businessSettings.businessName}</h2>
             <p>Thank you for shopping with us</p>
           </header>
 
@@ -61,6 +83,18 @@ function SalesReceipt({ sale, onClose }) {
               <span>Payment</span>
               <strong>{sale.paymentMethod}</strong>
             </p>
+            {businessSettings.includeContact && businessSettings.businessPhone && (
+              <p>
+                <span>Phone</span>
+                <strong>{businessSettings.businessPhone}</strong>
+              </p>
+            )}
+            {businessSettings.includeContact && businessSettings.businessEmail && (
+              <p>
+                <span>Email</span>
+                <strong>{businessSettings.businessEmail}</strong>
+              </p>
+            )}
           </div>
 
           <div className="receipt-items">

@@ -28,7 +28,8 @@ function Inventory() {
     Math.ceil(filteredProducts.length / itemsPerPage),
   );
 
-  const startIndex = (currentPage - 1) * itemsPerPage;
+  const visiblePage = Math.min(currentPage, totalPages);
+  const startIndex = (visiblePage - 1) * itemsPerPage;
 
   const visibleProducts = filteredProducts.slice(
     startIndex,
@@ -101,10 +102,10 @@ function Inventory() {
 
       <InventoryList
         products={visibleProducts}
-        totalProducts={products.length}
+        totalProducts={filteredProducts.length}
         onRequestEdit={handleRequestEdit}
         onRequestDelete={setProductToDelete}
-        currentPage={currentPage}
+        currentPage={visiblePage}
         totalPages={totalPages}
         itemsPerPage={itemsPerPage}
         onPageChange={setCurrentPage}

@@ -7,11 +7,8 @@ import {
   Package,
   Wallet,
 } from "lucide-react";
-import {
-  formatReportCurrency,
-  sampleExpenses,
-  sampleSales,
-} from "./report-data";
+import { formatReportCurrency } from "./report-data";
+import usePosData from "../../contexts/use-pos-data";
 import ReportPaymentMethods from "./report-payment-methods";
 import ReportSalesTrend from "./report-sales-trend";
 import ReportSummary from "./report-summary";
@@ -104,11 +101,12 @@ function buildTrendBuckets(range, sales, expenses) {
 
 function Reports() {
   const [dateRange, setDateRange] = useState("7days");
+  const { sales: allSales, expenses: allExpenses } = usePosData();
 
   const report = useMemo(() => {
     const startDate = getDateRangeStart(dateRange);
-    const sales = sampleSales.filter((sale) => sale.date >= startDate);
-    const expenses = sampleExpenses.filter(
+    const sales = allSales.filter((sale) => sale.date >= startDate);
+    const expenses = allExpenses.filter(
       (expense) => expense.date >= startDate,
     );
     const salesTotal = sales.reduce((total, sale) => total + sale.total, 0);
@@ -120,20 +118,22 @@ function Reports() {
     const netTotal = salesTotal - costTotal - expenseTotal;
 
     const paymentTotals = sales.reduce((totals, sale) => {
-      totals[sale.paymentMethod] =
-        (totals[sale.paymentMethod] ?? 0) + sale.total;
+      const method = sale.paymentMethod === "mpesa"
+        ? "M-Pesa"
+        : sale.paymentMethod.charAt(0).toUpperCase() + sale.paymentMethod.slice(1);
+      totals[method] = (totals[method] ?? 0) + sale.total;
       return totals;
     }, {});
 
     const productTotals = sales.reduce((totals, sale) => {
-      sale.products.forEach((product) => {
+      sale.items.forEach((product) => {
         const current = totals[product.name] ?? {
           name: product.name,
           quantity: 0,
           sales: 0,
         };
         current.quantity += product.quantity;
-        current.sales += product.quantity * product.unitPrice;
+        current.sales += product.lineTotal;
         totals[product.name] = current;
       });
       return totals;
@@ -154,21 +154,21 @@ function Reports() {
         .slice(0, 5),
       trend: buildTrendBuckets(dateRange, sales, expenses),
     };
-  }, [dateRange]);
+  }, [allExpenses, allSales, dateRange]);
 
   const summaryCards = [
     {
       label: "Sales revenue",
       value: formatReportCurrency(report.salesTotal),
       note: `${report.sales.length} completed sales`,
-      Icon: Package,
+      Icon: ChartNoAxesCombined,
       tone: "teal",
     },
     {
       label: "Product cost",
       value: formatReportCurrency(report.costTotal),
       note: "Cost of items sold",
-      Icon: ChartNoAxesCombined,
+      Icon: Package,
       tone: "blue",
     },
     {
@@ -199,11 +199,11 @@ function Reports() {
       ],
       ...report.sales.map((sale) => [
         sale.date,
-        sale.id,
+        sale.receiptNumber,
         sale.total,
         sale.cost,
         sale.paymentMethod,
-        sale.products
+        sale.items
           .map((product) => `${product.name} × ${product.quantity}`)
           .join("; "),
       ]),
@@ -259,8 +259,9 @@ function Reports() {
 
       <p className="reports-preview-note">
         <Banknote size={15} aria-hidden="true" />
-        Preview figures for {selectedRangeLabel?.toLowerCase()}. They will use
-        your real sales and expenses after the database is connected.
+        Demo figures for {selectedRangeLabel?.toLowerCase()}. Completed sales,
+        stock, and expenses stay in sync during this visit; refreshing resets
+        the demo until we connect the database.
       </p>
 
       <ReportSummary cards={summaryCards} />
