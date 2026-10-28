@@ -224,7 +224,7 @@ function AdminPanel() {
 
       <div className="admin-tabs" role="tablist" aria-label="Admin sections">
         <button type="button" role="tab" aria-selected={activeTab === "users"} className={activeTab === "users" ? "active" : ""} onClick={() => setActiveTab("users")}>
-          <UsersRound size={17} aria-hidden="true" /> Users &amp; data <span>{users.length}</span>
+          <UsersRound size={17} aria-hidden="true" /> Users &amp; data <span>{isLoadingUsers || usersError ? "—" : users.length}</span>
         </button>
         <button type="button" role="tab" aria-selected={activeTab === "applications"} className={activeTab === "applications" ? "active" : ""} onClick={() => setActiveTab("applications")}>
           <Building2 size={17} aria-hidden="true" /> Business applications <span>{applicationCounts.pending}</span>
@@ -254,7 +254,7 @@ function AdminPanel() {
               <div>
                 <strong>Could not load user accounts</strong>
                 <p>{usersError}</p>
-                {usersError.includes("SUPABASE_SECRET_KEY") && <small>Add the server-only key to backend/.env and the backend’s Vercel environment variables. Never put it in frontend code.</small>}
+                {usersError.includes("SUPABASE_SECRET_KEY") && <small>Create a secret key in Supabase Project Settings → API Keys. Add it as SUPABASE_SECRET_KEY to backend/.env and the backend’s Vercel environment variables, then restart or redeploy the backend. Do not use your publishable key here or put a secret key in frontend code.</small>}
                 <button className="admin-secondary-button" type="button" onClick={() => void loadUsers()}>Try again</button>
               </div>
             </div>

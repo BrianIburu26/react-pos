@@ -7,6 +7,7 @@ import RequireAuth from "./auth/require-auth.jsx";
 import { useAuth } from "./auth/auth-context.js";
 import { submitBusinessApplication } from "./api/business-applications.js";
 import { getAdminAccess } from "./api/admin.js";
+import IdleSessionTimeout from "./auth/idle-session-timeout.jsx";
 import {
   clearPendingBusinessSetup,
   readPendingBusinessSetup,
@@ -131,6 +132,7 @@ function App() {
   return (
     <PosDataProvider key={user?.id ?? "anonymous"}>
       <main className="app-shell" data-theme={theme}>
+        {user && <IdleSessionTimeout />}
         <Suspense fallback={<LoadingScreen />}>
           <Routes>
             <Route

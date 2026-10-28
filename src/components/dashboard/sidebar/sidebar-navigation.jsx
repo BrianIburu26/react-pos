@@ -2,14 +2,17 @@ import { ChevronRight } from "lucide-react";
 import dashboardNavigation from "../dashboard-navigation";
 import usePosData from "../../../contexts/use-pos-data";
 
-function SidebarNavigation({ activeItem, onNavigate, isPlatformAdmin }) {
+function SidebarNavigation({ activeItem, onNavigate, isPlatformAdmin, isAdminRoute }) {
   const { businessSettings } = usePosData();
   const offersServices = ["services", "both"].includes(
     businessSettings.offering,
   );
 
+  const adminOnly = isPlatformAdmin || isAdminRoute;
   const visibleNavigation = dashboardNavigation
-    .filter((item) => item.id !== "platform-admin" || isPlatformAdmin)
+    .filter((item) => adminOnly
+      ? item.id === "platform-admin"
+      : item.id !== "platform-admin")
     .map((item) => {
     if (item.id !== "inventory" || !item.children) {
       return item;
@@ -25,7 +28,7 @@ function SidebarNavigation({ activeItem, onNavigate, isPlatformAdmin }) {
 
   return (
     <>
-      <p className="dashboard-section-label">WORKSPACE</p>
+      <p className="dashboard-section-label">{adminOnly ? "ADMINISTRATION" : "WORKSPACE"}</p>
 
       <nav className="dashboard-nav" aria-label="Main navigation">
         {visibleNavigation.map(({ id, label, Icon, path, children }) => {

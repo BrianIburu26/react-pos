@@ -14,8 +14,11 @@ function Dashboard({ theme, onThemeChange, user, username, onSignOut }) {
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
+  const [isPlatformAdmin, setIsPlatformAdmin] = useState(
+    location.pathname === "/admin",
+  );
   const { dataError, dismissDataError } = usePosData();
+  const isAdminRoute = location.pathname === "/admin";
 
 
   useEffect(() => {
@@ -31,6 +34,12 @@ function Dashboard({ theme, onThemeChange, user, username, onSignOut }) {
       isMounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (isPlatformAdmin && !isAdminRoute) {
+      navigate("/admin", { replace: true });
+    }
+  }, [isAdminRoute, isPlatformAdmin, navigate]);
 
 
   const activePage =
@@ -63,6 +72,7 @@ function Dashboard({ theme, onThemeChange, user, username, onSignOut }) {
         onClose={() => setIsSidebarOpen(false)}
         onLogout={handleLogout}
         isPlatformAdmin={isPlatformAdmin}
+        isAdminRoute={isAdminRoute}
         isCollapsed={isSidebarCollapsed}
         onExpandSidebar={() => setIsSidebarCollapsed(false)}
       />

@@ -21,7 +21,15 @@ function adminKey() {
 }
 
 function adminKeyRequired() {
-  const error = new Error("User management requires SUPABASE_SECRET_KEY on the backend.");
+  const error = new Error(
+    "Add a Supabase secret key (sb_secret_…) as SUPABASE_SECRET_KEY in the backend environment. A publishable key cannot list or delete Auth users.",
+  );
+  error.status = 503;
+  return error;
+}
+
+function supabaseUrlRequired() {
+  const error = new Error("User management requires SUPABASE_URL in the backend environment.");
   error.status = 503;
   return error;
 }
@@ -29,15 +37,23 @@ function adminKeyRequired() {
 async function requestSupabaseAdmin(path, { method = "GET" } = {}) {
   const key = adminKey();
   const baseUrl = process.env.SUPABASE_URL;
-  if (!key || !baseUrl) throw adminKeyRequired();
+  if (!key || key.startsWith("sb_publishable_")) throw adminKeyRequired();
+  if (!baseUrl) throw supabaseUrlRequired();
 
-  const response = await fetch(baseUrl + path, {
+  const headers = {
+    apikey: key,
+    Accept: "application/json",
+  };
+
+  // New sb_secret keys are API keys, not JWTs. Legacy service_role keys still
+  // need the bearer header for the Auth Admin REST API.
+  if (!key.startsWith("sb_secret_")) {
+    headers.Authorization = "Bearer " + key;
+  }
+
+  const response = await fetch(baseUrl.replace(/\/+$/, "") + path, {
     method,
-    headers: {
-      apikey: key,
-      Authorization: "Bearer " + key,
-      Accept: "application/json",
-    },
+    headers,
   });
   const body = await response.json().catch(() => null);
 

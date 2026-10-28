@@ -3,7 +3,7 @@ import SidebarBrand from "./sidebar-brand";
 import SidebarNavigation from "./sidebar-navigation";
 import SidebarAccount from "./sidebar-account";
 
-function Sidebar({ activeItem, onNavigate, username, email, isOpen, onClose, onLogout, isPlatformAdmin }) {
+function Sidebar({ activeItem, onNavigate, username, email, isOpen, onClose, onLogout, isPlatformAdmin, isAdminRoute }) {
   return (
     <aside
       id="main-navigation"
@@ -11,7 +11,7 @@ function Sidebar({ activeItem, onNavigate, username, email, isOpen, onClose, onL
     >
       <SidebarBrand onClose={onClose} />
 
-      <SidebarNavigation activeItem={activeItem} onNavigate={onNavigate} isPlatformAdmin={isPlatformAdmin} />
+      <SidebarNavigation activeItem={activeItem} onNavigate={onNavigate} isPlatformAdmin={isPlatformAdmin} isAdminRoute={isAdminRoute} />
 
       <SidebarAccount username={username} email={email} onLogout={onLogout} />
     </aside>
