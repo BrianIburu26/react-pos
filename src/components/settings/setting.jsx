@@ -1,20 +1,20 @@
 import { useState } from "react";
 import usePosData from "../../contexts/use-pos-data";
+import DashboardDataNotice from "../dashboard/dashboard-data-notice.jsx";
 import SettingsBusinessProfile from "./settings-components/settings-business-profile";
 import SettingsFormFooter from "./settings-components/settings-form-footer";
 import SettingsHeading from "./settings-components/settings-heading";
-import SettingsPreviewNote from "./settings-components/settings-preview-note";
 import SettingsReceiptPreferences from "./settings-components/settings-receipt-preferences";
 import SettingsSecurityCard from "./settings-components/settings-security-card";
 
-function Settings() {
-  const { businessSettings, updateBusinessSettings } = usePosData();
+function SettingsForm({ businessSettings, updateBusinessSettings }) {
   const [businessName, setBusinessName] = useState(businessSettings.businessName);
   const [businessEmail, setBusinessEmail] = useState(businessSettings.businessEmail);
   const [businessPhone, setBusinessPhone] = useState(businessSettings.businessPhone);
   const [receiptWidth, setReceiptWidth] = useState(businessSettings.receiptWidth);
   const [includeContact, setIncludeContact] = useState(businessSettings.includeContact);
   const [saved, setSaved] = useState(false);
+  const [securityNotice, setSecurityNotice] = useState(null);
 
   async function handleSave(event) {
     event.preventDefault();
@@ -47,8 +47,13 @@ function Settings() {
 
   return (
     <section className="dashboard-panel settings-panel">
+      <DashboardDataNotice
+        message={securityNotice?.message}
+        variant={securityNotice?.variant}
+        onDismiss={() => setSecurityNotice(null)}
+      />
+
       <SettingsHeading />
-      <SettingsPreviewNote />
 
       <form className="settings-form" onSubmit={handleSave}>
         <SettingsBusinessProfile
@@ -67,10 +72,23 @@ function Settings() {
           onIncludeContactChange={handleIncludeContactChange}
         />
 
-        <SettingsSecurityCard />
         <SettingsFormFooter saved={saved} />
       </form>
+
+      <SettingsSecurityCard onNotice={setSecurityNotice} />
     </section>
+  );
+}
+
+function Settings() {
+  const { businessSettings, updateBusinessSettings, isWorkspaceLoading } = usePosData();
+
+  return (
+    <SettingsForm
+      key={isWorkspaceLoading ? "settings-loading" : "settings-loaded"}
+      businessSettings={businessSettings}
+      updateBusinessSettings={updateBusinessSettings}
+    />
   );
 }
 

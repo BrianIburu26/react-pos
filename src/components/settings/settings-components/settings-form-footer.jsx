@@ -6,7 +6,7 @@ function SettingsFormFooter({ saved }) {
       {saved && (
         <p className="settings-saved-message" role="status">
           <Check size={16} aria-hidden="true" />
-          Settings saved for this visit. They reset when you refresh.
+          Workspace settings saved.
         </p>
       )}
       <button className="settings-save-button" type="submit">
@@ -18,4 +18,3 @@ function SettingsFormFooter({ saved }) {
 }
 
 export default SettingsFormFooter;
-

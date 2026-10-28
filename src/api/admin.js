@@ -2,7 +2,7 @@ async function requestAdminApi(path, { method = "GET", body } = {}) {
   let response;
 
   try {
-    response = await fetch(`/api/admin${path}`, {
+    response = await fetch("/api/admin" + path, {
       method,
       credentials: "include",
       headers: body === undefined ? undefined : { "Content-Type": "application/json" },
@@ -32,12 +32,23 @@ export function getAdminAccess() {
   return requestAdminApi("/access");
 }
 
+export function getAdminUsers() {
+  return requestAdminApi("/users");
+}
+
+export function deleteAdminUser(userId, confirmationEmail) {
+  return requestAdminApi("/users/" + encodeURIComponent(userId), {
+    method: "DELETE",
+    body: { confirmationEmail },
+  });
+}
+
 export function getBusinessApplications() {
   return requestAdminApi("/applications");
 }
 
 export function reviewBusinessApplication(applicationId, decision, note = "") {
-  return requestAdminApi(`/applications/${encodeURIComponent(applicationId)}/review`, {
+  return requestAdminApi("/applications/" + encodeURIComponent(applicationId) + "/review", {
     method: "POST",
     body: { decision, note },
   });

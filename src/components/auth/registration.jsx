@@ -46,7 +46,7 @@ function AccountRegistration({
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmationEmail, setConfirmationEmail] = useState("");
-  const { message, messageRevision, showMessage, dismissMessage } =
+  const { message, messageRevision, messageDuration, showMessage, dismissMessage } =
     useSignInMessage();
 
   const passedRules = passwordRules.map((rule) => ({
@@ -103,6 +103,7 @@ function AccountRegistration({
       <SignInToast
         message={message}
         revision={messageRevision}
+        durationMs={messageDuration}
         onDismiss={dismissMessage}
       />
 
@@ -174,5 +175,3 @@ function AccountRegistration({
 }
 
 export default AccountRegistration;
-
-

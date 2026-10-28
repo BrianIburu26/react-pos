@@ -86,7 +86,7 @@ function BusinessSetup({
   );
   const [applicationRecord, setApplicationRecord] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { message, messageRevision, showMessage, dismissMessage } = useSignInMessage();
+  const { message, messageRevision, messageDuration, showMessage, dismissMessage } = useSignInMessage();
 
   const passedRules = passwordRules.map((rule) => ({
     ...rule,
@@ -228,6 +228,7 @@ function BusinessSetup({
       <SignInToast
         message={message}
         revision={messageRevision}
+        durationMs={messageDuration}
         onDismiss={dismissMessage}
       />
 

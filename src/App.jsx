@@ -129,7 +129,7 @@ function App() {
   }
 
   return (
-    <PosDataProvider>
+    <PosDataProvider key={user?.id ?? "anonymous"}>
       <main className="app-shell" data-theme={theme}>
         <Suspense fallback={<LoadingScreen />}>
           <Routes>

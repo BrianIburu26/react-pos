@@ -18,7 +18,7 @@ function SignIn({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const { message, messageRevision, showMessage, dismissMessage } =
+  const { message, messageRevision, messageDuration, showMessage, dismissMessage } =
     useSignInMessage();
 
   async function handleSubmit(event) {
@@ -67,6 +67,7 @@ function SignIn({
       <SignInToast
         message={message}
         revision={messageRevision}
+        durationMs={messageDuration}
         onDismiss={dismissMessage}
       />
 

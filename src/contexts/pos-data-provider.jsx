@@ -15,17 +15,6 @@ const emptyBusinessSettings = {
   receiptFooter: "Thank you for shopping with us!",
 };
 
-function resetBusinessData(setters) {
-  setters.setProducts([]);
-  setters.setServices([]);
-  setters.setCategories([]);
-  setters.setCustomers([]);
-  setters.setExpenses([]);
-  setters.setSales([]);
-  setters.setBusinessSettings(emptyBusinessSettings);
-  setters.setQuickAccess(["sales", "inventory", "customers"]);
-}
-
 export function PosDataProvider({ children }) {
   const { user, isLoading: isAuthLoading } = useAuth();
   const [products, setProducts] = useState([]);
@@ -40,9 +29,11 @@ export function PosDataProvider({ children }) {
     "inventory",
     "customers",
   ]);
-  const [workspaceStatus, setWorkspaceStatus] = useState("loading");
+  const [workspaceStatus, setWorkspaceStatus] = useState(
+    user ? "loading" : "not_started",
+  );
   const [workspaceBusiness, setWorkspaceBusiness] = useState(null);
-  const [isWorkspaceLoading, setIsWorkspaceLoading] = useState(true);
+  const [isWorkspaceLoading, setIsWorkspaceLoading] = useState(Boolean(user));
   const [dataError, setDataError] = useState("");
 
   const applyWorkspace = useCallback((workspace) => {
@@ -97,27 +88,29 @@ export function PosDataProvider({ children }) {
 
   useEffect(() => {
     if (isAuthLoading) return;
+    if (!user) return;
+    let isCurrent = true;
 
-    if (!user) {
-      resetBusinessData({
-        setProducts,
-        setServices,
-        setCategories,
-        setCustomers,
-        setExpenses,
-        setSales,
-        setBusinessSettings,
-        setQuickAccess: setQuickAccessState,
-      });
-      setWorkspaceBusiness(null);
-      setWorkspaceStatus("not_started");
-      setIsWorkspaceLoading(false);
-      setDataError("");
-      return;
+    async function loadWorkspaceForUser() {
+      try {
+        const workspace = await requestWorkspaceApi("");
+        if (!isCurrent) return;
+        applyWorkspace(workspace);
+        setDataError("");
+      } catch (error) {
+        if (!isCurrent) return;
+        setWorkspaceStatus("unavailable");
+        setDataError(error.message || "We could not load the workspace data.");
+      } finally {
+        if (isCurrent) setIsWorkspaceLoading(false);
+      }
     }
 
-    void refreshWorkspace();
-  }, [isAuthLoading, refreshWorkspace, user]);
+    void loadWorkspaceForUser();
+    return () => {
+      isCurrent = false;
+    };
+  }, [applyWorkspace, isAuthLoading, user]);
 
   async function runDataRequest(path, options, fallbackMessage) {
     setDataError("");

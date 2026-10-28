@@ -1754,3 +1754,18 @@
     text-align: left;
   }
 }
+.signin-toast {
+  left: 18px;
+  right: auto;
+}
+@media (max-width: 600px) {
+  .signin-toast {
+    left: 10px;
+    right: auto;
+    width: calc(100vw - 20px);
+  }
+}
+
+.signin-toast-timer span {
+  animation-duration: var(--signin-toast-duration, 5s);
+}
