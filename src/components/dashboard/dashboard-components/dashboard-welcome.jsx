@@ -9,12 +9,20 @@ function DashboardWelcome({
   onCustomStartDateChange,
   onCustomEndDateChange,
 }) {
+  const currentHour = new Date().getHours();
+  const greeting =
+    currentHour < 12
+      ? "Good morning"
+      : currentHour < 17
+        ? "Good afternoon"
+        : "Good evening";
+
   return (
     <section className="dashboard-welcome">
       <div>
         <p className="dashboard-eyebrow">YOUR BUSINESS AT A GLANCE</p>
         <h1>
-          Hello, {username} <span aria-hidden="true">👋</span>
+          {greeting}, {username} <span aria-hidden="true">👋</span>
         </h1>
         <p>Sales, stock and customers in one place.</p>
       </div>

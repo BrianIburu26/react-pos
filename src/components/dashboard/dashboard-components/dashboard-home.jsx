@@ -14,7 +14,7 @@ function getDateInputValue(date) {
   return year + "-" + month + "-" + day;
 }
 
-function DashboardHome() {
+function DashboardHome({ username }) {
   const {
     sales,
     products,
@@ -63,7 +63,7 @@ function DashboardHome() {
   return (
     <div className="dashboard-home">
       <DashboardWelcome
-        username="Brian"
+        username={username}
         dateRange={dateRange}
         onDateRangeChange={setDateRange}
         customStartDate={customStartDate}

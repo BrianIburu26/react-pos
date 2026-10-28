@@ -3,6 +3,7 @@ import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { findUserBusiness } from "./business-context.js";
 import { requireAuth } from "./auth.middleware.js";
+import { clientRedirectUrl } from "./client-url.js";
 
 const teamRouter = Router();
 const allowedRoles = new Set(["admin", "cashier"]);
@@ -138,14 +139,10 @@ teamRouter.post("/members", teamMutationLimit, async (request, response) => {
     let invitationSent = false;
 
     if (!authUser) {
-      const configuredOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
-        .split(",").map((origin) => origin.trim()).filter(Boolean);
-      const requestOrigin = request.get("origin");
-      const inviteOrigin = configuredOrigins.includes(requestOrigin) ? requestOrigin : configuredOrigins[0];
-      const redirectTo = new URL("/invite/accept", inviteOrigin).toString();
+      const redirectTo = clientRedirectUrl(request, "/invite/accept");
       authUser = await authAdminRequest(`/auth/v1/invite?redirect_to=${encodeURIComponent(redirectTo)}`, {
         method: "POST",
-        body: { email, data: { full_name: name } },
+        body: { email, data: { username: name, full_name: name } },
       });
       createdAuthUserId = authUser?.id ?? null;
       invitationSent = true;

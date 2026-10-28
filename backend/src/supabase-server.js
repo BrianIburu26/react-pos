@@ -48,6 +48,11 @@ export function toSafeUser(user) {
     id: user.id,
     email: user.email,
     user_metadata: {
+      username:
+        user.user_metadata?.username ||
+        user.user_metadata?.full_name ||
+        user.user_metadata?.name ||
+        null,
       full_name:
         user.user_metadata?.full_name || user.user_metadata?.name || null,
     },

@@ -3,6 +3,7 @@ import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { requireAuth } from "./auth.middleware.js";
 import { createRequestSupabaseClient, toSafeUser } from "./supabase-server.js";
+import { clientRedirectUrl } from "./client-url.js";
 
 const authRouter = Router();
 
@@ -98,7 +99,10 @@ authRouter.post("/sign-up", signUpLimiter, async (request, response) => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName } },
+      options: {
+        data: { username: fullName, full_name: fullName },
+        emailRedirectTo: clientRedirectUrl(request, "/login"),
+      },
     });
 
     if (error || !data.user || data.user.identities?.length === 0) {
@@ -166,7 +170,10 @@ authRouter.post("/update-email", securityChangeLimiter, requireAuth, async (requ
   }
 
   try {
-    const { data, error } = await request.supabase.auth.updateUser({ email });
+    const { data, error } = await request.supabase.auth.updateUser(
+      { email },
+      { emailRedirectTo: clientRedirectUrl(request, "/login") },
+    );
     if (error) {
       return response.status(400).json({ message: error.message || "We could not start the email change." });
     }

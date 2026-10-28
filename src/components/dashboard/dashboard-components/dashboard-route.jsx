@@ -13,13 +13,13 @@ import Settings from "../../settings/setting";
 import TeamAccess from "../../team-access/team-access";
 import AdminPanel from "../../admin/admin-panel.jsx";
 
-function DashboardRoute({ activePage }) {
+function DashboardRoute({ activePage, username }) {
   const { businessSettings } = usePosData();
   const canOpenServices = ["services", "both"].includes(
     businessSettings.offering,
   );
   if (activePage.id === "dashboard") {
-    return <DashboardHome />;
+    return <DashboardHome username={username} />;
   }
 
   if (activePage.id === "inventory-products") {

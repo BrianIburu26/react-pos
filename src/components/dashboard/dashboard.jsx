@@ -104,7 +104,7 @@ function Dashboard({ theme, onThemeChange, user, username, onSignOut }) {
           onDismiss={dismissDataError}
         />
 
-        <DashboardRoute activePage={activePage} />
+        <DashboardRoute activePage={activePage} username={username} />
       </main>
     </div>
   );
