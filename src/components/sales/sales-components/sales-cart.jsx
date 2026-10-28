@@ -1,4 +1,5 @@
 import { ShoppingBag } from "lucide-react";
+import { formatCurrency } from "../../../format-currency.js";
 
 function SalesCart({
   cart,
@@ -10,6 +11,8 @@ function SalesCart({
   onCustomerChange,
   onCompleteSale,
   checkoutError,
+  isCompletingSale = false,
+  currencySymbol = "KSh",
 }) {
   const totalQuantity = cart.reduce(
     (quantity, item) => quantity + (Number(item.quantity) || 0),
@@ -54,11 +57,11 @@ function SalesCart({
                 )}
                 <p>
                   {item.type === "service" ? "Service · " : ""}
-                  {item.quantity} × KSh {item.sellPrice.toFixed(2)}
+                  {item.quantity} × {formatCurrency(item.sellPrice, currencySymbol)}
                 </p>
               </div>
 
-              <strong>KSh {(item.quantity * item.sellPrice).toFixed(2)}</strong>
+              <strong>{formatCurrency(item.quantity * item.sellPrice, currencySymbol)}</strong>
             </li>
           ))}
         </ul>
@@ -95,16 +98,16 @@ function SalesCart({
 
       <div className="sales-cart-total">
         <span>Total due</span>
-        <strong>KSh {total.toFixed(2)}</strong>
+        <strong>{formatCurrency(total, currencySymbol)}</strong>
       </div>
 
       <button
         className="sales-complete-button"
         type="button"
         onClick={onCompleteSale}
-        disabled={cart.length === 0}
+        disabled={cart.length === 0 || isCompletingSale}
       >
-        Complete sale
+        {isCompletingSale ? "Saving sale…" : "Complete sale"}
       </button>
 
       {checkoutError && (

@@ -4,15 +4,17 @@ import DashboardHeader from "./dashboard-components/dashboard-header";
 import Sidebar from "./sidebar/sidebar";
 import DashboardRoute from "./dashboard-components/dashboard-route";
 import dashboardNavigation, { dashboardPages } from "./dashboard-navigation";
+import usePosData from "../../contexts/use-pos-data";
+import DashboardDataNotice from "./dashboard-data-notice";
 
-function Dashboard({ theme, onThemeChange }) {
+function Dashboard({ theme, onThemeChange, user, username, onSignOut }) {
   const navigate = useNavigate();
   const location = useLocation();
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const { dataError, dismissDataError } = usePosData();
 
-  const username = "Brian";
 
   const activePage =
     dashboardPages.find((item) => item.path === location.pathname) ??
@@ -23,9 +25,9 @@ function Dashboard({ theme, onThemeChange }) {
     setIsSidebarOpen(false);
   }
 
-  function handleLogout() {
+  async function handleLogout() {
     setIsSidebarOpen(false);
-    navigate("/login", { replace: true });
+    await onSignOut();
   }
 
   return (
@@ -39,6 +41,7 @@ function Dashboard({ theme, onThemeChange }) {
         activeItem={activePage.id}
         onNavigate={handleNavigate}
         username={username}
+        email={user?.email}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
         onLogout={handleLogout}
@@ -68,6 +71,11 @@ function Dashboard({ theme, onThemeChange }) {
           }
         />
 
+        <DashboardDataNotice
+          message={dataError}
+          onDismiss={dismissDataError}
+        />
+
         <DashboardRoute activePage={activePage} />
       </main>
     </div>
@@ -75,3 +83,5 @@ function Dashboard({ theme, onThemeChange }) {
 }
 
 export default Dashboard;
+
+

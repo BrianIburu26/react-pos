@@ -15,7 +15,14 @@ function getDateInputValue(date) {
 }
 
 function DashboardHome() {
-  const { sales, products, expenses, quickAccess, setQuickAccess } = usePosData();
+  const {
+    sales,
+    products,
+    expenses,
+    businessSettings,
+    quickAccess,
+    setQuickAccess,
+  } = usePosData();
   const [dateRange, setDateRange] = useState("today");
   const [customStartDate, setCustomStartDate] = useState(() => {
     const start = new Date();
@@ -35,6 +42,7 @@ function DashboardHome() {
     sales,
     products,
     expenses,
+    currencySymbol: businessSettings.currencySymbol,
     range: selectedRange,
   });
 
@@ -78,6 +86,7 @@ function DashboardHome() {
         payments={metrics.payments}
         totalSales={metrics.salesTotal}
         rangeLabel={selectedRange.label}
+        currencySymbol={businessSettings.currencySymbol}
       />
     </div>
   );

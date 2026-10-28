@@ -8,10 +8,7 @@ import {
   X,
 } from "lucide-react";
 import usePosData from "../../../contexts/use-pos-data";
-
-function formatMoney(amount) {
-  return `KSh ${Number(amount).toFixed(2)}`;
-}
+import { formatCurrency } from "../../../format-currency.js";
 
 function formatPaymentMethod(method) {
   return String(method || "cash")
@@ -159,7 +156,7 @@ function SalesReceipt({ sale, onClose }) {
                   <strong>{item.name}</strong>
                   <small>
                     {item.type === "service" ? "Service · " : ""}
-                    {item.quantity} × {formatMoney(item.unitPrice)}
+                    {item.quantity} × {formatCurrency(item.unitPrice, businessSettings.currencySymbol)}
                   </small>
                   {item.type === "service" && item.description && (
                     <small className="receipt-item-description">
@@ -167,7 +164,7 @@ function SalesReceipt({ sale, onClose }) {
                     </small>
                   )}
                 </div>
-                <strong>{formatMoney(item.lineTotal)}</strong>
+                <strong>{formatCurrency(item.lineTotal, businessSettings.currencySymbol)}</strong>
               </div>
             ))}
 
@@ -181,7 +178,7 @@ function SalesReceipt({ sale, onClose }) {
 
           <div className="receipt-total">
             <span>Total paid</span>
-            <strong>{formatMoney(sale.total)}</strong>
+            <strong>{formatCurrency(sale.total, businessSettings.currencySymbol)}</strong>
           </div>
 
           <footer className="receipt-footer">

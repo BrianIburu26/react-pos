@@ -16,6 +16,7 @@ function RegistrationForm({
   onConfirmPasswordChange,
   onTogglePassword,
   onToggleConfirmPassword,
+  isSubmitting,
   onSubmit,
 }) {
   return (
@@ -119,11 +120,13 @@ function RegistrationForm({
         </button>
       </div>
 
-      <button className="signin-submit" type="submit">
-        Continue to business setup <span aria-hidden="true">→</span>
+      <button className="signin-submit" type="submit" disabled={isSubmitting}>
+        {isSubmitting ? "Creating account…" : "Continue to business setup"}
+        {!isSubmitting && <span aria-hidden="true">→</span>}
       </button>
     </form>
   );
 }
 
 export default RegistrationForm;
+

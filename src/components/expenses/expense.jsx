@@ -8,6 +8,7 @@ import usePosData from "../../contexts/use-pos-data";
 function Expense() {
   const {
     expenses,
+    businessSettings,
     addExpense,
     updateExpense,
     removeExpense,
@@ -27,21 +28,24 @@ function Expense() {
     return expenseText.toLowerCase().includes(searchText);
   });
 
-  function handleAddExpense(newExpense) {
-    addExpense(newExpense);
+  async function handleAddExpense(newExpense) {
+    const savedExpense = await addExpense(newExpense);
+    if (!savedExpense) return;
     setIsFormOpen(false);
   }
 
-  function handleConfirmDelete() {
+  async function handleConfirmDelete() {
     if (!expenseToDelete) return;
 
-    removeExpense(expenseToDelete.id);
+    const removed = await removeExpense(expenseToDelete.id);
+    if (!removed) return;
 
     setExpenseToDelete(null);
   }
 
-  function handleUpdateExpense(updatedExpense) {
-    updateExpense(updatedExpense);
+  async function handleUpdateExpense(updatedExpense) {
+    const savedExpense = await updateExpense(updatedExpense);
+    if (!savedExpense) return;
 
     setExpenseToEdit(null);
     setIsFormOpen(false);
@@ -95,10 +99,14 @@ function Expense() {
         />
       )}
 
-      <ExpenseSummary expenses={expenses} />
+      <ExpenseSummary
+        expenses={expenses}
+        currencySymbol={businessSettings.currencySymbol}
+      />
 
       <ExpenseTable
         expenses={filteredExpenses}
+        currencySymbol={businessSettings.currencySymbol}
         onRequestEdit={handleRequestEdit}
         onRequestDelete={setExpenseToDelete}
       />

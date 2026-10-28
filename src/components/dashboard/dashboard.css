@@ -9531,3 +9531,43 @@
 .dashboard-logout-button:hover { transform: translateY(-1px); background: rgb(255 255 255 / 15%); color: #fff; }
 .dashboard-logout-button:focus-visible { outline: 3px solid #59c8d6; outline-offset: 2px; }
 @media (min-width: 901px) { .dashboard-layout.sidebar-collapsed .dashboard-sidebar-account { flex-direction: column; gap: 8px; } }
+.dashboard-data-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border: 1px solid #efc68a;
+  border-radius: 12px;
+  background: #fff8e9;
+  color: #704400;
+}
+
+.dashboard-data-notice p {
+  flex: 1;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.dashboard-data-notice button {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.dashboard-data-notice button:hover {
+  background: rgb(112 68 0 / 9%);
+}
+
+[data-theme="dark"] .dashboard-data-notice {
+  border-color: #755a31;
+  background: #362d1e;
+  color: #ffe4af;
+}

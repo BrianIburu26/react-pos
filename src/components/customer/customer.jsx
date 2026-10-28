@@ -18,8 +18,9 @@ function Customer() {
     setCustomerToEdit(null);
   }
 
-  function handleAddCustomer(customer) {
-    addCustomer(customer);
+  async function handleAddCustomer(customer) {
+    const savedCustomer = await addCustomer(customer);
+    if (!savedCustomer) return;
     closeCustomerDialog();
   }
 
@@ -28,8 +29,9 @@ function Customer() {
     setIsFormOpen(true);
   }
 
-  function handleUpdateCustomer(customer) {
-    updateCustomer(customer);
+  async function handleUpdateCustomer(customer) {
+    const savedCustomer = await updateCustomer(customer);
+    if (!savedCustomer) return;
     closeCustomerDialog();
   }
 
@@ -38,9 +40,10 @@ function Customer() {
     setCustomerToDelete(customer);
   }
 
-  function handleConfirmDelete() {
+  async function handleConfirmDelete() {
     if (!customerToDelete) return;
-    removeCustomer(customerToDelete.id);
+    const removed = await removeCustomer(customerToDelete.id);
+    if (!removed) return;
     setCustomerToDelete(null);
   }
 

@@ -1,263 +1,311 @@
-import { useState } from "react";
-import { initialCustomers } from "../components/customer/customer-data";
-import { initialExpenses } from "../components/expenses/expense-data";
-import { initialProducts } from "../components/inventory/inventory-products";
-import { initialServices } from "../components/inventory/service-data";
+import { useCallback, useEffect, useState } from "react";
 import { PosDataContext } from "./pos-data-context";
+import { useAuth } from "../auth/auth-context.js";
+import requestWorkspaceApi from "../api/workspace.js";
 
-function createInitialCategories() {
-  const names = [
-    ...new Set(
-      initialProducts
-        .map((product) => String(product.category || "").trim())
-        .filter(Boolean),
-    ),
-  ];
-
-  return names.map((name, index) => ({
-    id: `category-${index + 1}`,
-    name,
-    description: "",
-  }));
-}
-
-const initialBusinessSettings = {
-  businessName: "Brayo Electronics",
+const emptyBusinessSettings = {
+  businessName: "Counter POS",
   businessEmail: "",
   businessPhone: "",
+  businessType: "",
   receiptWidth: "80mm",
   includeContact: true,
   offering: "both",
+  currencySymbol: "KSh",
+  receiptFooter: "Thank you for shopping with us!",
 };
 
+function resetBusinessData(setters) {
+  setters.setProducts([]);
+  setters.setServices([]);
+  setters.setCategories([]);
+  setters.setCustomers([]);
+  setters.setExpenses([]);
+  setters.setSales([]);
+  setters.setBusinessSettings(emptyBusinessSettings);
+  setters.setQuickAccess(["sales", "inventory", "customers"]);
+}
+
 export function PosDataProvider({ children }) {
-  const [products, setProducts] = useState(initialProducts);
-  const [services, setServices] = useState(initialServices);
-  const [categories, setCategories] = useState(createInitialCategories);
-  const [customers, setCustomers] = useState(initialCustomers);
-  const [expenses, setExpenses] = useState(initialExpenses);
+  const { user, isLoading: isAuthLoading } = useAuth();
+  const [products, setProducts] = useState([]);
+  const [services, setServices] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [customers, setCustomers] = useState([]);
+  const [expenses, setExpenses] = useState([]);
   const [sales, setSales] = useState([]);
-  const [businessSettings, setBusinessSettings] = useState(
-    initialBusinessSettings,
-  );
-  const [quickAccess, setQuickAccess] = useState([
+  const [businessSettings, setBusinessSettings] = useState(emptyBusinessSettings);
+  const [quickAccess, setQuickAccessState] = useState([
     "sales",
     "inventory",
     "customers",
   ]);
+  const [workspaceStatus, setWorkspaceStatus] = useState("loading");
+  const [workspaceBusiness, setWorkspaceBusiness] = useState(null);
+  const [isWorkspaceLoading, setIsWorkspaceLoading] = useState(true);
+  const [dataError, setDataError] = useState("");
 
-  function addProduct(product) {
-    setProducts((current) => [...current, product]);
-  }
+  const applyWorkspace = useCallback((workspace) => {
+    setWorkspaceStatus(workspace.status ?? "not_started");
+    setWorkspaceBusiness(workspace.business ?? null);
 
-  function updateProduct(updatedProduct) {
-    setProducts((current) =>
-      current.map((product) =>
-        product.id === updatedProduct.id ? updatedProduct : product,
-      ),
-    );
-  }
-
-  function addService(service) {
-    setServices((current) => [service, ...current]);
-  }
-
-  function updateService(updatedService) {
-    setServices((current) =>
-      current.map((service) =>
-        service.id === updatedService.id ? updatedService : service,
-      ),
-    );
-  }
-
-  function removeService(serviceId) {
-    setServices((current) =>
-      current.filter((service) => service.id !== serviceId),
-    );
-  }
-  function addCategory(category) {
-    setCategories((current) => [category, ...current]);
-  }
-
-  function updateCategory(updatedCategory) {
-    const currentCategory = categories.find(
-      (category) => category.id === updatedCategory.id,
-    );
-
-    if (!currentCategory) return;
-
-    setCategories((current) =>
-      current.map((category) =>
-        category.id === updatedCategory.id ? updatedCategory : category,
-      ),
-    );
-
-    if (currentCategory.name !== updatedCategory.name) {
-      setProducts((current) =>
-        current.map((product) =>
-          product.category === currentCategory.name
-            ? { ...product, category: updatedCategory.name }
-            : product,
-        ),
+    if (workspace.data) {
+      setProducts(workspace.data.products ?? []);
+      setServices(workspace.data.services ?? []);
+      setCategories(workspace.data.categories ?? []);
+      setCustomers(workspace.data.customers ?? []);
+      setExpenses(workspace.data.expenses ?? []);
+      setSales(workspace.data.sales ?? []);
+      setBusinessSettings({ ...emptyBusinessSettings, ...workspace.settings });
+      setQuickAccessState(
+        workspace.settings?.quickAccess ?? ["sales", "inventory", "customers"],
       );
+      return;
+    }
+
+    setProducts([]);
+    setServices([]);
+    setCategories([]);
+    setCustomers([]);
+    setExpenses([]);
+    setSales([]);
+    if (workspace.business?.name) {
+      setBusinessSettings((current) => ({
+        ...current,
+        businessName: workspace.business.name,
+      }));
+    }
+  }, []);
+
+  const refreshWorkspace = useCallback(async () => {
+    if (!user) return null;
+
+    setIsWorkspaceLoading(true);
+    setDataError("");
+    try {
+      const workspace = await requestWorkspaceApi("");
+      applyWorkspace(workspace);
+      return workspace;
+    } catch (error) {
+      setWorkspaceStatus("unavailable");
+      setDataError(error.message || "We could not load the workspace data.");
+      return null;
+    } finally {
+      setIsWorkspaceLoading(false);
+    }
+  }, [applyWorkspace, user]);
+
+  useEffect(() => {
+    if (isAuthLoading) return;
+
+    if (!user) {
+      resetBusinessData({
+        setProducts,
+        setServices,
+        setCategories,
+        setCustomers,
+        setExpenses,
+        setSales,
+        setBusinessSettings,
+        setQuickAccess: setQuickAccessState,
+      });
+      setWorkspaceBusiness(null);
+      setWorkspaceStatus("not_started");
+      setIsWorkspaceLoading(false);
+      setDataError("");
+      return;
+    }
+
+    void refreshWorkspace();
+  }, [isAuthLoading, refreshWorkspace, user]);
+
+  async function runDataRequest(path, options, fallbackMessage) {
+    setDataError("");
+    try {
+      return await requestWorkspaceApi(path, options);
+    } catch (error) {
+      setDataError(error.message || fallbackMessage);
+      return null;
     }
   }
 
-  function removeCategory(categoryId) {
-    const category = categories.find((item) => item.id === categoryId);
-    const isInUse = category
-      ? products.some((product) => product.category === category.name)
-      : false;
+  async function addProduct(product) {
+    const result = await runDataRequest("/products", { method: "POST", body: product }, "We could not add this product.");
+    if (!result) return null;
+    setProducts((current) => [result.product, ...current]);
+    return result.product;
+  }
 
-    if (!category || isInUse) return false;
+  async function updateProduct(product) {
+    const result = await runDataRequest(`/products/${encodeURIComponent(product.id)}`, { method: "PUT", body: product }, "We could not update this product.");
+    if (!result) return null;
+    setProducts((current) => current.map((item) => item.id === result.product.id ? result.product : item));
+    return result.product;
+  }
 
-    setCategories((current) =>
-      current.filter((item) => item.id !== categoryId),
-    );
+  async function removeProduct(productId) {
+    const result = await runDataRequest(`/products/${encodeURIComponent(productId)}`, { method: "DELETE" }, "We could not remove this product.");
+    if (!result) return false;
+    setProducts((current) => current.filter((product) => product.id !== productId));
     return true;
   }
 
-  function removeProduct(productId) {
-    setProducts((current) =>
-      current.filter((product) => product.id !== productId),
-    );
+  async function addService(service) {
+    const result = await runDataRequest("/services", { method: "POST", body: service }, "We could not add this service.");
+    if (!result) return null;
+    setServices((current) => [result.service, ...current]);
+    return result.service;
   }
 
-  function addCustomer(customer) {
-    setCustomers((current) => [customer, ...current]);
+  async function updateService(service) {
+    const result = await runDataRequest(`/services/${encodeURIComponent(service.id)}`, { method: "PUT", body: service }, "We could not update this service.");
+    if (!result) return null;
+    setServices((current) => current.map((item) => item.id === result.service.id ? result.service : item));
+    return result.service;
   }
 
-  function updateCustomer(updatedCustomer) {
-    setCustomers((current) =>
-      current.map((customer) =>
-        customer.id === updatedCustomer.id ? updatedCustomer : customer,
-      ),
-    );
+  async function removeService(serviceId) {
+    const result = await runDataRequest(`/services/${encodeURIComponent(serviceId)}`, { method: "DELETE" }, "We could not remove this service.");
+    if (!result) return false;
+    setServices((current) => current.filter((service) => service.id !== serviceId));
+    return true;
   }
 
-  function removeCustomer(customerId) {
-    setCustomers((current) =>
-      current.filter((customer) => customer.id !== customerId),
-    );
+  async function addCategory(category) {
+    const result = await runDataRequest("/categories", { method: "POST", body: category }, "We could not add this category.");
+    if (!result) return null;
+    setCategories((current) => [result.category, ...current]);
+    return result.category;
   }
 
-  function addExpense(expense) {
-    setExpenses((current) => [expense, ...current]);
+  async function updateCategory(category) {
+    const result = await runDataRequest(`/categories/${encodeURIComponent(category.id)}`, { method: "PUT", body: category }, "We could not update this category.");
+    if (!result) return null;
+    const savedCategory = result.category;
+    setCategories((current) => current.map((item) => item.id === savedCategory.id ? savedCategory : item));
+    setProducts((current) => current.map((product) => product.category === category.name ? { ...product, category: savedCategory.name } : product));
+    return savedCategory;
   }
 
-  function updateExpense(updatedExpense) {
-    setExpenses((current) =>
-      current.map((expense) =>
-        expense.id === updatedExpense.id ? updatedExpense : expense,
-      ),
-    );
+  async function removeCategory(categoryId) {
+    const category = categories.find((item) => item.id === categoryId);
+    if (!category || products.some((product) => product.category === category.name)) return false;
+    const result = await runDataRequest(`/categories/${encodeURIComponent(categoryId)}`, { method: "DELETE" }, "We could not delete this category.");
+    if (!result) return false;
+    setCategories((current) => current.filter((item) => item.id !== categoryId));
+    return true;
   }
 
-  function removeExpense(expenseId) {
-    setExpenses((current) =>
-      current.filter((expense) => expense.id !== expenseId),
-    );
+  async function addCustomer(customer) {
+    const result = await runDataRequest("/customers", { method: "POST", body: customer }, "We could not add this customer.");
+    if (!result) return null;
+    setCustomers((current) => [result.customer, ...current]);
+    return result.customer;
   }
 
-  function recordSale(sale) {
-    setSales((current) => [sale, ...current]);
-    setProducts((current) =>
-      current.map((product) => {
-        const quantitySold = sale.items
-          .filter(
-            (item) =>
-              item.type !== "service" &&
-              item.productId != null &&
-              String(item.productId) === String(product.id),
-          )
-          .reduce((total, item) => total + Number(item.quantity || 0), 0);
-
-        return quantitySold
-          ? {
-              ...product,
-              stock: Math.max(0, Number(product.stock) - quantitySold),
-            }
-          : product;
-      }),
-    );
+  async function updateCustomer(customer) {
+    const result = await runDataRequest(`/customers/${encodeURIComponent(customer.id)}`, { method: "PUT", body: customer }, "We could not update this customer.");
+    if (!result) return null;
+    setCustomers((current) => current.map((item) => item.id === result.customer.id ? result.customer : item));
+    return result.customer;
   }
 
-  function getSaleIdentity(sale) {
-    return String(sale.receiptNumber || "") + "|" + String(sale.completedAt || sale.date || "");
+  async function removeCustomer(customerId) {
+    const result = await runDataRequest(`/customers/${encodeURIComponent(customerId)}`, { method: "DELETE" }, "We could not delete this customer.");
+    if (!result) return false;
+    setCustomers((current) => current.filter((customer) => customer.id !== customerId));
+    return true;
   }
 
-  function deleteSale(saleToDelete) {
-    const saleIdentity = getSaleIdentity(saleToDelete);
-    const existingSale = sales.find(
-      (sale) => getSaleIdentity(sale) === saleIdentity,
-    );
-
-    if (!existingSale) return;
-
-    setSales((current) =>
-      current.filter((sale) => getSaleIdentity(sale) !== saleIdentity),
-    );
-
-    const returnedQuantities = existingSale.items.reduce(
-      (quantities, item) => {
-        if (item.type === "service" || item.productId == null) return quantities;
-
-        const productId = String(item.productId);
-        quantities[productId] =
-          (quantities[productId] || 0) + Number(item.quantity || 0);
-        return quantities;
-      },
-      {},
-    );
-
-    setProducts((current) =>
-      current.map((product) => {
-        const quantityToReturn = returnedQuantities[String(product.id)] || 0;
-        return quantityToReturn
-          ? {
-              ...product,
-              stock: Number(product.stock || 0) + quantityToReturn,
-            }
-          : product;
-      }),
-    );
+  async function addExpense(expense) {
+    const result = await runDataRequest("/expenses", { method: "POST", body: expense }, "We could not add this expense.");
+    if (!result) return null;
+    setExpenses((current) => [result.expense, ...current]);
+    return result.expense;
   }
 
-  function updateBusinessSettings(changes) {
+  async function updateExpense(expense) {
+    const result = await runDataRequest(`/expenses/${encodeURIComponent(expense.id)}`, { method: "PUT", body: expense }, "We could not update this expense.");
+    if (!result) return null;
+    setExpenses((current) => current.map((item) => item.id === result.expense.id ? result.expense : item));
+    return result.expense;
+  }
+
+  async function removeExpense(expenseId) {
+    const result = await runDataRequest(`/expenses/${encodeURIComponent(expenseId)}`, { method: "DELETE" }, "We could not delete this expense.");
+    if (!result) return false;
+    setExpenses((current) => current.filter((expense) => expense.id !== expenseId));
+    return true;
+  }
+
+  async function recordSale(sale) {
+    const result = await runDataRequest("/sales", { method: "POST", body: sale }, "We could not complete this sale.");
+    if (!result) return null;
+    setSales((current) => [result.sale, ...current]);
+    const soldQuantities = result.sale.items.reduce((quantities, item) => {
+      if (item.type === "product" && item.productId) {
+        const key = String(item.productId);
+        quantities[key] = (quantities[key] ?? 0) + Number(item.quantity || 0);
+      }
+      return quantities;
+    }, {});
+    setProducts((current) => current.map((product) => {
+      const quantity = soldQuantities[String(product.id)] ?? 0;
+      return quantity ? { ...product, stock: Math.max(0, Number(product.stock) - quantity) } : product;
+    }));
+    return result.sale;
+  }
+
+  async function deleteSale(sale) {
+    const result = await runDataRequest(`/sales/${encodeURIComponent(sale.id)}`, { method: "DELETE" }, "We could not delete this sale.");
+    if (!result) return false;
+    setSales((current) => current.filter((item) => item.id !== sale.id));
+    const returnedQuantities = (sale.items ?? []).reduce((quantities, item) => {
+      if (item.type === "product" && item.productId) {
+        const key = String(item.productId);
+        quantities[key] = (quantities[key] ?? 0) + Number(item.quantity || 0);
+      }
+      return quantities;
+    }, {});
+    setProducts((current) => current.map((product) => {
+      const quantity = returnedQuantities[String(product.id)] ?? 0;
+      return quantity ? { ...product, stock: Number(product.stock || 0) + quantity } : product;
+    }));
+    return true;
+  }
+
+  async function updateBusinessSettings(changes) {
     setBusinessSettings((current) => ({ ...current, ...changes }));
+    if (workspaceStatus !== "approved") return true;
+    const result = await runDataRequest("/settings", { method: "PATCH", body: changes }, "We could not save the business settings.");
+    if (result?.settings) setBusinessSettings((current) => ({ ...current, ...result.settings }));
+    return Boolean(result);
+  }
+
+  function setQuickAccess(value) {
+    const nextValue = typeof value === "function" ? value(quickAccess) : value;
+    setQuickAccessState(nextValue);
+    if (workspaceStatus === "approved") {
+      void runDataRequest("/settings", { method: "PATCH", body: { quickAccess: nextValue } }, "We could not save shortcuts.");
+    }
+  }
+
+  function dismissDataError() {
+    setDataError("");
   }
 
   const value = {
-    products,
-    addProduct,
-    updateProduct,
-    removeProduct,
-    services,
-    addService,
-    updateService,
-    removeService,
-    categories,
-    addCategory,
-    updateCategory,
-    removeCategory,
-    customers,
-    addCustomer,
-    updateCustomer,
-    removeCustomer,
-    expenses,
-    addExpense,
-    updateExpense,
-    removeExpense,
-    sales,
-    recordSale,
-    deleteSale,
-    businessSettings,
-    updateBusinessSettings,
-    quickAccess,
-    setQuickAccess,
+    products, addProduct, updateProduct, removeProduct,
+    services, addService, updateService, removeService,
+    categories, addCategory, updateCategory, removeCategory,
+    customers, addCustomer, updateCustomer, removeCustomer,
+    expenses, addExpense, updateExpense, removeExpense,
+    sales, recordSale, deleteSale,
+    businessSettings, updateBusinessSettings,
+    quickAccess, setQuickAccess,
+    workspaceStatus, workspaceBusiness, isWorkspaceLoading, refreshWorkspace,
+    dataError, dismissDataError,
   };
 
-  return (
-    <PosDataContext.Provider value={value}>{children}</PosDataContext.Provider>
-  );
+  return <PosDataContext.Provider value={value}>{children}</PosDataContext.Provider>;
 }

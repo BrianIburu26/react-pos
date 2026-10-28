@@ -1,6 +1,7 @@
 import { Wallet } from "lucide-react";
+import { formatCurrency } from "../../format-currency.js";
 
-function ExpenseSummary({ expenses }) {
+function ExpenseSummary({ expenses, currencySymbol = "KSh" }) {
   const totalExpenses = expenses.reduce(
     (total, expense) => total + Number(expense.amount),
     0,
@@ -10,7 +11,7 @@ function ExpenseSummary({ expenses }) {
     <article className="dashboard-summary-card expenses-summary-card">
       <div className="summary-card-text">
         <p>Total expenses</p>
-        <strong>KSh {totalExpenses.toFixed(2)}</strong>
+        <strong>{formatCurrency(totalExpenses, currencySymbol)}</strong>
         <small>{expenses.length} expenses recorded</small>
       </div>
 

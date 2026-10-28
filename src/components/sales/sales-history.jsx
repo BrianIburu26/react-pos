@@ -35,9 +35,10 @@ function SalesHistory() {
     0,
   );
 
-  function handleConfirmDelete() {
+  async function handleConfirmDelete() {
     if (!saleToDelete) return;
-    deleteSale(saleToDelete);
+    const removed = await deleteSale(saleToDelete);
+    if (!removed) return;
     setSaleToDelete(null);
   }
 
@@ -47,13 +48,18 @@ function SalesHistory() {
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
       />
-      <SalesHistorySummary saleCount={sales.length} totalSales={totalSales} />
+      <SalesHistorySummary
+        saleCount={sales.length}
+        totalSales={totalSales}
+        currencySymbol={businessSettings.currencySymbol}
+      />
 
       {filteredSales.length === 0 ? (
         <SalesHistoryEmptyState searchTerm={searchTerm} />
       ) : (
         <SalesHistoryTable
           sales={filteredSales}
+          currencySymbol={businessSettings.currencySymbol}
           onViewReceipt={setSaleToView}
           onDeleteSale={setSaleToDelete}
         />

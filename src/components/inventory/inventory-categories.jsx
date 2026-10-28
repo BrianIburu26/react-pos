@@ -51,7 +51,7 @@ function InventoryCategories() {
     setFormError("");
   }
 
-  function handleSaveCategory(categoryDetails) {
+  async function handleSaveCategory(categoryDetails) {
     const normalizedName = categoryDetails.name.toLowerCase();
     const duplicate = categories.find(
       (category) =>
@@ -65,23 +65,25 @@ function InventoryCategories() {
     }
 
     if (categoryToEdit) {
-      updateCategory(categoryDetails);
+      const savedCategory = await updateCategory(categoryDetails);
+      if (!savedCategory) return;
       setNotice(`“${categoryDetails.name}” has been updated.`);
     } else {
-      addCategory({
+      const savedCategory = await addCategory({
         id: crypto.randomUUID(),
         ...categoryDetails,
       });
+      if (!savedCategory) return;
       setNotice(`“${categoryDetails.name}” has been created.`);
     }
 
     closeCategoryDialog();
   }
 
-  function handleConfirmDelete() {
+  async function handleConfirmDelete() {
     if (!categoryToDelete) return;
 
-    const deleted = removeCategory(categoryToDelete.id);
+    const deleted = await removeCategory(categoryToDelete.id);
 
     if (!deleted) {
       setNotice(

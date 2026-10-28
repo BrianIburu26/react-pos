@@ -5,7 +5,7 @@ import InventoryDialogs from "./inventory-components/inventory-dialogs";
 import useInventoryProducts from "./inventory-components/inventory-const-data";
 
 function Inventory() {
-  const { products, addProduct, updateProduct, removeProduct } =
+  const { products, businessSettings, addProduct, updateProduct, removeProduct } =
     useInventoryProducts();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [productToEdit, setProductToEdit] = useState(null);
@@ -64,20 +64,23 @@ function Inventory() {
     setCurrentPage(1);
   }
 
-  function handleAddProduct(newProduct) {
-    addProduct(newProduct);
+  async function handleAddProduct(newProduct) {
+    const savedProduct = await addProduct(newProduct);
+    if (!savedProduct) return;
     closeProductDialog();
   }
 
-  function handleUpdateProduct(updatedProduct) {
-    updateProduct(updatedProduct);
+  async function handleUpdateProduct(updatedProduct) {
+    const savedProduct = await updateProduct(updatedProduct);
+    if (!savedProduct) return;
     closeProductDialog();
   }
 
-  function handleConfirmDelete() {
+  async function handleConfirmDelete() {
     if (!productToDelete) return;
 
-    removeProduct(productToDelete.id);
+    const removed = await removeProduct(productToDelete.id);
+    if (!removed) return;
     setProductToDelete(null);
   }
 
@@ -102,6 +105,7 @@ function Inventory() {
 
       <InventoryList
         products={visibleProducts}
+        currencySymbol={businessSettings.currencySymbol}
         totalProducts={filteredProducts.length}
         onRequestEdit={handleRequestEdit}
         onRequestDelete={setProductToDelete}

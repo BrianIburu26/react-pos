@@ -16,16 +16,16 @@ function Settings() {
   const [includeContact, setIncludeContact] = useState(businessSettings.includeContact);
   const [saved, setSaved] = useState(false);
 
-  function handleSave(event) {
+  async function handleSave(event) {
     event.preventDefault();
-    updateBusinessSettings({
+    const didSave = await updateBusinessSettings({
       businessName: businessName.trim(),
       businessEmail: businessEmail.trim(),
       businessPhone: businessPhone.trim(),
       receiptWidth,
       includeContact,
     });
-    setSaved(true);
+    setSaved(Boolean(didSave));
   }
 
   function handleChange(setter) {

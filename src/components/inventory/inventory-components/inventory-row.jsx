@@ -1,6 +1,7 @@
 import InventoryRowActions from "./inventory-row-actions";
+import { formatCurrency } from "../../../format-currency.js";
 
-function InventoryRow({ product, onRequestEdit, onRequestDelete }) {
+function InventoryRow({ product, currencySymbol = "KSh", onRequestEdit, onRequestDelete }) {
   return (
     <tr>
       <td className="inventory-image-cell">
@@ -22,8 +23,8 @@ function InventoryRow({ product, onRequestEdit, onRequestDelete }) {
       <td>{product.name}</td>
       <td>{product.category}</td>
       <td>{product.sku}</td>
-      <td>KSh {Number(product.buyPrice).toFixed(2)}</td>
-      <td>KSh {Number(product.sellPrice).toFixed(2)}</td>
+      <td>{formatCurrency(product.buyPrice, currencySymbol)}</td>
+      <td>{formatCurrency(product.sellPrice, currencySymbol)}</td>
       <td>{product.stock}</td>
       <td>
         <InventoryRowActions

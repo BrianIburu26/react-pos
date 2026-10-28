@@ -28,6 +28,7 @@ function Sales() {
     setSelectedCustomerId,
     completedSale,
     checkoutError,
+    isCompletingSale,
     handleAddLine,
     handleChangeLine,
     handleRemoveLine,
@@ -69,6 +70,8 @@ function Sales() {
             onCustomerChange={setSelectedCustomerId}
             onCompleteSale={handleCompleteSale}
             checkoutError={checkoutError}
+            isCompletingSale={isCompletingSale}
+            currencySymbol={businessSettings.currencySymbol}
           />
         </aside>
       </div>

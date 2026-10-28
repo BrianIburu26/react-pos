@@ -47,7 +47,7 @@ function InventoryServices() {
     setFormError("");
   }
 
-  function handleSaveService(serviceDetails) {
+  async function handleSaveService(serviceDetails) {
     const duplicate = services.find(
       (service) =>
         service.id !== serviceDetails.id &&
@@ -61,23 +61,26 @@ function InventoryServices() {
     }
 
     if (serviceToEdit) {
-      updateService(serviceDetails);
-      setNotice(`${serviceDetails.name} has been updated.`);
+      const savedService = await updateService(serviceDetails);
+      if (!savedService) return;
+      setNotice(`${savedService.name} has been updated.`);
     } else {
-      addService({
+      const savedService = await addService({
         id: crypto.randomUUID(),
         ...serviceDetails,
       });
-      setNotice(`${serviceDetails.name} has been added.`);
+      if (!savedService) return;
+      setNotice(`${savedService.name} has been added.`);
     }
 
     closeServiceDialog();
   }
 
-  function handleConfirmDelete() {
+  async function handleConfirmDelete() {
     if (!serviceToDelete) return;
 
-    removeService(serviceToDelete.id);
+    const removed = await removeService(serviceToDelete.id);
+    if (!removed) return;
     setNotice(`${serviceToDelete.name} has been removed from the catalog.`);
     setServiceToDelete(null);
   }

@@ -1,7 +1,15 @@
 import { ChartNoAxesCombined, Wallet } from "lucide-react";
 import { Link } from "react-router-dom";
+import { formatCurrency } from "../../../format-currency.js";
 
-function DashboardInsights({ sales, trend, payments, totalSales, rangeLabel }) {
+function DashboardInsights({
+  sales,
+  trend,
+  payments,
+  totalSales,
+  rangeLabel,
+  currencySymbol = "KSh",
+}) {
   const maxSales = Math.max(1, ...trend.map((day) => day.total));
 
   return (
@@ -40,7 +48,7 @@ function DashboardInsights({ sales, trend, payments, totalSales, rangeLabel }) {
                     style={{
                       height: Math.max(4, (day.total / maxSales) * 100) + "%",
                     }}
-                    title={day.label + ": KSh " + day.total.toFixed(2)}
+                    title={day.label + ": " + formatCurrency(day.total, currencySymbol)}
                   />
                 </div>
                 <small>{day.label}</small>
@@ -76,11 +84,7 @@ function DashboardInsights({ sales, trend, payments, totalSales, rangeLabel }) {
                 <div>
                   <span>{method}</span>
                   <strong>
-                    KSh{" "}
-                    {amount.toLocaleString("en-KE", {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
+                    {formatCurrency(amount, currencySymbol)}
                   </strong>
                 </div>
                 <div className="dashboard-payment-track">

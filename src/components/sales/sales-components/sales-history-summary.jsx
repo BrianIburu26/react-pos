@@ -1,14 +1,10 @@
-function SalesHistorySummary({ saleCount, totalSales }) {
+import { formatCurrency } from "../../../format-currency.js";
+
+function SalesHistorySummary({ saleCount, totalSales, currencySymbol = "KSh" }) {
   return (
     <div className="sales-history-summary">
       <span>{saleCount} completed sales</span>
-      <strong>
-        KSh{" "}
-        {totalSales.toLocaleString("en-KE", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })}
-      </strong>
+      <strong>{formatCurrency(totalSales, currencySymbol)}</strong>
     </div>
   );
 }

@@ -1,8 +1,5 @@
 import { jsPDF } from "jspdf";
-
-function formatMoney(amount) {
-  return `KSh ${Number(amount).toFixed(2)}`;
-}
+import { formatCurrency } from "../../../format-currency.js";
 
 function formatPaymentMethod(method) {
   return String(method || "cash")
@@ -11,6 +8,8 @@ function formatPaymentMethod(method) {
 }
 
 export function saveReceiptPdf(sale, businessSettings = {}) {
+  const formatMoney = (amount) =>
+    formatCurrency(amount, businessSettings.currencySymbol);
   const items = sale.items ?? [];
   const margin = 5;
   const receiptWidth = businessSettings.receiptWidth === "58mm" ? 58 : 80;

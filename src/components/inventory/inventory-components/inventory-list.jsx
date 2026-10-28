@@ -3,6 +3,7 @@ import InventoryPagination from "../inventory-pagination";
 
 function InventoryList({
   products,
+  currencySymbol,
   totalProducts,
   onRequestEdit,
   onRequestDelete,
@@ -16,6 +17,7 @@ function InventoryList({
     <div className="inventory-list">
       <InventoryTable
         products={products}
+        currencySymbol={currencySymbol}
         onRequestEdit={onRequestEdit}
         onRequestDelete={onRequestDelete}
       />

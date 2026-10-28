@@ -1,4 +1,6 @@
-function ExpenseTable({ expenses, onRequestEdit, onRequestDelete }) {
+import { formatCurrency } from "../../format-currency.js";
+
+function ExpenseTable({ expenses, currencySymbol = "KSh", onRequestEdit, onRequestDelete }) {
   return (
     <div className="expenses-table-wrap">
       <table className="expenses-table">
@@ -26,7 +28,7 @@ function ExpenseTable({ expenses, onRequestEdit, onRequestDelete }) {
                 <td>{expense.date}</td>
                 <td>{expense.category}</td>
                 <td>{expense.description}</td>
-                <td>KSh {Number(expense.amount).toFixed(2)}</td>
+                <td>{formatCurrency(expense.amount, currencySymbol)}</td>
                 <td>{expense.paymentMethod}</td>
                 <td>
                   <div className="expense-row-actions">

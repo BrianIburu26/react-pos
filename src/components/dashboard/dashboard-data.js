@@ -4,6 +4,7 @@ import {
   Receipt,
   ShoppingCart,
 } from "lucide-react";
+import { formatCurrency } from "../../format-currency.js";
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
@@ -25,16 +26,6 @@ function addDays(date, amount) {
   const result = new Date(date);
   result.setDate(result.getDate() + amount);
   return result;
-}
-
-function formatCurrency(amount) {
-  return (
-    "KSh " +
-    Number(amount || 0).toLocaleString("en-KE", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })
-  );
 }
 
 function getPaymentLabel(method) {
@@ -101,6 +92,7 @@ export function getDashboardMetrics({
   sales,
   products,
   expenses,
+  currencySymbol = "KSh",
   range = getDashboardDateRange(),
 }) {
   const filteredSales = sales.filter(
@@ -129,7 +121,7 @@ export function getDashboardMetrics({
   const cards = [
     {
       label: "Total sales",
-      value: formatCurrency(salesTotal),
+      value: formatCurrency(salesTotal, currencySymbol),
       note: range.label,
       Icon: ChartNoAxesCombined,
       tone: "teal",
@@ -145,6 +137,7 @@ export function getDashboardMetrics({
       label: "Average sale",
       value: formatCurrency(
         filteredSales.length ? salesTotal / filteredSales.length : 0,
+        currencySymbol,
       ),
       note: "Per transaction",
       Icon: ShoppingCart,
@@ -163,12 +156,12 @@ export function getDashboardMetrics({
   const profitStatus =
     netProfit > 0 ? "profit" : netProfit < 0 ? "loss" : "neutral";
   const profitItems = [
-    { label: "Sales revenue", value: formatCurrency(salesTotal) },
-    { label: "Product cost", value: formatCurrency(costTotal) },
-    { label: "Expenses", value: formatCurrency(expenseTotal) },
+    { label: "Sales revenue", value: formatCurrency(salesTotal, currencySymbol) },
+    { label: "Product cost", value: formatCurrency(costTotal, currencySymbol) },
+    { label: "Expenses", value: formatCurrency(expenseTotal, currencySymbol) },
     {
       label: "Net profit / loss",
-      value: formatCurrency(netProfit),
+      value: formatCurrency(netProfit, currencySymbol),
       net: true,
       status: profitStatus,
     },

@@ -3,6 +3,7 @@ import InventoryTableHeader from "./inventory-components/inventory-table-header"
 
 function InventoryTable({
   products = [],
+  currencySymbol = "KSh",
   onRequestEdit,
   onRequestDelete,
   emptyMessage = "No products yet. Add your first product.",
@@ -20,6 +21,7 @@ function InventoryTable({
               <InventoryRow
                 key={product.id}
                 product={product}
+                currencySymbol={currencySymbol}
                 onRequestEdit={onRequestEdit}
                 onRequestDelete={onRequestDelete}
               />

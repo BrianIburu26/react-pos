@@ -1,7 +1,8 @@
 import { Eye, Trash2 } from "lucide-react";
 import { formatPaymentMethod, formatSaleDate } from "./sales-history-formatters";
+import { formatCurrency } from "../../../format-currency.js";
 
-function SalesHistoryTable({ sales, onViewReceipt, onDeleteSale }) {
+function SalesHistoryTable({ sales, currencySymbol = "KSh", onViewReceipt, onDeleteSale }) {
   return (
     <div className="sales-history-table-wrap">
       <table className="sales-history-table">
@@ -28,11 +29,7 @@ function SalesHistoryTable({ sales, onViewReceipt, onDeleteSale }) {
               <td>{formatPaymentMethod(sale.paymentMethod)}</td>
               <td>
                 <strong>
-                  KSh{" "}
-                  {Number(sale.total || 0).toLocaleString("en-KE", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
+                  {formatCurrency(sale.total, currencySymbol)}
                 </strong>
               </td>
               <td>

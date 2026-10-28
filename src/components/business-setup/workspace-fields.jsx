@@ -29,11 +29,7 @@ const timezones = [
   ["Africa/Dar_es_Salaam", "East Africa Time (Dar es Salaam)"],
 ];
 
-const ownerRoles = [
-  ["owner", "Business owner"],
-  ["manager", "Manager"],
-  ["staff", "Other team member"],
-];
+const ownerRoles = [["owner", "Business owner"]];
 
 function TextField({
   id,
@@ -93,6 +89,40 @@ function SelectField({
   );
 }
 
+function WorkspacePasswordField({
+  id,
+  label,
+  value,
+  onChange,
+  visible,
+  onToggleVisibility,
+}) {
+  return (
+    <label className="workspace-field" htmlFor={id}>
+      <span>{label}</span>
+      <div className="signin-password-field">
+        <input
+          id={id}
+          type={visible ? "text" : "password"}
+          autoComplete="new-password"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          required
+        />
+        <button
+          className="signin-password-toggle"
+          type="button"
+          aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+          aria-pressed={visible}
+          onClick={onToggleVisibility}
+        >
+          {visible ? "Hide" : "Show"}
+        </button>
+      </div>
+    </label>
+  );
+}
+
 function ReviewRow({ label, value }) {
   return (
     <div>
@@ -127,22 +157,14 @@ function BusinessFields({ details, onChange }) {
       />
       <TextField
         id="registrationNumber"
-        label={
-          <>
-            Registration number <em>(optional)</em>
-          </>
-        }
+        label={<>Registration number <em>(optional)</em></>}
         value={details.registrationNumber}
         onChange={onChange}
         placeholder="Registration number"
       />
       <TextField
         id="taxPin"
-        label={
-          <>
-            Tax PIN <em>(optional)</em>
-          </>
-        }
+        label={<>Tax PIN <em>(optional)</em></>}
         value={details.taxPin}
         onChange={onChange}
         placeholder="Tax PIN"
@@ -210,15 +232,28 @@ function OperationsFields({ details, onChange }) {
   );
 }
 
-function AccountFields({ details, onChange }) {
+function AccountFields({ details, onChange, account, accountCreated }) {
+  if (accountCreated) {
+    return (
+      <div className="workspace-account-created" role="status">
+        <span aria-hidden="true">✓</span>
+        <div>
+          <strong>Sign-in account created</strong>
+          <p>{details.ownerName} · {details.ownerEmail}</p>
+          <small>Your account is ready. Review your workspace details next.</small>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="workspace-form-grid">
       <TextField
         id="ownerName"
-        label="Workspace owner"
+        label="Your full name"
         value={details.ownerName}
         onChange={onChange}
-        placeholder="Full name"
+        placeholder="e.g. Brian Iburu"
         required
       />
       <TextField
@@ -239,9 +274,50 @@ function AccountFields({ details, onChange }) {
         placeholder="Choose your role"
         wide
       />
-      <p className="workspace-field-note">
-        These details identify who will manage this workspace. Your password is
-        not shown here.
+
+      <WorkspacePasswordField
+        id="workspace-password"
+        label="Password"
+        value={account.password}
+        onChange={account.onPasswordChange}
+        visible={account.showPassword}
+        onToggleVisibility={account.onTogglePassword}
+      />
+      <WorkspacePasswordField
+        id="workspace-confirm-password"
+        label="Confirm password"
+        value={account.confirmPassword}
+        onChange={account.onConfirmPasswordChange}
+        visible={account.showConfirmPassword}
+        onToggleVisibility={account.onToggleConfirmPassword}
+      />
+
+      <ul className="registration-password-rules wide" aria-label="Password requirements">
+        {account.passedRules.map(({ id, label, passed }) => (
+          <li className={passed ? "passed" : ""} key={id}>
+            <span aria-hidden="true">{passed ? "✓" : "○"}</span>
+            {label}
+          </li>
+        ))}
+      </ul>
+      <div className={`registration-strength-wrap strength-${account.strengthLabel.toLowerCase().replace(" ", "-")} wide`}>
+        <div
+          className="registration-strength"
+          role="progressbar"
+          aria-label="Password strength"
+          aria-valuemin={0}
+          aria-valuemax={5}
+          aria-valuenow={account.strength}
+          aria-valuetext={`${account.strengthLabel}, ${account.strength} of 5 requirements`}
+        >
+          <span style={{ width: `${account.strength * 20}%` }} />
+        </div>
+        <p className="registration-strength-label">
+          Password strength: {account.strengthLabel} ({account.strength} of 5 rules)
+        </p>
+      </div>
+      <p className="workspace-field-note wide">
+        These credentials create your Counter POS sign-in. Keep your password private.
       </p>
     </div>
   );
@@ -251,31 +327,22 @@ function WorkspaceReview({ details }) {
   return (
     <div className="workspace-review">
       <p className="workspace-review-intro">
-        Check the details below before sending your workspace application for
-        review.
+        Check your business and account details before submitting the workspace application for review.
       </p>
       <dl className="workspace-review-list">
         <ReviewRow label="Business name" value={details.businessName} />
-        <ReviewRow
-          label="Business type"
-          value={getOptionLabel(businessTypes, details.businessType)}
-        />
-        <ReviewRow
-          label="Offers"
-          value={getOptionLabel(offerings, details.offering)}
-        />
-        <ReviewRow
-          label="Registration number"
-          value={details.registrationNumber}
-        />
+        <ReviewRow label="Business type" value={getOptionLabel(businessTypes, details.businessType)} />
+        <ReviewRow label="Offers" value={getOptionLabel(offerings, details.offering)} />
+        <ReviewRow label="Registration number" value={details.registrationNumber} />
         <ReviewRow
           label="Tax PIN"
-          value={details.taxPin ? "Provided privately" : "Not provided"}
+          value={details.taxPin || (details.taxPinNeedsReentry ? "Re-enter after confirming your email" : "Not provided")}
         />
         <ReviewRow label="Location" value={details.location} />
         <ReviewRow label="Phone" value={details.phone} />
         <ReviewRow label="Business email" value={details.businessEmail} />
-        <ReviewRow label="Currency" value={details.currency} />
+        <ReviewRow label="Currency" value={getOptionLabel(currencies, details.currency)} />
+        <ReviewRow label="Time zone" value={getOptionLabel(timezones, details.timezone)} />
         <ReviewRow label="Workspace owner" value={details.ownerName} />
         <ReviewRow label="Sign-in email" value={details.ownerEmail} />
       </dl>
@@ -283,19 +350,19 @@ function WorkspaceReview({ details }) {
   );
 }
 
-function WorkspaceStepFields({ step, details, onChange }) {
-  if (step === 0) {
-    return <BusinessFields details={details} onChange={onChange} />;
-  }
-
-  if (step === 1) {
-    return <OperationsFields details={details} onChange={onChange} />;
-  }
-
+function WorkspaceStepFields({ step, details, onChange, account, accountCreated }) {
+  if (step === 0) return <BusinessFields details={details} onChange={onChange} />;
+  if (step === 1) return <OperationsFields details={details} onChange={onChange} />;
   if (step === 2) {
-    return <AccountFields details={details} onChange={onChange} />;
+    return (
+      <AccountFields
+        details={details}
+        onChange={onChange}
+        account={account}
+        accountCreated={accountCreated}
+      />
+    );
   }
-
   return <WorkspaceReview details={details} />;
 }
 

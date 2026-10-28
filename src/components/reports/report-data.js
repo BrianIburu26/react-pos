@@ -1,8 +1,7 @@
-export function formatReportCurrency(amount) {
-  return "KSh " + Number(amount || 0).toLocaleString("en-KE", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+import { formatCurrency } from "../../format-currency.js";
+
+export function formatReportCurrency(amount, currencySymbol = "KSh") {
+  return formatCurrency(amount, currencySymbol);
 }
 
 export function getLocalDateKey(date = new Date()) {

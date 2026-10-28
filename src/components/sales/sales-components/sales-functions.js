@@ -153,13 +153,15 @@ function useSalesFunction({
   const [selectedCustomerId, setSelectedCustomerId] = useState("");
   const [completedSale, setCompletedSale] = useState(null);
   const [checkoutError, setCheckoutError] = useState("");
+  const [isCompletingSale, setIsCompletingSale] = useState(false);
 
   function makeReceiptNumber() {
     const randomNumber = Math.floor(Math.random() * 10000);
     return `R-${String(randomNumber).padStart(4, "0")}`;
   }
 
-  function handleCompleteSale() {
+  async function handleCompleteSale() {
+    if (isCompletingSale) return;
     const hasIncompleteLine = lineItems.some(
       (line) => !isLineItemSelected(line),
     );
@@ -282,11 +284,18 @@ function useSalesFunction({
       completedAt: completedAt.toISOString(),
     };
 
-    onRecordSale(sale);
-    setCompletedSale(sale);
-    setLineItems([createEmptyLine()]);
-    setSelectedCustomerId("");
+    setIsCompletingSale(true);
     setCheckoutError("");
+    try {
+      const savedSale = await onRecordSale(sale);
+      if (!savedSale) return;
+
+      setCompletedSale(savedSale);
+      setLineItems([createEmptyLine()]);
+      setSelectedCustomerId("");
+    } finally {
+      setIsCompletingSale(false);
+    }
   }
 
   function handleCloseReceipt() {
@@ -303,6 +312,7 @@ function useSalesFunction({
     setSelectedCustomerId,
     completedSale,
     checkoutError,
+    isCompletingSale,
     handleAddLine,
     handleChangeLine,
     handleRemoveLine,

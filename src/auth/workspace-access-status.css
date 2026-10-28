@@ -1,0 +1,104 @@
+.workspace-access-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+  background: var(--pos-page, #f3f7f8);
+  color: var(--pos-ink, #123642);
+}
+
+.workspace-access-card {
+  box-sizing: border-box;
+  width: min(100%, 520px);
+  padding: clamp(28px, 6vw, 48px);
+  border: 1px solid var(--pos-border, #d8e4e8);
+  border-radius: 24px;
+  background: var(--pos-surface, #fff);
+  box-shadow: 0 24px 70px rgb(10 49 62 / 12%);
+  text-align: center;
+}
+
+.workspace-access-icon {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 20px;
+  place-items: center;
+  border-radius: 18px;
+  background: rgb(11 145 165 / 11%);
+  color: var(--pos-teal, #0b91a5);
+}
+
+.workspace-access-icon.attention {
+  background: #fff3e9;
+  color: #bd5418;
+}
+
+.workspace-access-eyebrow {
+  margin: 0 0 10px;
+  color: var(--pos-teal-dark, #087487);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.workspace-access-card h1 {
+  margin: 0;
+  font-size: clamp(1.55rem, 5vw, 2.1rem);
+  letter-spacing: -0.035em;
+}
+
+.workspace-access-copy {
+  margin: 14px 0 0;
+  color: var(--pos-muted, #607780);
+  line-height: 1.65;
+}
+
+.workspace-access-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.workspace-access-actions button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 1px solid var(--pos-teal, #0b91a5);
+  border-radius: 10px;
+  background: var(--pos-teal, #0b91a5);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.workspace-access-actions .workspace-access-signout {
+  border-color: var(--pos-border, #d8e4e8);
+  background: transparent;
+  color: var(--pos-ink, #123642);
+}
+
+.workspace-access-actions button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+@media (prefers-color-scheme: dark) {
+  .workspace-access-page {
+    background: #0d1c22;
+    color: #eaf3f5;
+  }
+
+  .workspace-access-card {
+    --pos-surface: #142830;
+    --pos-border: #29434d;
+    --pos-ink: #eaf3f5;
+    --pos-muted: #b1c3c9;
+  }
+}

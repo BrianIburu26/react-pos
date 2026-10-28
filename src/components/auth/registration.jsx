@@ -6,6 +6,7 @@ import SignInToast from "./sign-in-components/signin-toast";
 import { useSignInMessage } from "./sign-in-components/signin-message";
 import RegistrationFooter from "./registration-components/registration-footer";
 import RegistrationForm from "./registration-components/registration-form";
+import RegistrationConfirmation from "./registration-components/registration-confirmation";
 
 const passwordRules = [
   {
@@ -43,6 +44,8 @@ function AccountRegistration({
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmationEmail, setConfirmationEmail] = useState("");
   const { message, messageRevision, showMessage, dismissMessage } =
     useSignInMessage();
 
@@ -55,7 +58,7 @@ function AccountRegistration({
     ? ["Weak", "Weak", "Weak", "Fair", "Good", "Strong"][strength]
     : "Not entered";
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     dismissMessage();
 
@@ -69,15 +72,30 @@ function AccountRegistration({
       return;
     }
 
-    if (onRegistrationComplete) {
-      onRegistrationComplete({
-        fullName: fullName.trim(),
-        email: email.trim(),
-      });
+    if (!onRegistrationComplete) {
+      showMessage("Your account details are ready for the next setup step.");
       return;
     }
 
-    showMessage("Your account details are ready for the next setup step.");
+    setIsSubmitting(true);
+
+    try {
+      const result = await onRegistrationComplete({
+        fullName: fullName.trim(),
+        email: email.trim(),
+        password,
+      });
+
+      if (result?.confirmationRequired) {
+        setConfirmationEmail(email.trim());
+      }
+    } catch (error) {
+      showMessage(
+        error.message || "We could not create your account. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -99,13 +117,19 @@ function AccountRegistration({
         />
 
         <div className="signin-content registration-content">
-          <p className="signin-eyebrow">CREATE YOUR WORKSPACE ACCOUNT</p>
-          <h1 id="registration-title">Create your account</h1>
+          <p className="signin-eyebrow">{confirmationEmail ? "ONE LAST STEP" : "CREATE YOUR WORKSPACE ACCOUNT"}</p>
+          <h1 id="registration-title">{confirmationEmail ? "Confirm your email" : "Create your account"}</h1>
           <p className="signin-description">
             Start with your details. We’ll help you set up the business next.
           </p>
 
-          <RegistrationForm
+          {confirmationEmail ? (
+            <RegistrationConfirmation
+              email={confirmationEmail}
+              onSignIn={onSignIn}
+            />
+          ) : (
+            <RegistrationForm
             fullName={fullName}
             email={email}
             password={password}
@@ -123,16 +147,22 @@ function AccountRegistration({
             onToggleConfirmPassword={() =>
               setShowConfirmPassword((visible) => !visible)
             }
+            isSubmitting={isSubmitting}
             onSubmit={handleSubmit}
           />
+          )}
 
-          <div className="signin-divider" />
-          <p className="signin-create-copy">
-            Already have an account?{" "}
-            <button type="button" onClick={onSignIn}>
-              Sign in
-            </button>
-          </p>
+          {!confirmationEmail && (
+            <>
+              <div className="signin-divider" />
+              <p className="signin-create-copy">
+                Already have an account?{" "}
+                <button type="button" onClick={onSignIn}>
+                  Sign in
+                </button>
+              </p>
+            </>
+          )}
         </div>
 
         <RegistrationFooter />
@@ -144,3 +174,5 @@ function AccountRegistration({
 }
 
 export default AccountRegistration;
+
+
