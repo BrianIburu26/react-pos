@@ -10,6 +10,7 @@ import Customer from "../../customer/customer";
 import Expense from "../../expenses/expense";
 import Reports from "../../reports/reports";
 import Settings from "../../settings/setting";
+import TeamAccess from "../../team-access/team-access";
 
 function DashboardRoute({ activePage }) {
   const { businessSettings } = usePosData();
@@ -60,6 +61,10 @@ function DashboardRoute({ activePage }) {
     return <Settings />;
   }
 
+  if (activePage.id === "team-access") {
+    return <TeamAccess />;
+  }
+
   return (
     <section className="dashboard-panel">
       <h2>{activePage.label}</h2>
@@ -69,4 +74,3 @@ function DashboardRoute({ activePage }) {
 }
 
 export default DashboardRoute;
-

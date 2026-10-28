@@ -23,6 +23,11 @@ function Dashboard({ theme, onThemeChange }) {
     setIsSidebarOpen(false);
   }
 
+  function handleLogout() {
+    setIsSidebarOpen(false);
+    navigate("/login", { replace: true });
+  }
+
   return (
     <div
       className={`dashboard-layout ${
@@ -36,6 +41,7 @@ function Dashboard({ theme, onThemeChange }) {
         username={username}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
+        onLogout={handleLogout}
         isCollapsed={isSidebarCollapsed}
         onExpandSidebar={() => setIsSidebarCollapsed(false)}
       />

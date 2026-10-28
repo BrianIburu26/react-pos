@@ -6,6 +6,7 @@ import {
   Wallet,
   ChartNoAxesCombined,
   Settings,
+  UserRoundCog,
 } from "lucide-react";
 
 const dashboardNavigation = [
@@ -76,6 +77,7 @@ const dashboardNavigation = [
     ],
   },
   { id: "settings", label: "Settings", Icon: Settings, path: "/settings" },
+  { id: "team-access", label: "Team & access", Icon: UserRoundCog, path: "/team" },
 ];
 
 export const dashboardPages = dashboardNavigation.flatMap((item) =>

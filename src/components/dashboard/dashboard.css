@@ -9524,3 +9524,10 @@
     white-space: nowrap;
   }
 }
+
+/* Sidebar sign-out action */
+.dashboard-sidebar-account-details { flex: 1; }
+.dashboard-logout-button { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border: 1px solid rgb(255 255 255 / 17%); border-radius: 10px; background: rgb(255 255 255 / 7%); color: #d1e0e3; cursor: pointer; transition: background 150ms ease, color 150ms ease, transform 150ms ease; }
+.dashboard-logout-button:hover { transform: translateY(-1px); background: rgb(255 255 255 / 15%); color: #fff; }
+.dashboard-logout-button:focus-visible { outline: 3px solid #59c8d6; outline-offset: 2px; }
+@media (min-width: 901px) { .dashboard-layout.sidebar-collapsed .dashboard-sidebar-account { flex-direction: column; gap: 8px; } }
