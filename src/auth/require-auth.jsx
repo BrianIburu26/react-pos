@@ -15,6 +15,7 @@ function RequireAuth({ children }) {
   } = usePosData();
   const location = useLocation();
   const navigate = useNavigate();
+  const isAdminRoute = location.pathname === "/admin";
 
   if (isAuthLoading || (user && isWorkspaceLoading)) {
     return <LoadingScreen />;
@@ -30,11 +31,11 @@ function RequireAuth({ children }) {
     );
   }
 
-  if (workspaceStatus === "not_started") {
+  if (!isAdminRoute && workspaceStatus === "not_started") {
     return <Navigate to="/business" replace />;
   }
 
-  if (workspaceStatus !== "approved") {
+  if (!isAdminRoute && workspaceStatus !== "approved") {
     async function handleSignOut() {
       await signOut();
       navigate("/login", { replace: true });

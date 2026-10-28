@@ -6,6 +6,7 @@ import LoadingScreen from "./components/shared/loading-screen";
 import RequireAuth from "./auth/require-auth.jsx";
 import { useAuth } from "./auth/auth-context.js";
 import { submitBusinessApplication } from "./api/business-applications.js";
+import { getAdminAccess } from "./api/admin.js";
 import {
   clearPendingBusinessSetup,
   readPendingBusinessSetup,
@@ -69,6 +70,17 @@ function App() {
 
   async function handleSignIn(credentials) {
     await signIn(credentials);
+
+    try {
+      const adminAccess = await getAdminAccess();
+      if (adminAccess.isPlatformAdmin) {
+        clearPendingBusinessSetup();
+        navigate("/admin", { replace: true });
+        return;
+      }
+    } catch {
+      // Continue with the normal workspace flow if the admin check is unavailable.
+    }
 
     const pendingBusinessDetails =
       location.state?.businessDetails ?? readPendingBusinessSetup();

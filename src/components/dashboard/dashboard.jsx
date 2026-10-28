@@ -1,11 +1,12 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import DashboardHeader from "./dashboard-components/dashboard-header";
 import Sidebar from "./sidebar/sidebar";
 import DashboardRoute from "./dashboard-components/dashboard-route";
 import dashboardNavigation, { dashboardPages } from "./dashboard-navigation";
 import usePosData from "../../contexts/use-pos-data";
 import DashboardDataNotice from "./dashboard-data-notice";
+import { getAdminAccess } from "../../api/admin.js";
 
 function Dashboard({ theme, onThemeChange, user, username, onSignOut }) {
   const navigate = useNavigate();
@@ -13,7 +14,23 @@ function Dashboard({ theme, onThemeChange, user, username, onSignOut }) {
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
   const { dataError, dismissDataError } = usePosData();
+
+
+  useEffect(() => {
+    let isMounted = true;
+
+    void getAdminAccess()
+      .then((result) => {
+        if (isMounted) setIsPlatformAdmin(Boolean(result.isPlatformAdmin));
+      })
+      .catch(() => {});
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
 
   const activePage =
@@ -45,6 +62,7 @@ function Dashboard({ theme, onThemeChange, user, username, onSignOut }) {
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
         onLogout={handleLogout}
+        isPlatformAdmin={isPlatformAdmin}
         isCollapsed={isSidebarCollapsed}
         onExpandSidebar={() => setIsSidebarCollapsed(false)}
       />

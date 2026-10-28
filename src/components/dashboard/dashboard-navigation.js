@@ -7,6 +7,7 @@ import {
   ChartNoAxesCombined,
   Settings,
   UserRoundCog,
+  ShieldCheck,
 } from "lucide-react";
 
 const dashboardNavigation = [
@@ -78,6 +79,7 @@ const dashboardNavigation = [
   },
   { id: "settings", label: "Settings", Icon: Settings, path: "/settings" },
   { id: "team-access", label: "Team & access", Icon: UserRoundCog, path: "/team" },
+  { id: "platform-admin", label: "Admin panel", Icon: ShieldCheck, path: "/admin" },
 ];
 
 export const dashboardPages = dashboardNavigation.flatMap((item) =>

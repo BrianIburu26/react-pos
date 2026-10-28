@@ -11,6 +11,7 @@ import Expense from "../../expenses/expense";
 import Reports from "../../reports/reports";
 import Settings from "../../settings/setting";
 import TeamAccess from "../../team-access/team-access";
+import AdminPanel from "../../admin/admin-panel.jsx";
 
 function DashboardRoute({ activePage }) {
   const { businessSettings } = usePosData();
@@ -63,6 +64,10 @@ function DashboardRoute({ activePage }) {
 
   if (activePage.id === "team-access") {
     return <TeamAccess />;
+  }
+
+  if (activePage.id === "platform-admin") {
+    return <AdminPanel />;
   }
 
   return (

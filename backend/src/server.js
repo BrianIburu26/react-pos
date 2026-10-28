@@ -4,6 +4,7 @@ import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 import authRouter from "./auth.routes.js";
+import adminRouter from "./admin.routes.js";
 import businessApplicationsRouter from "./business-applications.routes.js";
 import workspaceRouter from "./workspace.routes.js";
 
@@ -72,6 +73,7 @@ app.get("/api/health", (_request, response) => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api/admin", adminRouter);
 app.use("/api/business-applications", businessApplicationsRouter);
 app.use("/api/workspace", workspaceRouter);
 
