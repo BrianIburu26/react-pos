@@ -3,16 +3,17 @@ import dashboardNavigation from "../dashboard-navigation";
 import usePosData from "../../../contexts/use-pos-data";
 
 function SidebarNavigation({ activeItem, onNavigate, isPlatformAdmin, isAdminRoute }) {
-  const { businessSettings } = usePosData();
+  const { businessSettings, workspaceBusiness } = usePosData();
   const offersServices = ["services", "both"].includes(
     businessSettings.offering,
   );
 
   const adminOnly = isPlatformAdmin || isAdminRoute;
+  const canManageTeam = ["owner", "admin"].includes(workspaceBusiness?.role);
   const visibleNavigation = dashboardNavigation
     .filter((item) => adminOnly
       ? item.id === "platform-admin"
-      : item.id !== "platform-admin")
+      : item.id !== "platform-admin" && (item.id !== "team-access" || canManageTeam))
     .map((item) => {
     if (item.id !== "inventory" || !item.children) {
       return item;

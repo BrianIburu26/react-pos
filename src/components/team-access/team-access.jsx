@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { getTeamMembers, inviteTeamMember, removeTeamMember, updateTeamMemberRole } from "../../api/team.js";
 import TeamAccessHeader from "./team-access-components/team-access-header";
-import TeamAccessPreviewNote from "./team-access-components/team-access-preview-note";
 import TeamAccessStats from "./team-access-components/team-access-stats";
 import TeamMemberDialog from "./team-access-components/team-member-dialog";
 import TeamMemberRemoveDialog from "./team-access-components/team-member-remove-dialog";
@@ -8,21 +8,29 @@ import TeamMembersTable from "./team-access-components/team-members-table";
 import TeamRolesGuide from "./team-access-components/team-roles-guide";
 import "./team-access.css";
 
-const ownerMember = {
-  id: "workspace-owner",
-  name: "Brian Iburu",
-  email: "brianiburu2024@gmail.com",
-  role: "Owner",
-  status: "Active",
-  isOwner: true,
-};
-
 function TeamAccess() {
-  const [members, setMembers] = useState([ownerMember]);
+  const [members, setMembers] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [memberToRemove, setMemberToRemove] = useState(null);
   const [formError, setFormError] = useState("");
   const [notice, setNotice] = useState("");
+  const [pageError, setPageError] = useState("");
+
+  const loadMembers = useCallback(async () => {
+    setIsLoading(true);
+    setPageError("");
+    try {
+      const result = await getTeamMembers();
+      setMembers(result.members ?? []);
+    } catch (error) {
+      setPageError(error.message);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void loadMembers(); }, [loadMembers]);
 
   function openInviteDialog() {
     setFormError("");
@@ -34,46 +42,44 @@ function TeamAccess() {
     setIsInviteOpen(false);
   }
 
-  function handleAddMember(details) {
-    const emailAlreadyAdded = members.some(
-      (member) => member.email.toLowerCase() === details.email.toLowerCase(),
-    );
-
-    if (emailAlreadyAdded) {
-      setFormError("A team member with this email is already listed.");
-      return;
+  async function handleAddMember(details) {
+    setFormError("");
+    try {
+      const result = await inviteTeamMember(details);
+      setMembers((currentMembers) => [...currentMembers, result.member]);
+      setIsInviteOpen(false);
+      setNotice(result.message);
+    } catch (error) {
+      setFormError(error.message);
     }
-
-    setMembers((currentMembers) => [
-      ...currentMembers,
-      { id: crypto.randomUUID(), ...details, status: "Draft", isOwner: false },
-    ]);
-    setIsInviteOpen(false);
-    setNotice("Member added to the preview. No invitation email was sent.");
   }
 
-  function handleRoleChange(memberId, role) {
-    setMembers((currentMembers) =>
-      currentMembers.map((member) =>
-        member.id === memberId ? { ...member, role } : member,
-      ),
-    );
-    setNotice("Role changed in this preview only.");
+  async function handleRoleChange(memberId, role) {
+    try {
+      const result = await updateTeamMemberRole(memberId, role);
+      setMembers((currentMembers) => currentMembers.map((member) => member.id === memberId ? result.member : member));
+      setNotice("Team member role updated.");
+    } catch (error) {
+      setNotice(error.message);
+      void loadMembers();
+    }
   }
 
-  function handleConfirmRemove() {
+  async function handleConfirmRemove() {
     if (!memberToRemove) return;
-    setMembers((currentMembers) =>
-      currentMembers.filter((member) => member.id !== memberToRemove.id),
-    );
-    setNotice(memberToRemove.name + " was removed from this preview.");
-    setMemberToRemove(null);
+    try {
+      await removeTeamMember(memberToRemove.id);
+      setMembers((currentMembers) => currentMembers.filter((member) => member.id !== memberToRemove.id));
+      setNotice(`${memberToRemove.name} no longer has access to this workspace. Their account remains available for other workspaces.`);
+      setMemberToRemove(null);
+    } catch (error) {
+      setNotice(error.message);
+    }
   }
 
   return (
     <section className="dashboard-panel team-access-panel">
       <TeamAccessHeader onAddMember={openInviteDialog} />
-      <TeamAccessPreviewNote />
 
       {notice && (
         <p className="team-access-notice" role="status">
@@ -103,11 +109,9 @@ function TeamAccess() {
             {members.length} {members.length === 1 ? "person" : "people"}
           </span>
         </div>
-        <TeamMembersTable
-          members={members}
-          onRoleChange={handleRoleChange}
-          onRemove={setMemberToRemove}
-        />
+        {isLoading ? <p className="team-access-loading" role="status">Loading workspace members…</p> : pageError ? (
+          <div className="team-access-error" role="alert"><p>{pageError}</p><button type="button" onClick={() => void loadMembers()}>Try again</button></div>
+        ) : <TeamMembersTable members={members} onRoleChange={handleRoleChange} onRemove={setMemberToRemove} />}
       </section>
 
       <TeamRolesGuide />

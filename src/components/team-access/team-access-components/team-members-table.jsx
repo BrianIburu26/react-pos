@@ -1,6 +1,6 @@
 import { ShieldCheck, Trash2 } from "lucide-react";
 
-const editableRoles = ["Administrator", "Manager", "Cashier", "Viewer"];
+const editableRoles = [{ value: "admin", label: "Administrator" }, { value: "cashier", label: "Cashier" }];
 
 function TeamMembersTable({ members, onRoleChange, onRemove }) {
   return (
@@ -21,11 +21,11 @@ function TeamMembersTable({ members, onRoleChange, onRemove }) {
                   <span className="team-owner-role"><ShieldCheck size={15} aria-hidden="true" />Owner</span>
                 ) : (
                   <select className="team-role-select" aria-label={"Role for " + member.name} value={member.role} onChange={(event) => onRoleChange(member.id, event.target.value)}>
-                    {editableRoles.map((role) => <option key={role} value={role}>{role}</option>)}
+                    {editableRoles.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}
                   </select>
                 )}
               </td>
-              <td><span className={"team-member-status " + (member.status === "Active" ? "is-active" : "is-draft")}><span aria-hidden="true" />{member.status === "Active" ? "Active" : "Draft only"}</span></td>
+              <td><span className={"team-member-status " + (member.status === "active" ? "is-active" : "is-draft")}><span aria-hidden="true" />{member.status === "active" ? "Active" : "Invitation pending"}</span></td>
               <td>
                 {member.isOwner ? <span className="team-owner-note">Workspace owner</span> : (
                   <button className="team-remove-button" type="button" onClick={() => onRemove(member)} aria-label={"Remove " + member.name}>

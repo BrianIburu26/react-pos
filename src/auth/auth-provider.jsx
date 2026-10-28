@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AuthContext } from "./auth-context.js";
 
 const AUTH_API = "/api/auth";
@@ -122,8 +122,20 @@ export function AuthProvider({ children }) {
     }
   }
 
+  const refreshSession = useCallback(async () => {
+    const currentVersion = ++requestVersion.current;
+    setIsLoading(true);
+    try {
+      const result = await requestAuthApi("/session");
+      if (requestVersion.current === currentVersion) setUser(result.user);
+      return result.user;
+    } finally {
+      if (requestVersion.current === currentVersion) setIsLoading(false);
+    }
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, isLoading, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={{ user, isLoading, signIn, signUp, signOut, refreshSession }}>
       {children}
     </AuthContext.Provider>
   );

@@ -45,7 +45,10 @@
 .team-remove-button, .team-cancel-button, .team-delete-button, .team-dialog-close { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; border: 1px solid var(--pos-border); border-radius: 8px; background: var(--pos-surface); color: var(--pos-muted); font: inherit; font-size: .76rem; font-weight: 700; cursor: pointer; }
 .team-remove-button, .team-delete-button { border-color: #f0d0cd; background: #fff7f6; color: #b43c38; }
 .team-remove-button:hover, .team-delete-button:hover { border-color: #e8aaa5; background: #ffefed; }
-.team-role-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.team-role-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.team-access-loading, .team-access-error { margin: 0; padding: 18px; border: 1px solid var(--pos-border); border-radius: 12px; color: var(--pos-muted); background: var(--pos-surface); }
+.team-access-error { color: #b43c38; }
+.team-access-error button { display: inline-flex; min-height: 34px; margin-top: 8px; padding: 0 11px; border: 1px solid var(--pos-border); border-radius: 8px; background: var(--pos-surface); color: var(--pos-ink); font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
 .team-role-card { min-height: 140px; padding: 15px; border: 1px solid var(--pos-border); border-radius: 12px; background: var(--pos-surface); }
 .team-role-icon { width: 34px; height: 34px; margin-bottom: 10px; border-radius: 10px; }
 .team-role-card h4 { margin: 0; color: var(--pos-ink); font-size: .82rem; }

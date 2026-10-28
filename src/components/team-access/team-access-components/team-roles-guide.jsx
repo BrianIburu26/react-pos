@@ -1,10 +1,8 @@
-import { ShieldCheck, ClipboardCheck, ShoppingCart, Eye } from "lucide-react";
+import { ShieldCheck, ShoppingCart } from "lucide-react";
 
 const roles = [
-  { name: "Administrator", Icon: ShieldCheck, description: "Manage workspace settings, team, and daily operations." },
-  { name: "Manager", Icon: ClipboardCheck, description: "Manage sales, inventory, customers, and expenses." },
-  { name: "Cashier", Icon: ShoppingCart, description: "Create checkouts and review sales history." },
-  { name: "Viewer", Icon: Eye, description: "View workspace information without editing it." },
+  { name: "Administrator", Icon: ShieldCheck, description: "Manage workspace members and day-to-day business operations." },
+  { name: "Cashier", Icon: ShoppingCart, description: "Create checkouts and serve customers at the point of sale." },
 ];
 
 function TeamRolesGuide() {

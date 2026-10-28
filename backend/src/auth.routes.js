@@ -121,6 +121,41 @@ authRouter.post("/sign-up", signUpLimiter, async (request, response) => {
   }
 });
 
+authRouter.post("/accept-invitation", signUpLimiter, async (request, response) => {
+  const accessToken = typeof request.body?.accessToken === "string" ? request.body.accessToken : "";
+  const refreshToken = typeof request.body?.refreshToken === "string" ? request.body.refreshToken : "";
+  if (!accessToken || !refreshToken) {
+    return response.status(400).json({ message: "This invitation link is incomplete or expired. Ask your workspace owner to send a new one." });
+  }
+
+  try {
+    const supabase = createRequestSupabaseClient(request, response);
+    const { data, error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+    if (error || !data.user) {
+      return response.status(400).json({ message: "This invitation link has expired. Ask your workspace owner to send a new one." });
+    }
+    return response.json({ user: toSafeUser(data.user) });
+  } catch (error) {
+    console.error("Could not accept a team invitation:", error.message);
+    return response.status(500).json({ message: "We could not open this invitation right now." });
+  }
+});
+
+authRouter.post("/set-invitation-password", securityChangeLimiter, requireAuth, async (request, response) => {
+  const password = typeof request.body?.password === "string" ? request.body.password : "";
+  if (!isStrongPassword(password)) {
+    return response.status(400).json({ message: "Use at least 8 characters with uppercase, lowercase, a number, and a symbol." });
+  }
+  try {
+    const { error } = await request.supabase.auth.updateUser({ password });
+    if (error) return response.status(400).json({ message: error.message || "We could not save your password." });
+    return response.json({ success: true, message: "Password saved. Your workspace is ready." });
+  } catch (error) {
+    console.error("Could not save an invited member password:", error.message);
+    return response.status(500).json({ message: "We could not save your password right now." });
+  }
+});
+
 authRouter.post("/update-email", securityChangeLimiter, requireAuth, async (request, response) => {
   const email = typeof request.body?.email === "string" ? request.body.email.trim().toLowerCase() : "";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {

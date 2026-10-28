@@ -7,6 +7,7 @@ import authRouter from "./auth.routes.js";
 import adminRouter from "./admin.routes.js";
 import businessApplicationsRouter from "./business-applications.routes.js";
 import workspaceRouter from "./workspace.routes.js";
+import teamRouter from "./team.routes.js";
 
 const requiredEnvironment = ["SUPABASE_URL"];
 const hasSupabaseKey =
@@ -76,6 +77,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/business-applications", businessApplicationsRouter);
 app.use("/api/workspace", workspaceRouter);
+app.use("/api/team", teamRouter);
 
 app.use((error, _request, response, _next) => {
   void _next;

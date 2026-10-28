@@ -1,12 +1,12 @@
 import { UsersRound, UserCheck, Mail } from "lucide-react";
 
 function TeamAccessStats({ members }) {
-  const activeCount = members.filter((member) => member.status === "Active").length;
-  const draftCount = members.filter((member) => member.status === "Draft").length;
+  const activeCount = members.filter((member) => member.status === "active").length;
+  const draftCount = members.filter((member) => member.status === "invited").length;
   const cards = [
     { label: "Team members", value: members.length, Icon: UsersRound, tone: "teal" },
     { label: "Active access", value: activeCount, Icon: UserCheck, tone: "green" },
-    { label: "Invite drafts", value: draftCount, Icon: Mail, tone: "gold" },
+    { label: "Invitations pending", value: draftCount, Icon: Mail, tone: "gold" },
   ];
 
   return (
