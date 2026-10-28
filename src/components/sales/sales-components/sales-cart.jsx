@@ -34,7 +34,7 @@ function SalesCart({
             <ShoppingBag size={20} aria-hidden="true" />
           </span>
           <strong>Your sale is empty</strong>
-          <p>Select a product in Line items to get started.</p>
+          <p>Choose a product or service in Line items to get started.</p>
         </div>
       ) : (
         <ul
@@ -47,7 +47,13 @@ function SalesCart({
             <li className="sales-cart-item" key={item.id}>
               <div>
                 <strong>{item.name}</strong>
+                {item.type === "service" && item.description && (
+                  <small className="sales-cart-service-description">
+                    {item.description}
+                  </small>
+                )}
                 <p>
+                  {item.type === "service" ? "Service · " : ""}
                   {item.quantity} × KSh {item.sellPrice.toFixed(2)}
                 </p>
               </div>

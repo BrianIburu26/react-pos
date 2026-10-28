@@ -25,7 +25,30 @@ const dashboardNavigation = [
       { id: "sales-history", label: "Sales history", path: "/sales/history" },
     ],
   },
-  { id: "inventory", label: "Inventory", Icon: Package, path: "/inventory" },
+  {
+    id: "inventory",
+    label: "Inventory",
+    Icon: Package,
+    path: "/inventory",
+    children: [
+      {
+        id: "inventory-products",
+        label: "Products & stock",
+        path: "/inventory",
+      },
+      {
+        id: "inventory-services",
+        label: "Services",
+        path: "/inventory/services",
+        requiresServices: true,
+      },
+      {
+        id: "inventory-categories",
+        label: "Categories",
+        path: "/inventory/categories",
+      },
+    ],
+  },
   { id: "customers", label: "Customers", Icon: UsersRound, path: "/customers" },
   { id: "expenses", label: "Expenses", Icon: Wallet, path: "/expenses" },
   {

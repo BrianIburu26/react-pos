@@ -126,16 +126,18 @@ function Reports() {
     }, {});
 
     const productTotals = sales.reduce((totals, sale) => {
-      sale.items.forEach((product) => {
-        const current = totals[product.name] ?? {
-          name: product.name,
-          quantity: 0,
-          sales: 0,
-        };
-        current.quantity += product.quantity;
-        current.sales += product.lineTotal;
-        totals[product.name] = current;
-      });
+      sale.items
+        .filter((item) => item.type !== "service")
+        .forEach((product) => {
+          const current = totals[product.name] ?? {
+            name: product.name,
+            quantity: 0,
+            sales: 0,
+          };
+          current.quantity += product.quantity;
+          current.sales += product.lineTotal;
+          totals[product.name] = current;
+        });
       return totals;
     }, {});
 
@@ -195,7 +197,7 @@ function Reports() {
         "Sales revenue",
         "Product cost",
         "Payment method",
-        "Products",
+        "Items sold",
       ],
       ...report.sales.map((sale) => [
         sale.date,

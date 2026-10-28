@@ -2,7 +2,24 @@ import { useState } from "react";
 import { initialCustomers } from "../components/customer/customer-data";
 import { initialExpenses } from "../components/expenses/expense-data";
 import { initialProducts } from "../components/inventory/inventory-products";
+import { initialServices } from "../components/inventory/service-data";
 import { PosDataContext } from "./pos-data-context";
+
+function createInitialCategories() {
+  const names = [
+    ...new Set(
+      initialProducts
+        .map((product) => String(product.category || "").trim())
+        .filter(Boolean),
+    ),
+  ];
+
+  return names.map((name, index) => ({
+    id: `category-${index + 1}`,
+    name,
+    description: "",
+  }));
+}
 
 const initialBusinessSettings = {
   businessName: "Brayo Electronics",
@@ -10,10 +27,13 @@ const initialBusinessSettings = {
   businessPhone: "",
   receiptWidth: "80mm",
   includeContact: true,
+  offering: "both",
 };
 
 export function PosDataProvider({ children }) {
   const [products, setProducts] = useState(initialProducts);
+  const [services, setServices] = useState(initialServices);
+  const [categories, setCategories] = useState(createInitialCategories);
   const [customers, setCustomers] = useState(initialCustomers);
   const [expenses, setExpenses] = useState(initialExpenses);
   const [sales, setSales] = useState([]);
@@ -36,6 +56,65 @@ export function PosDataProvider({ children }) {
         product.id === updatedProduct.id ? updatedProduct : product,
       ),
     );
+  }
+
+  function addService(service) {
+    setServices((current) => [service, ...current]);
+  }
+
+  function updateService(updatedService) {
+    setServices((current) =>
+      current.map((service) =>
+        service.id === updatedService.id ? updatedService : service,
+      ),
+    );
+  }
+
+  function removeService(serviceId) {
+    setServices((current) =>
+      current.filter((service) => service.id !== serviceId),
+    );
+  }
+  function addCategory(category) {
+    setCategories((current) => [category, ...current]);
+  }
+
+  function updateCategory(updatedCategory) {
+    const currentCategory = categories.find(
+      (category) => category.id === updatedCategory.id,
+    );
+
+    if (!currentCategory) return;
+
+    setCategories((current) =>
+      current.map((category) =>
+        category.id === updatedCategory.id ? updatedCategory : category,
+      ),
+    );
+
+    if (currentCategory.name !== updatedCategory.name) {
+      setProducts((current) =>
+        current.map((product) =>
+          product.category === currentCategory.name
+            ? { ...product, category: updatedCategory.name }
+            : product,
+        ),
+      );
+    }
+  }
+
+  function removeCategory(categoryId) {
+    const category = categories.find((item) => item.id === categoryId);
+    const isInUse = category
+      ? products.some((product) => product.category === category.name)
+      : false;
+
+    if (!category || isInUse) return false;
+
+    setCategories((current) =>
+      current.filter((item) => item.id !== categoryId),
+    );
+    return true;
   }
 
   function removeProduct(productId) {
@@ -85,8 +164,13 @@ export function PosDataProvider({ children }) {
     setProducts((current) =>
       current.map((product) => {
         const quantitySold = sale.items
-          .filter((item) => String(item.productId) === String(product.id))
-          .reduce((total, item) => total + item.quantity, 0);
+          .filter(
+            (item) =>
+              item.type !== "service" &&
+              item.productId != null &&
+              String(item.productId) === String(product.id),
+          )
+          .reduce((total, item) => total + Number(item.quantity || 0), 0);
 
         return quantitySold
           ? {
@@ -116,6 +200,8 @@ export function PosDataProvider({ children }) {
 
     const returnedQuantities = existingSale.items.reduce(
       (quantities, item) => {
+        if (item.type === "service" || item.productId == null) return quantities;
+
         const productId = String(item.productId);
         quantities[productId] =
           (quantities[productId] || 0) + Number(item.quantity || 0);
@@ -146,6 +232,14 @@ export function PosDataProvider({ children }) {
     addProduct,
     updateProduct,
     removeProduct,
+    services,
+    addService,
+    updateService,
+    removeService,
+    categories,
+    addCategory,
+    updateCategory,
+    removeCategory,
     customers,
     addCustomer,
     updateCustomer,

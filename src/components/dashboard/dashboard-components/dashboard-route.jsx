@@ -1,5 +1,9 @@
+import { Navigate } from "react-router-dom";
 import DashboardHome from "./dashboard-home";
+import usePosData from "../../../contexts/use-pos-data";
 import Inventory from "../../inventory/inventory";
+import InventoryCategories from "../../inventory/inventory-categories";
+import InventoryServices from "../../inventory/inventory-services";
 import Sales from "../../sales/sales";
 import SalesHistory from "../../sales/sales-history";
 import Customer from "../../customer/customer";
@@ -8,12 +12,28 @@ import Reports from "../../reports/reports";
 import Settings from "../../settings/setting";
 
 function DashboardRoute({ activePage }) {
+  const { businessSettings } = usePosData();
+  const canOpenServices = ["services", "both"].includes(
+    businessSettings.offering,
+  );
   if (activePage.id === "dashboard") {
     return <DashboardHome />;
   }
 
-  if (activePage.id === "inventory") {
+  if (activePage.id === "inventory-products") {
     return <Inventory />;
+  }
+
+  if (activePage.id === "inventory-categories") {
+    return <InventoryCategories />;
+  }
+
+  if (activePage.id === "inventory-services") {
+    return canOpenServices ? (
+      <InventoryServices />
+    ) : (
+      <Navigate to="/inventory" replace />
+    );
   }
 
   if (activePage.id === "sales-checkout") {

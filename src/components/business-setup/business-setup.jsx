@@ -1,4 +1,5 @@
 import { useState } from "react";
+import usePosData from "../../contexts/use-pos-data";
 import { Link, useLocation } from "react-router-dom";
 import "../auth/sign-in.css";
 import SignInBrand from "../auth/sign-in-components/signin-brand";
@@ -11,6 +12,7 @@ import WorkspaceStepFields from "./workspace-fields";
 const stepTitles = ["Business", "Operations", "Account", "Review"];
 
 function BusinessSetup({ theme = "system", onThemeChange, onComplete }) {
+  const { updateBusinessSettings } = usePosData();
   const location = useLocation();
   const registeredAccount = location.state?.account ?? {};
   const [activeStep, setActiveStep] = useState(0);
@@ -45,6 +47,13 @@ function BusinessSetup({ theme = "system", onThemeChange, onComplete }) {
       return;
     }
 
+    updateBusinessSettings({
+      businessName: details.businessName,
+      businessType: details.businessType,
+      offering: details.offering,
+      businessPhone: details.phone,
+      businessEmail: details.businessEmail,
+    });
     onComplete?.(details);
     showMessage(
       "Your workspace details are ready. Connect the backend to submit them for administrator review.",

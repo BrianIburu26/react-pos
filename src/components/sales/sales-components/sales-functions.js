@@ -1,20 +1,39 @@
 import { useState } from "react";
-function useSalesFunction({ products, customers, onRecordSale }) {
+
+function useSalesFunction({
+  products = [],
+  services = [],
+  customers = [],
+  canSellProducts = true,
+  canSellServices = true,
+  onRecordSale,
+}) {
+  const defaultType = canSellProducts ? "product" : "service";
   const [lineItems, setLineItems] = useState(() => [createEmptyLine()]);
 
   function createEmptyLine() {
     return {
       id: crypto.randomUUID(),
+      type: defaultType,
       productId: "",
+      serviceId: "",
+      description: "",
       quantity: "1",
       unitPrice: "",
     };
   }
 
+  function isLineItemSelected(line) {
+    return line.type === "service"
+      ? Boolean(line.serviceId)
+      : Boolean(line.productId);
+  }
+
   function handleAddLine() {
     setLineItems((currentLines) => {
-      const hasEmptyLine = currentLines.some((line) => !line.productId);
-      if (hasEmptyLine) return currentLines;
+      if (currentLines.some((line) => !isLineItemSelected(line))) {
+        return currentLines;
+      }
 
       return [...currentLines, createEmptyLine()];
     });
@@ -22,27 +41,45 @@ function useSalesFunction({ products, customers, onRecordSale }) {
 
   function handleChangeLine(lineId, field, value) {
     setLineItems((currentLines) => {
-      if (field === "productId") {
-        const currentLine = currentLines.find((line) => line.id === lineId);
-        const selectedProduct = products.find(
-          (product) => String(product.id) === value,
+      if (field === "type") {
+        return currentLines.map((line) =>
+          line.id === lineId
+            ? {
+                ...line,
+                type: value,
+                productId: "",
+                serviceId: "",
+                unitPrice: "",
+                description: "",
+              }
+            : line,
         );
-        const unitPrice = selectedProduct
-          ? String(selectedProduct.sellPrice)
-          : "";
+      }
 
-        // Merge the same product at its regular price into an existing row.
-        // Keep separate rows when one has a custom price.
-        const duplicateLine = value
-          ? currentLines.find(
+      if (field === "itemId") {
+        const currentLine = currentLines.find((line) => line.id === lineId);
+        if (!currentLine) return currentLines;
+
+        const isService = currentLine.type === "service";
+        const catalog = isService ? services : products;
+        const selectedItem = catalog.find(
+          (item) => String(item.id) === value,
+        );
+        const unitPrice =
+          !isService && selectedItem ? String(selectedItem.sellPrice) : "";
+        // Merge identical items at the same price; keep custom-priced lines apart.
+        const duplicateLine =
+          value && currentLine.type === "product"
+            ? currentLines.find(
               (line) =>
                 line.id !== lineId &&
-                String(line.productId) === value &&
+                line.type === currentLine.type &&
+                String(isService ? line.serviceId : line.productId) === value &&
                 Number(line.unitPrice) === Number(unitPrice),
             )
           : null;
 
-        if (duplicateLine && currentLine) {
+        if (duplicateLine) {
           const combinedQuantity =
             (Number(duplicateLine.quantity) || 0) +
             (Number(currentLine.quantity) || 0);
@@ -58,7 +95,14 @@ function useSalesFunction({ products, customers, onRecordSale }) {
 
         return currentLines.map((line) =>
           line.id === lineId
-            ? { ...line, productId: value, unitPrice }
+            ? {
+                ...line,
+                productId: isService ? "" : value,
+                serviceId: isService ? value : "",
+                unitPrice,
+                description:
+                  isService && selectedItem ? selectedItem.description : "",
+              }
             : line,
         );
       }
@@ -75,19 +119,25 @@ function useSalesFunction({ products, customers, onRecordSale }) {
     );
   }
 
-  // Build the selected products for the sale summary.
   const cart = lineItems.flatMap((line) => {
-    const product = products.find((item) => String(item.id) === line.productId);
+    const isService = line.type === "service";
+    const catalog = isService ? services : products;
+    const selectedId = isService ? line.serviceId : line.productId;
+    const selectedItem = catalog.find(
+      (item) => String(item.id) === String(selectedId),
+    );
 
-    if (!product) {
-      return [];
-    }
+    if (!selectedItem) return [];
 
     return [
       {
-        ...product,
+        ...selectedItem,
         id: line.id,
-        productId: product.id,
+        type: line.type,
+        productId: isService ? null : selectedItem.id,
+        serviceId: isService ? selectedItem.id : null,
+        description: isService ? line.description : "",
+        buyPrice: isService ? 0 : Number(selectedItem.buyPrice || 0),
         quantity: Number(line.quantity) || 0,
         sellPrice: Number(line.unitPrice) || 0,
       },
@@ -106,16 +156,70 @@ function useSalesFunction({ products, customers, onRecordSale }) {
 
   function makeReceiptNumber() {
     const randomNumber = Math.floor(Math.random() * 10000);
-
     return `R-${String(randomNumber).padStart(4, "0")}`;
   }
 
   function handleCompleteSale() {
-    const requestedQuantities = cart.reduce((quantities, item) => {
-      quantities[item.productId] =
-        (quantities[item.productId] ?? 0) + item.quantity;
-      return quantities;
-    }, {});
+    const hasIncompleteLine = lineItems.some(
+      (line) => !isLineItemSelected(line),
+    );
+
+    if (hasIncompleteLine) {
+      setCheckoutError(
+        "Choose a product or service on every line, or remove the empty line.",
+      );
+      return;
+    }
+
+    if (cart.some((item) => item.type === "product" && !canSellProducts)) {
+      setCheckoutError("This workspace is not set up to sell products.");
+      return;
+    }
+
+    if (cart.some((item) => item.type === "service" && !canSellServices)) {
+      setCheckoutError("This workspace is not set up to sell services.");
+      return;
+    }
+
+    const invalidQuantity = lineItems.some(
+      (line) =>
+        !Number.isInteger(Number(line.quantity)) || Number(line.quantity) < 1,
+    );
+
+    if (invalidQuantity) {
+      setCheckoutError("Enter a whole quantity of at least 1 for every line.");
+      return;
+    }
+
+    const serviceWithoutDescription = lineItems.some(
+      (line) =>
+        line.type === "service" && !(line.description || "").trim(),
+    );
+
+    if (serviceWithoutDescription) {
+      setCheckoutError("Add a short work description for each service line.");
+      return;
+    }
+
+    const invalidPrice = lineItems.some(
+      (line) =>
+        !line.unitPrice.trim() ||
+        !Number.isFinite(Number(line.unitPrice)) ||
+        Number(line.unitPrice) < 0,
+    );
+
+    if (invalidPrice) {
+      setCheckoutError("Enter a valid, non-negative price for every line.");
+      return;
+    }
+
+    const requestedQuantities = cart
+      .filter((item) => item.type === "product")
+      .reduce((quantities, item) => {
+        quantities[item.productId] =
+          (quantities[item.productId] ?? 0) + item.quantity;
+        return quantities;
+      }, {});
 
     const unavailableProduct = products.find(
       (product) =>
@@ -137,17 +241,20 @@ function useSalesFunction({ products, customers, onRecordSale }) {
 
         return {
           id: item.id,
-          productId: item.productId,
+          type: item.type,
+          productId: item.type === "product" ? item.productId : null,
+          serviceId: item.type === "service" ? item.serviceId : null,
           name: item.name,
+          description: item.description || "",
           quantity,
           unitPrice,
-          costPrice: Number(item.buyPrice),
+          costPrice: item.type === "service" ? 0 : Number(item.buyPrice || 0),
           lineTotal: Number((unitPrice * quantity).toFixed(2)),
         };
       });
 
     if (saleItems.length === 0) {
-      setCheckoutError("Add a product to the sale before completing checkout.");
+      setCheckoutError("Add a product or service before completing checkout.");
       return;
     }
 

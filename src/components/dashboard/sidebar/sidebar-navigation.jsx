@@ -1,13 +1,32 @@
 import { ChevronRight } from "lucide-react";
 import dashboardNavigation from "../dashboard-navigation";
+import usePosData from "../../../contexts/use-pos-data";
 
 function SidebarNavigation({ activeItem, onNavigate }) {
+  const { businessSettings } = usePosData();
+  const offersServices = ["services", "both"].includes(
+    businessSettings.offering,
+  );
+
+  const visibleNavigation = dashboardNavigation.map((item) => {
+    if (item.id !== "inventory" || !item.children) {
+      return item;
+    }
+
+    return {
+      ...item,
+      children: item.children.filter(
+        (child) => !child.requiresServices || offersServices,
+      ),
+    };
+  });
+
   return (
     <>
       <p className="dashboard-section-label">WORKSPACE</p>
 
       <nav className="dashboard-nav" aria-label="Main navigation">
-        {dashboardNavigation.map(({ id, label, Icon, path, children }) => {
+        {visibleNavigation.map(({ id, label, Icon, path, children }) => {
           const isActive =
             activeItem === id ||
             children?.some((child) => child.id === activeItem);

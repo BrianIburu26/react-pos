@@ -158,8 +158,14 @@ function SalesReceipt({ sale, onClose }) {
                 <div>
                   <strong>{item.name}</strong>
                   <small>
+                    {item.type === "service" ? "Service · " : ""}
                     {item.quantity} × {formatMoney(item.unitPrice)}
                   </small>
+                  {item.type === "service" && item.description && (
+                    <small className="receipt-item-description">
+                      {item.description}
+                    </small>
+                  )}
                 </div>
                 <strong>{formatMoney(item.lineTotal)}</strong>
               </div>

@@ -42,6 +42,18 @@ export function saveReceiptPdf(sale, businessSettings = {}) {
     metaRows.push(["Email", businessSettings.businessEmail]);
   }
 
+  const serviceDescriptionLines = items.reduce(
+    (count, item) =>
+      count +
+      (item.type === "service"
+        ? Math.max(
+            1,
+            Math.ceil(String(item.description || "").length / charsPerLine),
+          )
+        : 0),
+    0,
+  );
+  const serviceCount = items.filter((item) => item.type === "service").length;
   const itemNameLines = items.reduce(
     (count, item) =>
       count + Math.max(1, Math.ceil(String(item.name).length / charsPerLine)),
@@ -61,7 +73,9 @@ export function saveReceiptPdf(sale, businessSettings = {}) {
     businessNameLines * 5 +
     metaValueLines * 3.5 +
     itemNameLines * 3.5 +
-    items.length * 6.5;
+    items.length * 6.5 +
+    serviceDescriptionLines * 3.2 +
+    serviceCount * 2;
 
   const pdf = new jsPDF({
     orientation: "portrait",
@@ -157,7 +171,20 @@ export function saveReceiptPdf(sale, businessSettings = {}) {
     );
     pdf.setTextColor(35, 63, 73);
     pdf.text(formatMoney(item.lineTotal), rightEdge, y, { align: "right" });
-    y += 6;
+    y += 4;
+
+    if (item.type === "service" && item.description) {
+      const descriptionLines = pdf.splitTextToSize(
+        `Service: ${item.description}`,
+        contentWidth,
+      );
+      pdf.setFontSize(6.5);
+      pdf.setTextColor(102, 123, 131);
+      pdf.text(descriptionLines, margin, y);
+      y += descriptionLines.length * 3.2 + 2;
+    } else {
+      y += 2;
+    }
   }
 
   y += 1;

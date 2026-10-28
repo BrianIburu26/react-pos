@@ -1,6 +1,8 @@
 import { useState } from "react";
+import usePosData from "../../contexts/use-pos-data";
 
 function ProductForm({ product, onAddProduct, onUpdateProduct }) {
+  const { categories } = usePosData();
   const isEditing = Boolean(product);
 
   const [name, setName] = useState(product?.name ?? "");
@@ -109,13 +111,21 @@ function ProductForm({ product, onAddProduct, onUpdateProduct }) {
 
       <label>
         Category
-        <input
-          type="text"
+        <select
           value={category}
           onChange={(event) => setCategory(event.target.value)}
-          placeholder="e.g. Accessories"
           required
-        />
+        >
+          <option value="">Choose a category</option>
+          {categories.map((item) => (
+            <option key={item.id} value={item.name}>
+              {item.name}
+            </option>
+          ))}
+          {category && !categories.some((item) => item.name === category) && (
+            <option value={category}>{category}</option>
+          )}
+        </select>
       </label>
 
       <label>

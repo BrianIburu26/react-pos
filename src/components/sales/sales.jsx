@@ -3,12 +3,21 @@ import SalesLayout from "./sales-components/sales-layout";
 import SalesCart from "./sales-components/sales-cart";
 import useSalesFunction from "./sales-components/sales-functions";
 import SalesReceipt from "./sales-components/sales-receipt";
-import useInventoryProducts from "../inventory/inventory-components/inventory-const-data";
 import usePosData from "../../contexts/use-pos-data";
 
 function Sales() {
-  const { products } = useInventoryProducts();
-  const { customers, recordSale } = usePosData();
+  const { products, services, customers, recordSale, businessSettings } =
+    usePosData();
+
+  const canSellProducts = ["products", "both"].includes(
+    businessSettings.offering,
+  );
+  const canSellServices = ["services", "both"].includes(
+    businessSettings.offering,
+  );
+  const availableProducts = canSellProducts ? products : [];
+  const availableServices = canSellServices ? services : [];
+
   const {
     cart,
     cartTotal,
@@ -24,7 +33,14 @@ function Sales() {
     handleRemoveLine,
     handleCompleteSale,
     handleCloseReceipt,
-  } = useSalesFunction({ products, customers, onRecordSale: recordSale });
+  } = useSalesFunction({
+    products: availableProducts,
+    services: availableServices,
+    customers,
+    canSellProducts,
+    canSellServices,
+    onRecordSale: recordSale,
+  });
 
   return (
     <section className="dashboard-panel sales-checkout-panel">
@@ -32,7 +48,10 @@ function Sales() {
 
       <div className="sales-pos-layout">
         <SalesLayout
-          products={products}
+          products={availableProducts}
+          services={availableServices}
+          canSellProducts={canSellProducts}
+          canSellServices={canSellServices}
           lineItems={lineItems}
           onAddLine={handleAddLine}
           onChangeLine={handleChangeLine}
