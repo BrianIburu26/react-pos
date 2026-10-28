@@ -13,6 +13,7 @@ function ReportsOverview({
   chartMetric,
   onChartMetricChange,
   grouping,
+  currencySymbol = "KSh",
 }) {
   const isOverview = activeSection === "reports-overview";
 
@@ -20,10 +21,10 @@ function ReportsOverview({
     return (
       <div className="reports-content-grid reports-support-grid reports-support-grid-focused">
         {activeSection === "reports-top-products" && (
-          <ReportTopProducts products={report.products} />
+          <ReportTopProducts products={report.products} currencySymbol={currencySymbol} />
         )}
         {activeSection === "reports-sales-times" && (
-          <ReportTopSellingTime periods={report.salesByHour} />
+          <ReportTopSellingTime periods={report.salesByHour} currencySymbol={currencySymbol} />
         )}
         {activeSection === "reports-low-stock" && (
           <ReportLowStock
@@ -42,6 +43,7 @@ function ReportsOverview({
         metric={chartMetric}
         onMetricChange={onChartMetricChange}
         grouping={grouping}
+        currencySymbol={currencySymbol}
       />
 
       <div className="reports-content-grid reports-support-grid reports-overview-details">
@@ -53,6 +55,7 @@ function ReportsOverview({
           <ReportPaymentMethods
             payments={report.payments}
             totalSales={report.salesTotal}
+            currencySymbol={currencySymbol}
           />
         </ReportOverviewAccordion>
 
@@ -61,7 +64,7 @@ function ReportsOverview({
           description="Products ranked by units sold."
           meta={report.products.length + " products"}
         >
-          <ReportTopProducts products={report.products} />
+          <ReportTopProducts products={report.products} currencySymbol={currencySymbol} />
         </ReportOverviewAccordion>
 
         <ReportOverviewAccordion
@@ -69,7 +72,7 @@ function ReportsOverview({
           description="Sales ranked by revenue per hour."
           meta={report.salesByHour[0]?.label || "No sales yet"}
         >
-          <ReportTopSellingTime periods={report.salesByHour} />
+          <ReportTopSellingTime periods={report.salesByHour} currencySymbol={currencySymbol} />
         </ReportOverviewAccordion>
 
         <ReportOverviewAccordion

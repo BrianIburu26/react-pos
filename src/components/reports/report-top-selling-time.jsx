@@ -1,7 +1,7 @@
 import { Clock3 } from "lucide-react";
 import { formatReportCurrency } from "./report-data";
 
-function ReportTopSellingTime({ periods }) {
+function ReportTopSellingTime({ periods, currencySymbol = "KSh" }) {
   const busiestPeriod = periods[0];
 
   return (
@@ -22,7 +22,7 @@ function ReportTopSellingTime({ periods }) {
             <small>PEAK SALES HOUR</small>
             <strong>{busiestPeriod.label}</strong>
             <span>
-              {busiestPeriod.orders} {busiestPeriod.orders === 1 ? "sale" : "sales"} · {formatReportCurrency(busiestPeriod.revenue)}
+              {busiestPeriod.orders} {busiestPeriod.orders === 1 ? "sale" : "sales"} · {formatReportCurrency(busiestPeriod.revenue, currencySymbol)}
             </span>
           </div>
         </div>
@@ -52,7 +52,7 @@ function ReportTopSellingTime({ periods }) {
                 <tr key={period.hour}>
                   <td>{period.label}</td>
                   <td>{period.orders}</td>
-                  <td>{formatReportCurrency(period.revenue)}</td>
+                  <td>{formatReportCurrency(period.revenue, currencySymbol)}</td>
                 </tr>
               ))
             )}

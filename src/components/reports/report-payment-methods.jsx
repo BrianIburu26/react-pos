@@ -1,6 +1,6 @@
 import { formatReportCurrency } from "./report-data";
 
-function ReportPaymentMethods({ payments, totalSales }) {
+function ReportPaymentMethods({ payments, totalSales, currencySymbol = "KSh" }) {
   return (
     <section className="dashboard-panel reports-payment-panel">
       <div className="dashboard-panel-heading">
@@ -21,7 +21,7 @@ function ReportPaymentMethods({ payments, totalSales }) {
               <li key={method}>
                 <div className="reports-payment-label">
                   <span>{method}</span>
-                  <strong>{formatReportCurrency(amount)}</strong>
+                  <strong>{formatReportCurrency(amount, currencySymbol)}</strong>
                 </div>
                 <div className="reports-payment-track">
                   <span style={{ width: `${percentage}%` }} />

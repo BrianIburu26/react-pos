@@ -11,6 +11,7 @@ function ReportsViewContent({
   chartMetric,
   onChartMetricChange,
   grouping,
+  currencySymbol,
   businessName,
   rangeDescription,
 }) {
@@ -29,6 +30,7 @@ function ReportsViewContent({
           chartMetric={chartMetric}
           onChartMetricChange={onChartMetricChange}
           grouping={grouping}
+          currencySymbol={currencySymbol}
         />
       )}
 
@@ -36,6 +38,7 @@ function ReportsViewContent({
         <ReportBreakdownTable
           buckets={report.buckets}
           title="Excel data preview"
+          currencySymbol={currencySymbol}
         />
       )}
 
@@ -44,6 +47,7 @@ function ReportsViewContent({
           businessName={businessName}
           rangeDescription={rangeDescription}
           grouping={grouping}
+          currencySymbol={currencySymbol}
           report={report}
           lowStockProducts={lowStockProducts}
           lowStockThreshold={lowStockThreshold}

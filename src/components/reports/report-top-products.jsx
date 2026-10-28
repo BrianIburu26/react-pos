@@ -1,6 +1,6 @@
 import { formatReportCurrency } from "./report-data";
 
-function ReportTopProducts({ products }) {
+function ReportTopProducts({ products, currencySymbol = "KSh" }) {
   return (
     <section className="dashboard-panel reports-products-panel">
       <div className="dashboard-panel-heading">
@@ -29,7 +29,7 @@ function ReportTopProducts({ products }) {
                 <tr key={product.name}>
                   <td>{product.name}</td>
                   <td>{product.quantity}</td>
-                  <td>{formatReportCurrency(product.sales)}</td>
+                  <td>{formatReportCurrency(product.sales, currencySymbol)}</td>
                 </tr>
               ))
             )}

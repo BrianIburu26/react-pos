@@ -52,19 +52,19 @@ const fromDate =
   const summaryCards = [
     {
       label: "Revenue",
-      value: formatReportCurrency(report.salesTotal),
+      value: formatReportCurrency(report.salesTotal, businessSettings.currencySymbol),
       note: "Sales in this period",
       tone: "teal",
     },
     {
       label: "Net profit / loss",
-      value: formatReportCurrency(report.netTotal),
+      value: formatReportCurrency(report.netTotal, businessSettings.currencySymbol),
       note: "After product costs and expenses",
       tone: report.netTotal < 0 ? "loss" : "green",
     },
     {
       label: "Expenses",
-      value: formatReportCurrency(report.expenseTotal),
+      value: formatReportCurrency(report.expenseTotal, businessSettings.currencySymbol),
       note: report.expenses.length + " recorded expenses",
       tone: "gold",
     },
@@ -76,13 +76,13 @@ const fromDate =
     },
     {
       label: "Average sale",
-      value: formatReportCurrency(report.averageSale),
+      value: formatReportCurrency(report.averageSale, businessSettings.currencySymbol),
       note: "Revenue per order",
       tone: "teal",
     },
     {
       label: "Unpaid balances",
-      value: formatReportCurrency(report.unpaidBalance),
+      value: formatReportCurrency(report.unpaidBalance, businessSettings.currencySymbol),
       note: "Completed sales are paid at checkout",
       tone: "purple",
     },
@@ -116,6 +116,7 @@ const fromDate =
         grouping,
         chartMetric,
         businessName: businessSettings.businessName,
+        currencySymbol: businessSettings.currencySymbol,
         lowStockProducts,
       });
     } catch {
@@ -132,6 +133,7 @@ const fromDate =
 
       <ReportsFilters
         grouping={grouping}
+        currencySymbol={businessSettings.currencySymbol}
         onGroupingChange={setGrouping}
         period={period}
         onPeriodChange={handlePeriodChange}

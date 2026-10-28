@@ -12,8 +12,8 @@ const colors = {
   white: [255, 255, 255],
 };
 
-function pdfCurrency(amount) {
-  return formatReportCurrency(amount);
+function pdfCurrency(amount, currencySymbol = "KSh") {
+  return formatReportCurrency(amount, currencySymbol);
 }
 
 function drawFooter(pdf) {
@@ -175,6 +175,7 @@ export async function downloadReportPdf({
   grouping,
   chartMetric,
   businessName,
+  currencySymbol = "KSh",
   lowStockProducts,
 }) {
   const { jsPDF } = await import("jspdf");
@@ -207,12 +208,12 @@ export async function downloadReportPdf({
   pdf.text("Prepared with Counter POS", margin + 19, 37);
 
   const summary = [
-    ["Revenue", pdfCurrency(report.salesTotal), colors.teal],
-    ["Net profit / loss", pdfCurrency(report.netTotal), report.netTotal < 0 ? colors.red : colors.green],
-    ["Expenses", pdfCurrency(report.expenseTotal), colors.ink],
+    ["Revenue", pdfCurrency(report.salesTotal, currencySymbol), colors.teal],
+    ["Net profit / loss", pdfCurrency(report.netTotal, currencySymbol), report.netTotal < 0 ? colors.red : colors.green],
+    ["Expenses", pdfCurrency(report.expenseTotal, currencySymbol), colors.ink],
     ["Orders", String(report.orders), colors.ink],
-    ["Average sale", pdfCurrency(report.averageSale), colors.ink],
-    ["Unpaid balances", pdfCurrency(report.unpaidBalance), colors.ink],
+    ["Average sale", pdfCurrency(report.averageSale, currencySymbol), colors.ink],
+    ["Unpaid balances", pdfCurrency(report.unpaidBalance, currencySymbol), colors.ink],
   ];
   const cardGap = 4;
   const cardWidth = (contentWidth - cardGap * 2) / 3;
@@ -258,16 +259,16 @@ export async function downloadReportPdf({
     const netColor = (value) => value < 0 ? colors.red : colors.green;
     drawTableRow(pdf, y, breakdownColumns, [
       bucket.label,
-      pdfCurrency(bucket.revenue),
-      pdfCurrency(bucket.netProfit),
-      pdfCurrency(bucket.expenses),
+      pdfCurrency(bucket.revenue, currencySymbol),
+      pdfCurrency(bucket.netProfit, currencySymbol),
+      pdfCurrency(bucket.expenses, currencySymbol),
       String(bucket.orders),
     ], index, 9);
     pdf.setTextColor(...netColor(bucket.netProfit));
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(7.3);
     const netColumn = breakdownColumns[2];
-    pdf.text(pdfCurrency(bucket.netProfit), margin + netColumn.x + netColumn.width - 3, y + 5.6, { align: "right" });
+    pdf.text(pdfCurrency(bucket.netProfit, currencySymbol), margin + netColumn.x + netColumn.width - 3, y + 5.6, { align: "right" });
     y += 9;
   });
 
@@ -296,7 +297,7 @@ export async function downloadReportPdf({
         drawTableHeader(pdf, y, productColumns);
         y += 9;
       }
-      drawTableRow(pdf, y, productColumns, [product.name, String(product.quantity), pdfCurrency(product.sales)], index, 10);
+      drawTableRow(pdf, y, productColumns, [product.name, String(product.quantity), pdfCurrency(product.sales, currencySymbol)], index, 10);
       y += 10;
     });
   }
@@ -328,7 +329,7 @@ export async function downloadReportPdf({
         drawTableHeader(pdf, y, timeColumns);
         y += 9;
       }
-      drawTableRow(pdf, y, timeColumns, [period.label, String(period.orders), pdfCurrency(period.revenue)], index, 10);
+      drawTableRow(pdf, y, timeColumns, [period.label, String(period.orders), pdfCurrency(period.revenue, currencySymbol)], index, 10);
       y += 10;
     });
   }

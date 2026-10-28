@@ -7,7 +7,7 @@ const chartMetrics = [
   { id: "orders", label: "Orders", color: "blue" },
 ];
 
-function ReportSalesTrend({ buckets, metric, onMetricChange, grouping }) {
+function ReportSalesTrend({ buckets, metric, onMetricChange, grouping, currencySymbol = "KSh" }) {
   const selectedMetric =
     chartMetrics.find((item) => item.id === metric) ?? chartMetrics[0];
   const values = buckets.map((bucket) => Number(bucket[metric] || 0));
@@ -77,14 +77,14 @@ function ReportSalesTrend({ buckets, metric, onMetricChange, grouping }) {
                       title={
                         metric === "orders"
                           ? bucket.label + ": " + value + " orders"
-                          : bucket.label + ": " + formatReportCurrency(value)
+                          : bucket.label + ": " + formatReportCurrency(value, currencySymbol)
                       }
                     />
                   </div>
                   <strong className="reports-metric-value">
                     {metric === "orders"
                       ? value
-                      : formatReportCurrency(value)}
+                      : formatReportCurrency(value, currencySymbol)}
                   </strong>
                   <small>{bucket.label}</small>
                 </div>

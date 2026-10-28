@@ -8,6 +8,7 @@ function ReportsPdfPreview({
   businessName,
   rangeDescription,
   grouping,
+  currencySymbol = "KSh",
   report,
   lowStockProducts,
   lowStockThreshold,
@@ -29,11 +30,12 @@ function ReportsPdfPreview({
         <ReportBreakdownTable
           buckets={report.buckets}
           title="Period details"
+          currencySymbol={currencySymbol}
         />
 
         <div className="reports-pdf-insights-grid">
-          <ReportTopProducts products={report.products} />
-          <ReportTopSellingTime periods={report.salesByHour} />
+          <ReportTopProducts products={report.products} currencySymbol={currencySymbol} />
+          <ReportTopSellingTime periods={report.salesByHour} currencySymbol={currencySymbol} />
           <ReportLowStock
             products={lowStockProducts}
             threshold={lowStockThreshold}

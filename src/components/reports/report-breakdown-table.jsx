@@ -1,6 +1,6 @@
 import { formatReportCurrency } from "./report-data";
 
-function ReportBreakdownTable({ buckets, title = "Period breakdown" }) {
+function ReportBreakdownTable({ buckets, title = "Period breakdown", currencySymbol = "KSh" }) {
   return (
     <section className="reports-breakdown-panel">
       <header>
@@ -30,11 +30,11 @@ function ReportBreakdownTable({ buckets, title = "Period breakdown" }) {
               buckets.map((bucket) => (
                 <tr key={bucket.key}>
                   <td>{bucket.label}</td>
-                  <td>{formatReportCurrency(bucket.revenue)}</td>
+                  <td>{formatReportCurrency(bucket.revenue, currencySymbol)}</td>
                   <td className={bucket.netProfit < 0 ? "is-loss" : "is-profit"}>
-                    {formatReportCurrency(bucket.netProfit)}
+                    {formatReportCurrency(bucket.netProfit, currencySymbol)}
                   </td>
-                  <td>{formatReportCurrency(bucket.expenses)}</td>
+                  <td>{formatReportCurrency(bucket.expenses, currencySymbol)}</td>
                   <td>{bucket.orders}</td>
                 </tr>
               ))
