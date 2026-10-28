@@ -1,3 +1,5 @@
+import { ShoppingBag } from "lucide-react";
+
 function SalesCart({
   cart,
   total,
@@ -9,14 +11,38 @@ function SalesCart({
   onCompleteSale,
   checkoutError,
 }) {
+  const totalQuantity = cart.reduce(
+    (quantity, item) => quantity + (Number(item.quantity) || 0),
+    0,
+  );
+
   return (
     <div>
-      <h3>Sale summary</h3>
+      <div className="sales-cart-heading">
+        <div>
+          <p>ORDER SUMMARY</p>
+          <h3>Current sale</h3>
+        </div>
+        <span className="sales-cart-item-count">
+          {totalQuantity} {totalQuantity === 1 ? "item" : "items"}
+        </span>
+      </div>
 
       {cart.length === 0 ? (
-        <p>Select a product to see it in the sale summary.</p>
+        <div className="sales-cart-empty" role="status">
+          <span className="sales-cart-empty-icon">
+            <ShoppingBag size={20} aria-hidden="true" />
+          </span>
+          <strong>Your sale is empty</strong>
+          <p>Select a product in Line items to get started.</p>
+        </div>
       ) : (
-        <ul className="sales-cart-list">
+        <ul
+          className="sales-cart-list"
+          role="region"
+          aria-label="Current sale items"
+          tabIndex={0}
+        >
           {cart.map((item) => (
             <li className="sales-cart-item" key={item.id}>
               <div>
@@ -60,10 +86,12 @@ function SalesCart({
           <option value="card">Card</option>
         </select>
       </label>
+
       <div className="sales-cart-total">
-        <span>Total</span>
+        <span>Total due</span>
         <strong>KSh {total.toFixed(2)}</strong>
       </div>
+
       <button
         className="sales-complete-button"
         type="button"
@@ -78,7 +106,6 @@ function SalesCart({
           {checkoutError}
         </p>
       )}
-
     </div>
   );
 }

@@ -7,13 +7,11 @@ function Sidebar({ activeItem, onNavigate, username, isOpen, onClose }) {
   return (
     <aside
       id="main-navigation"
-      className={`dashboard-sidebar ${isOpen ? "is-open" : ""}`}
+      className={"dashboard-sidebar" + (isOpen ? " is-open" : "")}
     >
       <SidebarBrand onClose={onClose} />
 
-      <nav className="dashboard-nav" aria-label="Main navigation">
-        <SidebarNavigation activeItem={activeItem} onNavigate={onNavigate} />
-      </nav>
+      <SidebarNavigation activeItem={activeItem} onNavigate={onNavigate} />
 
       <SidebarAccount username={username} />
     </aside>

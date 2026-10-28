@@ -27,7 +27,7 @@ function Sales() {
   } = useSalesFunction({ products, customers, onRecordSale: recordSale });
 
   return (
-    <section className="dashboard-panel">
+    <section className="dashboard-panel sales-checkout-panel">
       <SalesHeader />
 
       <div className="sales-pos-layout">
@@ -53,6 +53,7 @@ function Sales() {
           />
         </aside>
       </div>
+
       {completedSale && (
         <SalesReceipt sale={completedSale} onClose={handleCloseReceipt} />
       )}

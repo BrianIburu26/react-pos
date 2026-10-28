@@ -20,6 +20,11 @@ export function PosDataProvider({ children }) {
   const [businessSettings, setBusinessSettings] = useState(
     initialBusinessSettings,
   );
+  const [quickAccess, setQuickAccess] = useState([
+    "sales",
+    "inventory",
+    "customers",
+  ]);
 
   function addProduct(product) {
     setProducts((current) => [...current, product]);
@@ -93,6 +98,45 @@ export function PosDataProvider({ children }) {
     );
   }
 
+  function getSaleIdentity(sale) {
+    return String(sale.receiptNumber || "") + "|" + String(sale.completedAt || sale.date || "");
+  }
+
+  function deleteSale(saleToDelete) {
+    const saleIdentity = getSaleIdentity(saleToDelete);
+    const existingSale = sales.find(
+      (sale) => getSaleIdentity(sale) === saleIdentity,
+    );
+
+    if (!existingSale) return;
+
+    setSales((current) =>
+      current.filter((sale) => getSaleIdentity(sale) !== saleIdentity),
+    );
+
+    const returnedQuantities = existingSale.items.reduce(
+      (quantities, item) => {
+        const productId = String(item.productId);
+        quantities[productId] =
+          (quantities[productId] || 0) + Number(item.quantity || 0);
+        return quantities;
+      },
+      {},
+    );
+
+    setProducts((current) =>
+      current.map((product) => {
+        const quantityToReturn = returnedQuantities[String(product.id)] || 0;
+        return quantityToReturn
+          ? {
+              ...product,
+              stock: Number(product.stock || 0) + quantityToReturn,
+            }
+          : product;
+      }),
+    );
+  }
+
   function updateBusinessSettings(changes) {
     setBusinessSettings((current) => ({ ...current, ...changes }));
   }
@@ -112,8 +156,11 @@ export function PosDataProvider({ children }) {
     removeExpense,
     sales,
     recordSale,
+    deleteSale,
     businessSettings,
     updateBusinessSettings,
+    quickAccess,
+    setQuickAccess,
   };
 
   return (

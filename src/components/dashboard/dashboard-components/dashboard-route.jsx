@@ -1,6 +1,7 @@
 import DashboardHome from "./dashboard-home";
 import Inventory from "../../inventory/inventory";
 import Sales from "../../sales/sales";
+import SalesHistory from "../../sales/sales-history";
 import Customer from "../../customer/customer";
 import Expense from "../../expenses/expense";
 import Reports from "../../reports/reports";
@@ -15,8 +16,12 @@ function DashboardRoute({ activePage }) {
     return <Inventory />;
   }
 
-  if (activePage.id === "sales") {
+  if (activePage.id === "sales-checkout") {
     return <Sales />;
+  }
+
+  if (activePage.id === "sales-history") {
+    return <SalesHistory />;
   }
 
   if (activePage.id === "customers") {

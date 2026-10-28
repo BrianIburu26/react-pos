@@ -12,35 +12,61 @@ function useSalesFunction({ products, customers, onRecordSale }) {
   }
 
   function handleAddLine() {
-    setLineItems((currentLines) => [...currentLines, createEmptyLine()]);
+    setLineItems((currentLines) => {
+      const hasEmptyLine = currentLines.some((line) => !line.productId);
+      if (hasEmptyLine) return currentLines;
+
+      return [...currentLines, createEmptyLine()];
+    });
   }
 
   function handleChangeLine(lineId, field, value) {
-    setLineItems((currentLines) =>
-      currentLines.map((line) => {
-        if (line.id !== lineId) {
-          return line;
+    setLineItems((currentLines) => {
+      if (field === "productId") {
+        const currentLine = currentLines.find((line) => line.id === lineId);
+        const selectedProduct = products.find(
+          (product) => String(product.id) === value,
+        );
+        const unitPrice = selectedProduct
+          ? String(selectedProduct.sellPrice)
+          : "";
+
+        // Merge the same product at its regular price into an existing row.
+        // Keep separate rows when one has a custom price.
+        const duplicateLine = value
+          ? currentLines.find(
+              (line) =>
+                line.id !== lineId &&
+                String(line.productId) === value &&
+                Number(line.unitPrice) === Number(unitPrice),
+            )
+          : null;
+
+        if (duplicateLine && currentLine) {
+          const combinedQuantity =
+            (Number(duplicateLine.quantity) || 0) +
+            (Number(currentLine.quantity) || 0);
+
+          return currentLines
+            .filter((line) => line.id !== lineId)
+            .map((line) =>
+              line.id === duplicateLine.id
+                ? { ...line, quantity: String(combinedQuantity) }
+                : line,
+            );
         }
 
-        // When a product is selected, fill in its usual selling price.
-        if (field === "productId") {
-          const selectedProduct = products.find(
-            (product) => String(product.id) === value,
-          );
+        return currentLines.map((line) =>
+          line.id === lineId
+            ? { ...line, productId: value, unitPrice }
+            : line,
+        );
+      }
 
-          return {
-            ...line,
-            productId: value,
-            unitPrice: selectedProduct ? String(selectedProduct.sellPrice) : "",
-          };
-        }
-
-        return {
-          ...line,
-          [field]: value,
-        };
-      }),
-    );
+      return currentLines.map((line) =>
+        line.id === lineId ? { ...line, [field]: value } : line,
+      );
+    });
   }
 
   function handleRemoveLine(lineId) {
@@ -51,9 +77,7 @@ function useSalesFunction({ products, customers, onRecordSale }) {
 
   // Build the selected products for the sale summary.
   const cart = lineItems.flatMap((line) => {
-    const product = products.find(
-      (item) => String(item.id) === line.productId,
-    );
+    const product = products.find((item) => String(item.id) === line.productId);
 
     if (!product) {
       return [];

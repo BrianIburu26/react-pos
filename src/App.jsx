@@ -1,13 +1,38 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Routes, Route, useNavigate } from "react-router-dom";
-import LandingPage from "./components/landing-page/landing-page.jsx";
-import SignIn from "./components/auth/sign-in.jsx";
-import AccountRegistration from "./components/auth/registration.jsx";
-import BusinessSetup from "./components/business-setup/business-setup.jsx";
-import Dashboard from "./components/dashboard/dashboard.jsx";
-import dashboardNavigation from "./components/dashboard/dashboard-navigation.js";
-import PrivacyPage from "./privacy.jsx";
+import { dashboardPages } from "./components/dashboard/dashboard-navigation.js";
 import { PosDataProvider } from "./contexts/pos-data-provider";
+import LoadingScreen from "./components/shared/loading-screen";
+
+const LOADING_SCREEN_DELAY_MS = 2000;
+
+function lazyWithLoadingDelay(importPage) {
+  return lazy(() =>
+    Promise.all([
+      importPage(),
+      new Promise((resolve) =>
+        window.setTimeout(resolve, LOADING_SCREEN_DELAY_MS),
+      ),
+    ]).then(([pageModule]) => pageModule),
+  );
+}
+
+const LandingPage = lazyWithLoadingDelay(
+  () => import("./components/landing-page/landing-page.jsx"),
+);
+const SignIn = lazyWithLoadingDelay(
+  () => import("./components/auth/sign-in.jsx"),
+);
+const AccountRegistration = lazyWithLoadingDelay(
+  () => import("./components/auth/registration.jsx"),
+);
+const BusinessSetup = lazyWithLoadingDelay(
+  () => import("./components/business-setup/business-setup.jsx"),
+);
+const Dashboard = lazyWithLoadingDelay(
+  () => import("./components/dashboard/dashboard.jsx"),
+);
+const PrivacyPage = lazyWithLoadingDelay(() => import("./privacy.jsx"));
 
 function App() {
   const navigate = useNavigate();
@@ -33,55 +58,61 @@ function App() {
   return (
     <PosDataProvider>
       <main className="app-shell" data-theme={theme}>
-        <Routes>
-        <Route
-          path="/"
-          element={<LandingPage theme={theme} onThemeChange={setTheme} />}
-        />
-
-        <Route
-          path="/login"
-          element={
-            <SignIn
-              theme={theme}
-              onThemeChange={setTheme}
-              onCreateAccount={() => navigate("/register")}
+        <Suspense fallback={<LoadingScreen />}>
+          <Routes>
+            <Route
+              path="/"
+              element={<LandingPage theme={theme} onThemeChange={setTheme} />}
             />
-          }
-        />
 
-        <Route
-          path="/register"
-          element={
-            <AccountRegistration
-              theme={theme}
-              onThemeChange={setTheme}
-              onSignIn={() => navigate("/login")}
-              onRegistrationComplete={(account) =>
-                navigate("/business", { state: { account } })
+            <Route
+              path="/login"
+              element={
+                <SignIn
+                  theme={theme}
+                  onThemeChange={setTheme}
+                  onCreateAccount={() => navigate("/register")}
+                />
               }
             />
-          }
-        />
 
-        <Route
-          path="/business"
-          element={<BusinessSetup theme={theme} onThemeChange={setTheme} />}
-        />
+            <Route
+              path="/register"
+              element={
+                <AccountRegistration
+                  theme={theme}
+                  onThemeChange={setTheme}
+                  onSignIn={() => navigate("/login")}
+                  onRegistrationComplete={(account) =>
+                    navigate("/business", { state: { account } })
+                  }
+                />
+              }
+            />
 
-        {dashboardNavigation.map(({ path }) => (
-          <Route
-            key={path}
-            path={path}
-            element={<Dashboard theme={theme} onThemeChange={setTheme} />}
-          />
-        ))}
+            <Route
+              path="/business"
+              element={
+                <BusinessSetup theme={theme} onThemeChange={setTheme} />
+              }
+            />
 
-        <Route
-          path="/privacy"
-          element={<PrivacyPage theme={theme} onThemeChange={setTheme} />}
-        />
-        </Routes>
+            {dashboardPages.map(({ path }) => (
+              <Route
+                key={path}
+                path={path}
+                element={<Dashboard theme={theme} onThemeChange={setTheme} />}
+              />
+            ))}
+
+            <Route
+              path="/privacy"
+              element={
+                <PrivacyPage theme={theme} onThemeChange={setTheme} />
+              }
+            />
+          </Routes>
+        </Suspense>
       </main>
     </PosDataProvider>
   );

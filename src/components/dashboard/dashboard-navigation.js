@@ -15,7 +15,16 @@ const dashboardNavigation = [
     Icon: LayoutDashboard,
     path: "/dashboard",
   },
-  { id: "sales", label: "Sales & POS", Icon: ShoppingCart, path: "/sales" },
+  {
+    id: "sales",
+    label: "Sales & POS",
+    Icon: ShoppingCart,
+    path: "/sales",
+    children: [
+      { id: "sales-checkout", label: "Checkout", path: "/sales" },
+      { id: "sales-history", label: "Sales history", path: "/sales/history" },
+    ],
+  },
   { id: "inventory", label: "Inventory", Icon: Package, path: "/inventory" },
   { id: "customers", label: "Customers", Icon: UsersRound, path: "/customers" },
   { id: "expenses", label: "Expenses", Icon: Wallet, path: "/expenses" },
@@ -27,4 +36,9 @@ const dashboardNavigation = [
   },
   { id: "settings", label: "Settings", Icon: Settings, path: "/settings" },
 ];
+
+export const dashboardPages = dashboardNavigation.flatMap((item) =>
+  item.children?.length ? item.children : [item],
+);
+
 export default dashboardNavigation;

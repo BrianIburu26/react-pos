@@ -1,0 +1,65 @@
+import { ChevronRight } from "lucide-react";
+import dashboardNavigation from "../dashboard-navigation";
+
+function SidebarNavigation({ activeItem, onNavigate }) {
+  return (
+    <>
+      <p className="dashboard-section-label">WORKSPACE</p>
+
+      <nav className="dashboard-nav" aria-label="Main navigation">
+        {dashboardNavigation.map(({ id, label, Icon, path, children }) => {
+          const isActive =
+            activeItem === id ||
+            children?.some((child) => child.id === activeItem);
+
+          return (
+            <div className="dashboard-nav-group" key={id}>
+              <button
+                type="button"
+                aria-label={label}
+                aria-current={activeItem === id ? "page" : undefined}
+                aria-expanded={children ? isActive : undefined}
+                data-tooltip={label}
+                className={"dashboard-nav-item" + (isActive ? " active" : "")}
+                onClick={() => onNavigate(path)}
+              >
+                <span className="dashboard-nav-icon">
+                  <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
+                </span>
+                <span>{label}</span>
+                {children && (
+                  <span className="dashboard-nav-chevron" aria-hidden="true">
+                    <ChevronRight size={16} />
+                  </span>
+                )}
+              </button>
+
+              {children && isActive && (
+                <div className="dashboard-nav-submenu">
+                  {children.map((child) => (
+                    <button
+                      className={
+                        "dashboard-nav-subitem" +
+                        (activeItem === child.id ? " active" : "")
+                      }
+                      key={child.id}
+                      type="button"
+                      aria-current={
+                        activeItem === child.id ? "page" : undefined
+                      }
+                      onClick={() => onNavigate(child.path)}
+                    >
+                      {child.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </nav>
+    </>
+  );
+}
+
+export default SidebarNavigation;

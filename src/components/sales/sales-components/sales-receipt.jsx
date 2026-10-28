@@ -1,8 +1,22 @@
 import { useState } from "react";
+import {
+  Check,
+  Download,
+  Printer,
+  ReceiptText,
+  Store,
+  X,
+} from "lucide-react";
 import usePosData from "../../../contexts/use-pos-data";
 
 function formatMoney(amount) {
   return `KSh ${Number(amount).toFixed(2)}`;
+}
+
+function formatPaymentMethod(method) {
+  return String(method || "cash")
+    .replace(/[-_]/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 function SalesReceipt({ sale, onClose }) {
@@ -12,6 +26,11 @@ function SalesReceipt({ sale, onClose }) {
     dateStyle: "medium",
     timeStyle: "short",
   });
+  const receiptWidth = businessSettings.receiptWidth || "80mm";
+  const itemCount = sale.items.reduce(
+    (total, item) => total + Number(item.quantity || 0),
+    0,
+  );
 
   async function handleSavePdf() {
     setPdfError("");
@@ -25,7 +44,7 @@ function SalesReceipt({ sale, onClose }) {
   }
 
   return (
-    <div className="receipt-overlay" onClick={onClose}>
+    <div className="receipt-overlay" role="presentation" onClick={onClose}>
       <section
         className="receipt-dialog"
         role="dialog"
@@ -33,23 +52,46 @@ function SalesReceipt({ sale, onClose }) {
         aria-labelledby="receipt-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="receipt-actions">
-          <button type="button" onClick={() => window.print()}>
-            Print receipt
-          </button>
+        <header className="receipt-dialog-toolbar">
+          <div className="receipt-toolbar-heading">
+            <span className="receipt-toolbar-icon">
+              <ReceiptText size={19} aria-hidden="true" />
+            </span>
+            <div>
+              <strong>Sale complete</strong>
+              <span>Receipt {sale.receiptNumber}</span>
+            </div>
+          </div>
 
-          <button
-            className="receipt-save-button"
-            type="button"
-            onClick={handleSavePdf}
-          >
-            Save as PDF
-          </button>
+          <div className="receipt-actions">
+            <button
+              className="receipt-print-button"
+              type="button"
+              onClick={() => window.print()}
+            >
+              <Printer size={16} aria-hidden="true" />
+              Print
+            </button>
 
-          <button type="button" className="receipt-close" onClick={onClose}>
-            Close
-          </button>
-        </div>
+            <button
+              className="receipt-save-button"
+              type="button"
+              onClick={handleSavePdf}
+            >
+              <Download size={16} aria-hidden="true" />
+              Save PDF
+            </button>
+
+            <button
+              className="receipt-close"
+              type="button"
+              aria-label="Close receipt"
+              onClick={onClose}
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          </div>
+        </header>
 
         {pdfError && (
           <p className="receipt-pdf-error" role="alert">
@@ -58,30 +100,38 @@ function SalesReceipt({ sale, onClose }) {
         )}
 
         <article
-          className={`receipt-paper receipt-paper-${businessSettings.receiptWidth}`}
+          className={`receipt-paper receipt-paper-${receiptWidth}`}
+          aria-label="Sales receipt"
         >
+          <div className="receipt-paper-accent" aria-hidden="true" />
+
           <header className="receipt-heading">
-            <span className="receipt-brand-mark">C</span>
-            <h2 id="receipt-title">{businessSettings.businessName}</h2>
-            <p>Thank you for shopping with us</p>
+            <span className="receipt-brand-mark">
+              <Store size={21} strokeWidth={2} aria-hidden="true" />
+            </span>
+            <p className="receipt-eyebrow">OFFICIAL SALES RECEIPT</p>
+            <h2 id="receipt-title">
+              {businessSettings.businessName || "Counter POS"}
+            </h2>
+            <p className="receipt-thank-you">Thank you for shopping with us</p>
           </header>
 
           <div className="receipt-meta">
-            <p>
-              <span>Receipt</span>
+            <p className="receipt-meta-number">
+              <span>Receipt number</span>
               <strong>{sale.receiptNumber}</strong>
             </p>
             <p>
-              <span>Date</span>
+              <span>Date and time</span>
               <strong>{saleDate}</strong>
             </p>
             <p>
               <span>Customer</span>
-              <strong>{sale.customerName}</strong>
+              <strong>{sale.customerName || "Walk-in customer"}</strong>
             </p>
             <p>
-              <span>Payment</span>
-              <strong>{sale.paymentMethod}</strong>
+              <span>Payment method</span>
+              <strong>{formatPaymentMethod(sale.paymentMethod)}</strong>
             </p>
             {businessSettings.includeContact && businessSettings.businessPhone && (
               <p>
@@ -97,10 +147,10 @@ function SalesReceipt({ sale, onClose }) {
             )}
           </div>
 
-          <div className="receipt-items">
+          <section className="receipt-items" aria-label="Purchased items">
             <div className="receipt-items-heading">
               <span>Item</span>
-              <span>Total</span>
+              <span>Amount</span>
             </div>
 
             {sale.items.map((item) => (
@@ -114,7 +164,14 @@ function SalesReceipt({ sale, onClose }) {
                 <strong>{formatMoney(item.lineTotal)}</strong>
               </div>
             ))}
-          </div>
+
+            <div className="receipt-item-count">
+              <span>Items purchased</span>
+              <strong>
+                {itemCount} {itemCount === 1 ? "item" : "items"}
+              </strong>
+            </div>
+          </section>
 
           <div className="receipt-total">
             <span>Total paid</span>
@@ -122,8 +179,11 @@ function SalesReceipt({ sale, onClose }) {
           </div>
 
           <footer className="receipt-footer">
-            <strong>PAID</strong>
-            <p>Please come again!</p>
+            <span className="receipt-paid-badge">
+              <Check size={14} strokeWidth={3} aria-hidden="true" />
+              PAID
+            </span>
+            <p>We appreciate your business.</p>
           </footer>
         </article>
       </section>

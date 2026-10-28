@@ -1,11 +1,23 @@
+import { ShoppingCart } from "lucide-react";
+
 function SalesHeader() {
   return (
-    <div className="dashboard-panel-heading">
+    <header className="sales-checkout-heading">
       <div>
-        <h2>Sales &amp; POS</h2>
-        <p>Choose products for the current sale.</p>
+        <p className="sales-checkout-eyebrow">
+          <ShoppingCart size={15} aria-hidden="true" />
+          POINT OF SALE
+        </p>
+        <h2>Checkout</h2>
+        <p>Build a sale, choose a customer and complete payment.</p>
       </div>
-    </div>
+
+      <span className="sales-checkout-status">
+        <span aria-hidden="true" />
+        New sale
+      </span>
+    </header>
   );
 }
+
 export default SalesHeader;

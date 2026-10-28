@@ -106,9 +106,7 @@ function Reports() {
   const report = useMemo(() => {
     const startDate = getDateRangeStart(dateRange);
     const sales = allSales.filter((sale) => sale.date >= startDate);
-    const expenses = allExpenses.filter(
-      (expense) => expense.date >= startDate,
-    );
+    const expenses = allExpenses.filter((expense) => expense.date >= startDate);
     const salesTotal = sales.reduce((total, sale) => total + sale.total, 0);
     const costTotal = sales.reduce((total, sale) => total + sale.cost, 0);
     const expenseTotal = expenses.reduce(
@@ -118,9 +116,11 @@ function Reports() {
     const netTotal = salesTotal - costTotal - expenseTotal;
 
     const paymentTotals = sales.reduce((totals, sale) => {
-      const method = sale.paymentMethod === "mpesa"
-        ? "M-Pesa"
-        : sale.paymentMethod.charAt(0).toUpperCase() + sale.paymentMethod.slice(1);
+      const method =
+        sale.paymentMethod === "mpesa"
+          ? "M-Pesa"
+          : sale.paymentMethod.charAt(0).toUpperCase() +
+            sale.paymentMethod.slice(1);
       totals[method] = (totals[method] ?? 0) + sale.total;
       return totals;
     }, {});

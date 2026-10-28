@@ -4,24 +4,64 @@ function formatMoney(amount) {
   return `KSh ${Number(amount).toFixed(2)}`;
 }
 
+function formatPaymentMethod(method) {
+  return String(method || "cash")
+    .replace(/[-_]/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 export function saveReceiptPdf(sale, businessSettings = {}) {
   const items = sale.items ?? [];
-  const margin = 6;
+  const margin = 5;
   const receiptWidth = businessSettings.receiptWidth === "58mm" ? 58 : 80;
+  const contentWidth = receiptWidth - margin * 2;
   const rightEdge = receiptWidth - margin;
   const businessName = businessSettings.businessName || "Counter POS";
-
-  // Estimate a receipt height that grows with the number of items.
-  const itemLines = items.reduce(
-    (count, item) =>
-      count + Math.max(1, Math.ceil(String(item.name).length / 30)),
+  const charsPerLine = receiptWidth === 58 ? 18 : 29;
+  const itemCount = items.reduce(
+    (total, item) => total + Number(item.quantity || 0),
     0,
   );
-  const contactLines = businessSettings.includeContact
-    ? Number(Boolean(businessSettings.businessPhone)) +
-      Number(Boolean(businessSettings.businessEmail))
-    : 0;
-  const pageHeight = 90 + contactLines * 5 + items.length * 9 + itemLines * 4;
+  const saleDate = new Date(sale.completedAt).toLocaleString("en-KE", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+
+  const metaRows = [
+    ["Receipt number", sale.receiptNumber],
+    ["Date and time", saleDate],
+    ["Customer", sale.customerName || "Walk-in customer"],
+    ["Payment method", formatPaymentMethod(sale.paymentMethod)],
+  ];
+
+  if (businessSettings.includeContact && businessSettings.businessPhone) {
+    metaRows.push(["Phone", businessSettings.businessPhone]);
+  }
+
+  if (businessSettings.includeContact && businessSettings.businessEmail) {
+    metaRows.push(["Email", businessSettings.businessEmail]);
+  }
+
+  const itemNameLines = items.reduce(
+    (count, item) =>
+      count + Math.max(1, Math.ceil(String(item.name).length / charsPerLine)),
+    0,
+  );
+  const metaValueLines = metaRows.reduce(
+    (count, row) =>
+      count + Math.max(1, Math.ceil(String(row[1]).length / charsPerLine)),
+    0,
+  );
+  const businessNameLines = Math.max(
+    1,
+    Math.ceil(businessName.length / charsPerLine),
+  );
+  const pageHeight =
+    95 +
+    businessNameLines * 5 +
+    metaValueLines * 3.5 +
+    itemNameLines * 3.5 +
+    items.length * 6.5;
 
   const pdf = new jsPDF({
     orientation: "portrait",
@@ -29,69 +69,138 @@ export function saveReceiptPdf(sale, businessSettings = {}) {
     format: [receiptWidth, pageHeight],
   });
 
-  let y = 10;
+  let y = 0;
 
+  // Teal brand strip and a compact Counter POS mark.
+  pdf.setFillColor(7, 139, 166);
+  pdf.rect(0, 0, receiptWidth, 2, "F");
+  pdf.setFillColor(7, 139, 166);
+  pdf.roundedRect(receiptWidth / 2 - 5, 7, 10, 9, 2, 2, "F");
   pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(13);
-  pdf.text(businessName, receiptWidth / 2, y, { align: "center" });
-  y += 7;
+  pdf.setFontSize(6);
+  pdf.setTextColor(255, 255, 255);
+  pdf.text("CP", receiptWidth / 2, 12.8, { align: "center" });
 
-  pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(9);
-  pdf.text("SALES RECEIPT", receiptWidth / 2, y, { align: "center" });
-  y += 7;
+  y = 22;
+  pdf.setTextColor(24, 50, 60);
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(12);
+  const businessNameText = pdf.splitTextToSize(businessName, contentWidth);
+  pdf.text(businessNameText, receiptWidth / 2, y, { align: "center" });
+  y += businessNameText.length * 5 + 2;
 
-  const saleDate = new Date(sale.completedAt).toLocaleString("en-KE", {
-    dateStyle: "medium",
-    timeStyle: "short",
+  pdf.setTextColor(7, 139, 166);
+  pdf.setFontSize(7);
+  pdf.text("OFFICIAL SALES RECEIPT", receiptWidth / 2, y, {
+    align: "center",
   });
+  y += 5;
 
-  pdf.setFontSize(8);
-  pdf.text(`Receipt: ${sale.receiptNumber}`, margin, y);
+  pdf.setTextColor(102, 123, 131);
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(7.5);
+  pdf.text("Thank you for shopping with us", receiptWidth / 2, y, {
+    align: "center",
+  });
   y += 5;
-  pdf.text(`Date: ${saleDate}`, margin, y);
-  y += 5;
-  pdf.text(`Customer: ${sale.customerName}`, margin, y);
-  y += 5;
-  pdf.text(`Payment: ${sale.paymentMethod}`, margin, y);
-  y += 5;
-  if (businessSettings.includeContact && businessSettings.businessPhone) {
-    pdf.text(`Phone: ${businessSettings.businessPhone}`, margin, y);
-    y += 5;
-  }
-  if (businessSettings.includeContact && businessSettings.businessEmail) {
-    pdf.text(`Email: ${businessSettings.businessEmail}`, margin, y);
-    y += 5;
-  }
 
-  pdf.setDrawColor(180, 190, 195);
+  pdf.setDrawColor(203, 217, 222);
   pdf.line(margin, y, rightEdge, y);
   y += 5;
 
+  pdf.setFontSize(7.5);
+  for (const [label, value] of metaRows) {
+    const valueLines = pdf.splitTextToSize(
+      String(value),
+      contentWidth * 0.62,
+    );
+    const rowHeight = Math.max(4, valueLines.length * 3.5);
+
+    pdf.setTextColor(102, 123, 131);
+    pdf.text(label, margin, y);
+    pdf.setTextColor(35, 63, 73);
+    pdf.text(valueLines, rightEdge, y, { align: "right" });
+    y += rowHeight + 1;
+  }
+
+  y += 1;
+  pdf.setDrawColor(203, 217, 222);
+  pdf.line(margin, y, rightEdge, y);
+  y += 5;
+
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(7.5);
+  pdf.setTextColor(102, 123, 131);
+  pdf.text("ITEM", margin, y);
+  pdf.text("AMOUNT", rightEdge, y, { align: "right" });
+  y += 5;
+
   for (const item of items) {
-    const nameLines = pdf.splitTextToSize(String(item.name), receiptWidth - margin * 2);
+    const nameLines = pdf.splitTextToSize(
+      String(item.name),
+      contentWidth,
+    );
 
     pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(8);
+    pdf.setTextColor(24, 50, 60);
     pdf.text(nameLines, margin, y);
-    y += nameLines.length * 4;
+    y += nameLines.length * 3.8;
 
     pdf.setFont("helvetica", "normal");
-    pdf.text(`${item.quantity} x ${formatMoney(item.unitPrice)}`, margin, y);
+    pdf.setFontSize(7);
+    pdf.setTextColor(102, 123, 131);
+    pdf.text(
+      `${item.quantity} × ${formatMoney(item.unitPrice)}`,
+      margin,
+      y,
+    );
+    pdf.setTextColor(35, 63, 73);
     pdf.text(formatMoney(item.lineTotal), rightEdge, y, { align: "right" });
     y += 6;
   }
 
+  y += 1;
+  pdf.setDrawColor(203, 217, 222);
   pdf.line(margin, y, rightEdge, y);
+  y += 5;
+
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(7);
+  pdf.setTextColor(102, 123, 131);
+  pdf.text("Items purchased", margin, y);
+  pdf.setTextColor(35, 63, 73);
+  pdf.text(`${itemCount} ${itemCount === 1 ? "item" : "items"}`, rightEdge, y, {
+    align: "right",
+  });
   y += 7;
 
   pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(11);
-  pdf.text("TOTAL PAID", margin, y);
-  pdf.text(formatMoney(sale.total), rightEdge, y, { align: "right" });
-  y += 9;
-
   pdf.setFontSize(9);
-  pdf.text("Thank you for shopping with us!", receiptWidth / 2, y, {
+  pdf.setTextColor(24, 50, 60);
+  pdf.text("TOTAL PAID", margin, y);
+  pdf.setFontSize(12);
+  pdf.setTextColor(8, 127, 96);
+  pdf.text(formatMoney(sale.total), rightEdge, y, { align: "right" });
+  y += 8;
+
+  pdf.setDrawColor(203, 217, 222);
+  pdf.line(margin, y, rightEdge, y);
+  y += 7;
+
+  pdf.setFillColor(239, 249, 244);
+  pdf.setDrawColor(201, 234, 220);
+  pdf.roundedRect(receiptWidth / 2 - 11, y - 4, 22, 8, 3, 3, "FD");
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(7);
+  pdf.setTextColor(8, 127, 96);
+  pdf.text("PAID", receiptWidth / 2, y + 1, { align: "center" });
+
+  y += 10;
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(7);
+  pdf.setTextColor(102, 123, 131);
+  pdf.text("We appreciate your business.", receiptWidth / 2, y, {
     align: "center",
   });
 

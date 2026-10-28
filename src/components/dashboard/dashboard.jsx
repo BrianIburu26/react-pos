@@ -3,7 +3,7 @@ import { useState } from "react";
 import DashboardHeader from "./dashboard-components/dashboard-header";
 import Sidebar from "./sidebar/sidebar";
 import DashboardRoute from "./dashboard-components/dashboard-route";
-import dashboardNavigation from "./dashboard-navigation";
+import dashboardNavigation, { dashboardPages } from "./dashboard-navigation";
 
 function Dashboard({ theme, onThemeChange }) {
   const navigate = useNavigate();
@@ -15,7 +15,7 @@ function Dashboard({ theme, onThemeChange }) {
   const username = "Brian";
 
   const activePage =
-    dashboardNavigation.find((item) => item.path === location.pathname) ??
+    dashboardPages.find((item) => item.path === location.pathname) ??
     dashboardNavigation[0];
 
   function handleNavigate(path) {
