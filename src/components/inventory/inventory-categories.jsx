@@ -1,7 +1,10 @@
 import { useState } from "react";
-import { FolderPlus, Package, Pencil, Search, Trash2 } from "lucide-react";
+import { FolderPlus } from "lucide-react";
 import usePosData from "../../contexts/use-pos-data";
 import CategoryDialog from "./inventory-components/category-dialog";
+import CategoryStats from "./inventory-components/category-stats";
+import CategoriesTable from "./inventory-components/categories-table";
+import CategoriesToolbar from "./inventory-components/categories-toolbar";
 import CategoryDeleteDialog from "./inventory-components/category-delete-dialog";
 
 function InventoryCategories() {
@@ -117,38 +120,11 @@ function InventoryCategories() {
         </button>
       </header>
 
-      <div className="category-stat-grid">
-        <article className="category-stat-card">
-          <span className="category-stat-icon">
-            <FolderPlus size={19} aria-hidden="true" />
-          </span>
-          <div>
-            <span>Categories</span>
-            <strong>{categories.length}</strong>
-          </div>
-        </article>
-
-        <article className="category-stat-card">
-          <span className="category-stat-icon category-stat-icon-products">
-            <Package size={19} aria-hidden="true" />
-          </span>
-          <div>
-            <span>Products categorized</span>
-            <strong>{categorizedProducts}</strong>
-          </div>
-        </article>
-
-        <article className="category-stat-card">
-          <span className="category-stat-icon category-stat-icon-unassigned">
-            <Package size={19} aria-hidden="true" />
-          </span>
-          <div>
-            <span>Products without a category</span>
-            <strong>{uncategorizedProducts}</strong>
-          </div>
-        </article>
-      </div>
-
+      <CategoryStats
+        categoryCount={categories.length}
+        categorizedProductCount={categorizedProducts}
+        unassignedProductCount={uncategorizedProducts}
+      />
       {notice && (
         <p className="category-notice" role="status">
           {notice}
@@ -162,102 +138,17 @@ function InventoryCategories() {
         </p>
       )}
 
-      <div className="categories-toolbar">
-        <label className="categories-search">
-          <Search size={18} aria-hidden="true" />
-          <span className="visually-hidden">Search categories</span>
-          <input
-            type="search"
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-            placeholder="Search categories"
-          />
-        </label>
-
-        <p>
-          Categories assigned to products must be cleared before deletion.
-        </p>
-      </div>
-
-      <div className="categories-table-wrap">
-        <table className="categories-table">
-          <thead>
-            <tr>
-              <th scope="col">Category</th>
-              <th scope="col">Description</th>
-              <th scope="col">Products</th>
-              <th scope="col">Actions</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {visibleCategories.length === 0 ? (
-              <tr>
-                <td className="categories-empty-cell" colSpan="4">
-                  {searchTerm
-                    ? "No categories match your search."
-                    : "No categories yet. Create your first category."}
-                </td>
-              </tr>
-            ) : (
-              visibleCategories.map((category) => {
-                const productCount = countProducts(category);
-
-                return (
-                  <tr key={category.id}>
-                    <td>
-                      <div className="category-name-cell">
-                        <span className="category-name-icon">
-                          <Package size={17} aria-hidden="true" />
-                        </span>
-                        <strong>{category.name}</strong>
-                      </div>
-                    </td>
-                    <td className="category-description-cell">
-                      {category.description || "No description"}
-                    </td>
-                    <td>
-                      <span className="category-product-count">
-                        {productCount}{" "}
-                        {productCount === 1 ? "product" : "products"}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="category-row-actions">
-                        <button
-                          className="category-edit-button"
-                          type="button"
-                          onClick={() => openEditDialog(category)}
-                          aria-label={`Edit ${category.name}`}
-                        >
-                          <Pencil size={15} aria-hidden="true" />
-                          Edit
-                        </button>
-                        <button
-                          className="category-delete-button"
-                          type="button"
-                          onClick={() => setCategoryToDelete(category)}
-                          disabled={productCount > 0}
-                          title={
-                            productCount > 0
-                              ? "Move products to another category before deleting."
-                              : `Delete ${category.name}`
-                          }
-                          aria-label={`Delete ${category.name}`}
-                        >
-                          <Trash2 size={15} aria-hidden="true" />
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
-
+      <CategoriesToolbar
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+      />
+      <CategoriesTable
+        categories={visibleCategories}
+        searchTerm={searchTerm}
+        countProducts={countProducts}
+        onEdit={openEditDialog}
+        onDelete={setCategoryToDelete}
+      />
       {isFormOpen && (
         <CategoryDialog
           key={categoryToEdit?.id ?? "new-category"}

@@ -56,6 +56,24 @@ const dashboardNavigation = [
     label: "Reports",
     Icon: ChartNoAxesCombined,
     path: "/reports",
+    children: [
+      { id: "reports-overview", label: "Overview", path: "/reports" },
+      {
+        id: "reports-top-products",
+        label: "Top-selling products",
+        path: "/reports/top-products",
+      },
+      {
+        id: "reports-sales-times",
+        label: "Busiest sales times",
+        path: "/reports/sales-times",
+      },
+      {
+        id: "reports-low-stock",
+        label: "Low-stock products",
+        path: "/reports/low-stock",
+      },
+    ],
   },
   { id: "settings", label: "Settings", Icon: Settings, path: "/settings" },
 ];

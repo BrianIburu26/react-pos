@@ -1,8 +1,11 @@
 import { useState } from "react";
-import { Search, Wrench, Pencil, Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import usePosData from "../../contexts/use-pos-data";
 import ServiceDialog from "./inventory-components/service-dialog";
 import ServiceDeleteDialog from "./inventory-components/service-delete-dialog";
+import ServiceStats from "./inventory-components/service-stats";
+import ServicesSearch from "./inventory-components/services-search";
+import ServicesTable from "./inventory-components/services-table";
 
 function InventoryServices() {
   const { services, sales, addService, updateService, removeService } =
@@ -101,28 +104,10 @@ function InventoryServices() {
         </button>
       </header>
 
-      <div className="service-stat-grid">
-        <article className="service-stat-card">
-          <span className="service-stat-icon">
-            <Wrench size={19} aria-hidden="true" />
-          </span>
-          <div>
-            <span>Services in catalog</span>
-            <strong>{services.length}</strong>
-          </div>
-        </article>
-
-        <article className="service-stat-card">
-          <span className="service-stat-icon service-stat-icon-sales">
-            <Wrench size={19} aria-hidden="true" />
-          </span>
-          <div>
-            <span>Service lines sold</span>
-            <strong>{serviceSalesCount}</strong>
-          </div>
-        </article>
-      </div>
-
+      <ServiceStats
+        catalogCount={services.length}
+        soldLineCount={serviceSalesCount}
+      />
       {notice && (
         <p className="service-notice" role="status">
           {notice}
@@ -136,85 +121,13 @@ function InventoryServices() {
         </p>
       )}
 
-      <label className="services-search">
-        <Search size={18} aria-hidden="true" />
-        <span className="visually-hidden">Search services</span>
-        <input
-          type="search"
-          value={searchTerm}
-          onChange={(event) => setSearchTerm(event.target.value)}
-          placeholder="Search by service name or description"
-        />
-      </label>
-
-      <div className="services-table-wrap">
-        <table className="services-table">
-          <thead>
-            <tr>
-              <th scope="col">Service</th>
-              <th scope="col">Description</th>
-              <th scope="col">Price</th>
-              <th scope="col">Actions</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {visibleServices.length === 0 ? (
-              <tr>
-                <td className="services-empty-cell" colSpan="4">
-                  {searchTerm
-                    ? "No services match your search."
-                    : "No services yet. Add your first service."}
-                </td>
-              </tr>
-            ) : (
-              visibleServices.map((service) => (
-                <tr key={service.id}>
-                  <td>
-                    <div className="service-name-cell">
-                      <span className="service-name-icon">
-                        <Wrench size={17} aria-hidden="true" />
-                      </span>
-                      <strong>{service.name}</strong>
-                    </div>
-                  </td>
-                  <td className="service-description-cell">
-                    {service.description}
-                  </td>
-                  <td>
-                    <span className="service-price-badge">
-                      Set at checkout
-                    </span>
-                  </td>
-                  <td>
-                    <div className="service-row-actions">
-                      <button
-                        className="service-edit-button"
-                        type="button"
-                        onClick={() => openEditDialog(service)}
-                        aria-label={`Edit ${service.name}`}
-                      >
-                        <Pencil size={15} aria-hidden="true" />
-                        Edit
-                      </button>
-                      <button
-                        className="service-delete-button"
-                        type="button"
-                        onClick={() => setServiceToDelete(service)}
-                        aria-label={`Delete ${service.name}`}
-                      >
-                        <Trash2 size={15} aria-hidden="true" />
-                        Delete
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-
+      <ServicesSearch searchTerm={searchTerm} onSearchChange={setSearchTerm} />
+      <ServicesTable
+        services={visibleServices}
+        searchTerm={searchTerm}
+        onEdit={openEditDialog}
+        onDelete={setServiceToDelete}
+      />
       {isFormOpen && (
         <ServiceDialog
           key={serviceToEdit?.id ?? "new-service"}

@@ -52,8 +52,8 @@ function DashboardRoute({ activePage }) {
     return <Expense />;
   }
 
-  if (activePage.id === "reports") {
-    return <Reports />;
+  if (activePage.id.startsWith("reports-")) {
+    return <Reports activeSection={activePage.id} />;
   }
 
   if (activePage.id === "settings") {
@@ -69,3 +69,4 @@ function DashboardRoute({ activePage }) {
 }
 
 export default DashboardRoute;
+

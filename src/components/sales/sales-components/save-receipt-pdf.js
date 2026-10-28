@@ -83,7 +83,7 @@ export function saveReceiptPdf(sale, businessSettings = {}) {
     format: [receiptWidth, pageHeight],
   });
 
-  let y = 0;
+  let y = 22;
 
   // Teal brand strip and a compact Counter POS mark.
   pdf.setFillColor(7, 139, 166);
@@ -95,7 +95,6 @@ export function saveReceiptPdf(sale, businessSettings = {}) {
   pdf.setTextColor(255, 255, 255);
   pdf.text("CP", receiptWidth / 2, 12.8, { align: "center" });
 
-  y = 22;
   pdf.setTextColor(24, 50, 60);
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(12);
@@ -233,3 +232,4 @@ export function saveReceiptPdf(sale, businessSettings = {}) {
 
   pdf.save(`${sale.receiptNumber}.pdf`);
 }
+

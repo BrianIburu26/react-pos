@@ -1,51 +1,98 @@
 import { formatReportCurrency } from "./report-data";
 
-function ReportSalesTrend({ buckets }) {
-  const maxValue = Math.max(
-    1,
-    ...buckets.flatMap((bucket) => [bucket.sales, bucket.expenses]),
-  );
+const chartMetrics = [
+  { id: "revenue", label: "Revenue", color: "teal" },
+  { id: "netProfit", label: "Net profit", color: "green" },
+  { id: "expenses", label: "Expenses", color: "orange" },
+  { id: "orders", label: "Orders", color: "blue" },
+];
+
+function ReportSalesTrend({ buckets, metric, onMetricChange, grouping }) {
+  const selectedMetric =
+    chartMetrics.find((item) => item.id === metric) ?? chartMetrics[0];
+  const values = buckets.map((bucket) => Number(bucket[metric] || 0));
+  const maxValue = Math.max(0, ...values.map((value) => Math.abs(value)));
+  const hasData = maxValue > 0;
+  const groupingLabel = {
+    daily: "day",
+    weekly: "week",
+    monthly: "month",
+    yearly: "year",
+  }[grouping];
 
   return (
-    <section className="dashboard-panel reports-trend-panel">
-      <div className="dashboard-panel-heading">
+    <section className="reports-dashboard-chart">
+      <header className="reports-dashboard-chart-heading">
         <div>
-          <h2>Sales and expenses</h2>
-          <p>Compare income with costs for this period.</p>
+          <h2>{selectedMetric.label} by {groupingLabel}</h2>
+          <p>Compare activity across the selected date range.</p>
         </div>
-        <span className="reports-chart-legend">
-          <span className="sales-legend-dot" /> Sales
-          <span className="expenses-legend-dot" /> Expenses
-        </span>
-      </div>
 
-      <div
-        className="reports-chart"
-        role="img"
-        aria-label="Sales and expenses chart"
-      >
-        {buckets.map((bucket) => (
-          <div className="reports-chart-column" key={bucket.label}>
-            <div className="reports-bar-pair">
-              <span
-                className="reports-bar sales-bar"
-                style={{
-                  height: `${Math.max(4, (bucket.sales / maxValue) * 100)}%`,
-                }}
-                title={`Sales: ${formatReportCurrency(bucket.sales)}`}
-              />
-              <span
-                className="reports-bar expenses-bar"
-                style={{
-                  height: `${Math.max(4, (bucket.expenses / maxValue) * 100)}%`,
-                }}
-                title={`Expenses: ${formatReportCurrency(bucket.expenses)}`}
-              />
-            </div>
-            <small>{bucket.label}</small>
+        <div className="reports-chart-metrics" role="group" aria-label="Chart metric">
+          {chartMetrics.map((item) => (
+            <button
+              className={metric === item.id ? "active" : ""}
+              key={item.id}
+              type="button"
+              aria-pressed={metric === item.id}
+              onClick={() => onMetricChange(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      {!hasData ? (
+        <div className="reports-chart-empty">
+          <span className="reports-chart-empty-mark" aria-hidden="true">↗</span>
+          <strong>No data to chart for this period</strong>
+          <p>Completed sales and expenses will appear here.</p>
+        </div>
+      ) : (
+        <div
+          className="reports-metric-chart-scroll"
+          role="img"
+          aria-label={selectedMetric.label + " grouped by " + groupingLabel}
+          tabIndex={0}
+        >
+          <div className="reports-metric-chart">
+            {buckets.map((bucket) => {
+              const value = Number(bucket[metric] || 0);
+              const height = Math.max(
+                value === 0 ? 0 : 3,
+                (Math.abs(value) / maxValue) * 100,
+              );
+
+              return (
+                <div className="reports-metric-column" key={bucket.key}>
+                  <div className="reports-metric-bar-area">
+                    <span
+                      className={
+                        "reports-metric-bar " +
+                        selectedMetric.color +
+                        (value < 0 ? " negative" : "")
+                      }
+                      style={{ height: String(height) + "%" }}
+                      title={
+                        metric === "orders"
+                          ? bucket.label + ": " + value + " orders"
+                          : bucket.label + ": " + formatReportCurrency(value)
+                      }
+                    />
+                  </div>
+                  <strong className="reports-metric-value">
+                    {metric === "orders"
+                      ? value
+                      : formatReportCurrency(value)}
+                  </strong>
+                  <small>{bucket.label}</small>
+                </div>
+              );
+            })}
           </div>
-        ))}
-      </div>
+        </div>
+      )}
     </section>
   );
 }
