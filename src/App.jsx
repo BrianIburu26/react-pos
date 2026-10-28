@@ -4,6 +4,7 @@ import { dashboardPages } from "./components/dashboard/dashboard-navigation.js";
 import { PosDataProvider } from "./contexts/pos-data-provider";
 import LoadingScreen from "./components/shared/loading-screen";
 import RequireAuth from "./auth/require-auth.jsx";
+import RequirePlatformAdmin from "./auth/require-platform-admin.jsx";
 import { useAuth } from "./auth/auth-context.js";
 import { submitBusinessApplication } from "./api/business-applications.js";
 import { getAdminAccess } from "./api/admin.js";
@@ -39,6 +40,9 @@ const Dashboard = lazyWithLoadingDelay(
   () => import("./components/dashboard/dashboard.jsx"),
 );
 const PrivacyPage = lazyWithLoadingDelay(() => import("./privacy.jsx"));
+const InvitationAccept = lazyWithLoadingDelay(
+  () => import("./components/auth/invitation-accept.jsx"),
+);
 
 function App() {
   const navigate = useNavigate();
@@ -68,6 +72,16 @@ function App() {
     user?.user_metadata?.name ||
     user?.email?.split("@")[0] ||
     "User";
+
+  const dashboard = (
+    <Dashboard
+      theme={theme}
+      onThemeChange={setTheme}
+      user={user}
+      username={username}
+      onSignOut={handleSignOut}
+    />
+  );
 
   async function handleSignIn(credentials) {
     await signIn(credentials);
@@ -161,17 +175,17 @@ function App() {
                 path={path}
                 element={
                   <RequireAuth>
-                    <Dashboard
-                      theme={theme}
-                      onThemeChange={setTheme}
-                      user={user}
-                      username={username}
-                      onSignOut={handleSignOut}
-                    />
+                    {path === "/admin" ? (
+                      <RequirePlatformAdmin>{dashboard}</RequirePlatformAdmin>
+                    ) : (
+                      dashboard
+                    )}
                   </RequireAuth>
                 }
               />
             ))}
+
+            <Route path="/invite/accept" element={<InvitationAccept />} />
 
             <Route
               path="/privacy"
