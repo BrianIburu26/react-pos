@@ -123,6 +123,7 @@ adminRouter.get("/users", userManagementLimiter, async (request, response) => {
 
 adminRouter.delete("/users/:userId", userManagementLimiter, async (request, response) => {
   let businessDataRemoved = false;
+  let deletionStage = "auth-user-lookup";
   const { userId } = request.params;
   const confirmationEmail =
     typeof request.body?.confirmationEmail === "string"
@@ -139,8 +140,12 @@ adminRouter.delete("/users/:userId", userManagementLimiter, async (request, resp
     }
     if (!adminKey()) throw adminKeyRequired();
 
-    const target = await requestSupabaseAdmin("/auth/v1/admin/users/" + encodeURIComponent(userId));
-    const targetUser = target?.user;
+    const targetResponse = await requestSupabaseAdmin(
+      "/auth/v1/admin/users/" + encodeURIComponent(userId),
+    );
+    // The Auth Admin endpoint can return either a raw user or { user }.
+    // Supabase's JS client normalizes both response shapes.
+    const targetUser = targetResponse?.user ?? targetResponse;
     if (!targetUser?.id) {
       return response.status(404).json({ message: "This user account could not be found." });
     }
@@ -151,12 +156,14 @@ adminRouter.delete("/users/:userId", userManagementLimiter, async (request, resp
       return response.status(400).json({ message: "The confirmation email does not match this account." });
     }
 
+    deletionStage = "workspace-data-cleanup";
     const { error: cleanupError } = await request.supabase.rpc("delete_platform_user_data", {
       p_user_id: targetUser.id,
     });
     if (cleanupError) throw cleanupError;
     businessDataRemoved = true;
 
+    deletionStage = "auth-user-delete";
     await requestSupabaseAdmin(
       "/auth/v1/admin/users/" + encodeURIComponent(targetUser.id),
       { method: "DELETE" },
@@ -170,19 +177,19 @@ adminRouter.delete("/users/:userId", userManagementLimiter, async (request, resp
     if (error.status === 503) {
       return response.status(503).json({ message: error.message });
     }
-    if (error.status === 404) {
+    if (error.status === 404 && deletionStage === "auth-user-lookup") {
       return response.status(404).json({ message: "This user account could not be found." });
     }
     if (/cannot delete your own|platform-admin accounts cannot be deleted/i.test(error?.message ?? "")) {
       return response.status(403).json({ message: "Administrator accounts are protected from deletion." });
     }
     if (businessDataRemoved) {
-      console.error("Could not finish deleting the Supabase Auth account:", error.message);
+      console.error("Could not finish deleting the Supabase Auth account during " + deletionStage + ":", error.message);
       return response.status(502).json({
         message: "Workspace data was removed, but Supabase could not finish deleting the Auth account. Contact support before retrying.",
       });
     }
-    console.error("Could not permanently delete the user:", error.message);
+    console.error("Could not permanently delete the user during " + deletionStage + ":", error.message);
     return response.status(500).json({ message: "We could not permanently delete this user and their data." });
   }
 });
