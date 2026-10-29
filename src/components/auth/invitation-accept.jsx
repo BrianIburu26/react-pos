@@ -1,66 +1,94 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { AlertCircle, Eye, EyeOff, KeyRound, LoaderCircle, Store } from "lucide-react";
 import { useAuth } from "../../auth/auth-context.js";
-import { LockKeyhole, Store } from "lucide-react";
-import "./sign-in.css";
+import "./invitation-accept.css";
+
+function readInvitationParams() {
+  const query = new URLSearchParams(window.location.search);
+  const hash = new URLSearchParams(window.location.hash.slice(1));
+
+  return {
+    accessToken: hash.get("access_token") || query.get("access_token"),
+    refreshToken: hash.get("refresh_token") || query.get("refresh_token"),
+    tokenHash: query.get("token_hash") || hash.get("token_hash"),
+    type: query.get("type") || hash.get("type"),
+    error: query.get("error_description") || hash.get("error_description"),
+  };
+}
+
+const passwordRules = [
+  { label: "At least 8 characters", test: (value) => value.length >= 8 },
+  { label: "An uppercase letter", test: (value) => /[A-Z]/.test(value) },
+  { label: "A lowercase letter", test: (value) => /[a-z]/.test(value) },
+  { label: "A number", test: (value) => /[0-9]/.test(value) },
+  { label: "A symbol", test: (value) => /[^A-Za-z0-9]/.test(value) },
+];
 
 function InvitationAccept() {
   const navigate = useNavigate();
   const { refreshSession } = useAuth();
+  const [invitation] = useState(readInvitationParams);
   const [status, setStatus] = useState("checking");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
-  const [inviteTokens] = useState(() => {
-    const params = new URLSearchParams(window.location.hash.slice(1));
-    return {
-      accessToken: params.get("access_token"),
-      refreshToken: params.get("refresh_token"),
-      error: params.get("error_description"),
-    };
-  });
-  const acceptRequest = useRef(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const acceptanceRequest = useRef(null);
 
   useEffect(() => {
-    let active = true;
-    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    let isCurrent = true;
+    window.history.replaceState(null, "", window.location.pathname);
 
-    if (inviteTokens.error || !inviteTokens.accessToken || !inviteTokens.refreshToken) {
-      setMessage(inviteTokens.error || "This invitation link is incomplete or expired. Ask your workspace owner to send a new one.");
+    if (invitation.error || (!invitation.tokenHash && !(invitation.accessToken && invitation.refreshToken))) {
+      setMessage("This invitation link is incomplete or has expired. Ask your workspace owner to send a new one.");
       setStatus("error");
-      return () => { active = false; };
+      return () => { isCurrent = false; };
     }
 
-    if (!acceptRequest.current) {
-      acceptRequest.current = fetch("/api/auth/accept-invitation", {
+    if (!acceptanceRequest.current) {
+      const body = invitation.tokenHash
+        ? { tokenHash: invitation.tokenHash, type: invitation.type || "invite" }
+        : { accessToken: invitation.accessToken, refreshToken: invitation.refreshToken };
+
+      acceptanceRequest.current = fetch("/api/auth/accept-invitation", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ accessToken: inviteTokens.accessToken, refreshToken: inviteTokens.refreshToken }),
+        body: JSON.stringify(body),
       }).then(async (response) => {
         const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.message || "We could not open this invitation.");
-        await refreshSession();
+        if (!response.ok) throw new Error(result.message || "We could not verify this invitation.");
         return result;
       });
     }
-    acceptRequest.current
-      .then(() => { if (active) setStatus("ready"); })
+
+    acceptanceRequest.current
+      .then(() => { if (isCurrent) setStatus("ready"); })
       .catch((error) => {
-        if (active) { setMessage(error.message); setStatus("error"); }
+        if (isCurrent) {
+          setMessage(error.message || "We could not verify this invitation.");
+          setStatus("error");
+        }
       });
 
-    return () => { active = false; };
-  }, [inviteTokens, refreshSession]);
+    return () => { isCurrent = false; };
+  }, [invitation]);
 
   async function handleSubmit(event) {
     event.preventDefault();
     setMessage("");
+    if (passwordRules.some((rule) => !rule.test(password))) {
+      setMessage("Choose a password that meets every requirement below.");
+      return;
+    }
     if (password !== confirmPassword) {
       setMessage("The passwords do not match.");
       return;
     }
 
+    setIsSaving(true);
     try {
       const response = await fetch("/api/auth/set-invitation-password", {
         method: "POST",
@@ -73,32 +101,99 @@ function InvitationAccept() {
       await refreshSession();
       navigate("/dashboard", { replace: true });
     } catch (error) {
-      setMessage(error.message);
+      setMessage(error.message || "We could not save your password.");
+    } finally {
+      setIsSaving(false);
     }
   }
 
   return (
-    <main className="sign-in-section invitation-accept-page">
-      <div className="sign-in-brand"><span className="sign-in-logo"><Store size={21} /></span><span>Counter POS</span></div>
-      <div className="sign-in-intro">
-        <p className="sign-in-eyebrow">TEAM INVITATION</p>
-        <h2>{status === "ready" ? "Set your password" : status === "checking" ? "Checking invitation" : "Invitation unavailable"}</h2>
-        <p>{status === "ready" ? "Create a password to finish joining this workspace." : status === "checking" ? "We’re securely confirming your invite link." : "Ask your workspace owner to send you a fresh invitation."}</p>
-      </div>
+    <main className="invite-page">
+      <section className="invite-card" aria-labelledby="invite-title">
+        <div className="invite-brand">
+          <span className="invite-brand-mark"><Store size={21} aria-hidden="true" /></span>
+          <span>Counter <strong>POS</strong></span>
+        </div>
 
-      {status === "ready" && (
-        <form onSubmit={handleSubmit}>
-          <label htmlFor="invite-password">Password</label>
-          <input id="invite-password" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={8} required />
-          <label htmlFor="invite-confirm-password">Confirm password</label>
-          <input id="invite-confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} minLength={8} required />
-          <p className="invitation-password-hint"><LockKeyhole size={15} /> At least 8 characters, including uppercase, lowercase, a number, and a symbol.</p>
-          <button className="sign-in-submit" type="submit">Save password and continue</button>
-        </form>
-      )}
+        <div className="invite-heading">
+          <p className="invite-eyebrow">TEAM INVITATION</p>
+          <h1 id="invite-title">
+            {status === "checking" ? "Checking your invitation" : status === "ready" ? "Set up your access" : "Invitation unavailable"}
+          </h1>
+          <p>
+            {status === "checking"
+              ? "We’re confirming your secure invite link. This will only take a moment."
+              : status === "ready"
+                ? "Choose a password to finish joining your workspace."
+                : "This invitation can’t be used right now. Ask your workspace owner to send a fresh link."}
+          </p>
+        </div>
 
-      {message && <p className="sign-in-message" role="alert">{message}</p>}
-      {status === "error" && <button className="auth-switch" type="button" onClick={() => navigate("/login", { replace: true })}>Return to sign in</button>}
+        {status === "checking" && (
+          <div className="invite-status-card" role="status">
+            <LoaderCircle className="invite-spinner" size={22} aria-hidden="true" />
+            <span>Verifying invitation…</span>
+          </div>
+        )}
+
+        {status === "ready" && (
+          <form className="invite-form" onSubmit={handleSubmit}>
+            <label htmlFor="invite-password">Create password</label>
+            <div className="invite-password-field">
+              <KeyRound size={18} aria-hidden="true" />
+              <input
+                id="invite-password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+              />
+              <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((visible) => !visible)}>
+                {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+              </button>
+            </div>
+
+            <label htmlFor="invite-confirm-password">Confirm password</label>
+            <div className="invite-password-field">
+              <KeyRound size={18} aria-hidden="true" />
+              <input
+                id="invite-confirm-password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                required
+              />
+              <span className="invite-password-spacer" aria-hidden="true" />
+            </div>
+
+            <ul className="invite-password-rules" aria-label="Password requirements">
+              {passwordRules.map((rule) => (
+                <li className={rule.test(password) ? "is-met" : ""} key={rule.label}>
+                  <span aria-hidden="true">{rule.test(password) ? "✓" : "·"}</span>{rule.label}
+                </li>
+              ))}
+            </ul>
+
+            {message && <p className="invite-message is-error" role="alert"><AlertCircle size={17} />{message}</p>}
+            <button className="invite-submit" type="submit" disabled={isSaving}>
+              {isSaving ? "Saving password…" : "Save password and continue"}
+            </button>
+          </form>
+        )}
+
+        {status === "error" && (
+          <>
+            <div className="invite-message is-error" role="alert"><AlertCircle size={18} />{message}</div>
+            <button className="invite-return-button" type="button" onClick={() => navigate("/login", { replace: true })}>
+              Return to sign in
+            </button>
+          </>
+        )}
+
+        <p className="invite-footer">Secure access for your Counter POS workspace</p>
+      </section>
     </main>
   );
 }

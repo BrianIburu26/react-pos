@@ -128,13 +128,19 @@ authRouter.post("/sign-up", signUpLimiter, async (request, response) => {
 authRouter.post("/accept-invitation", signUpLimiter, async (request, response) => {
   const accessToken = typeof request.body?.accessToken === "string" ? request.body.accessToken : "";
   const refreshToken = typeof request.body?.refreshToken === "string" ? request.body.refreshToken : "";
-  if (!accessToken || !refreshToken) {
+  const tokenHash = typeof request.body?.tokenHash === "string" ? request.body.tokenHash : "";
+  const tokenType = request.body?.type;
+  const hasSessionTokens = Boolean(accessToken && refreshToken);
+  const hasInviteHash = Boolean(tokenHash && tokenType === "invite");
+  if (!hasSessionTokens && !hasInviteHash) {
     return response.status(400).json({ message: "This invitation link is incomplete or expired. Ask your workspace owner to send a new one." });
   }
 
   try {
     const supabase = createRequestSupabaseClient(request, response);
-    const { data, error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+    const { data, error } = hasInviteHash
+      ? await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "invite" })
+      : await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
     if (error || !data.user) {
       return response.status(400).json({ message: "This invitation link has expired. Ask your workspace owner to send a new one." });
     }
