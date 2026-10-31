@@ -110,6 +110,16 @@ function numberValue(value, { minimum = 0, integer = false } = {}) {
   return number;
 }
 
+function isValidProductImage(value) {
+  if (!value) return true;
+  if (/^data:image\/(png|jpeg|webp|gif);base64,/i.test(value)) return true;
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 async function findOrCreateCategory(supabase, businessId, value) {
   const name = cleanText(value, 80);
   if (!name) throw new Error("Choose or enter a product category.");
@@ -370,6 +380,255 @@ workspaceRouter.patch("/settings", async (request, response) => {
       return response.status(403).json({
         message:
           "Your account does not have permission to change business settings.",
+      });
+    }
+
+    return response.json({
+      settings: {
+        businessName: data.name,
+        businessEmail: data.contact_email,
+        businessPhone: data.phone,
+        receiptWidth: data.receipt_width,
+        includeContact: data.include_contact,
+        quickAccess: data.quick_access,
+      },
+    });
+  } catch (error) {
+    return respondWithDatabaseError(
+      response,
+      error,
+      "We could not save your business settings.",
+    );
+  }
+});
+
+workspaceRouter.post("/import/:entity", async (request, response) => {
+  try {
+    const context = await getActiveBusiness(request, response);
+    if (!context) return;
+
+    const entity = request.params.entity;
+    const rows = request.body?.records;
+    const supportedEntities = new Set(["products", "services", "categories", "customers", "expenses"]);
+    if (!supportedEntities.has(entity)) {
+      return response.status(400).json({ message: "This workspace section does not support imports." });
+    }
+    if (!Array.isArray(rows) || rows.length === 0 || rows.length > 500) {
+      return response.status(400).json({ message: "Import between 1 and 500 rows at a time." });
+    }
+
+    const businessId = context.business.id;
+    let records = [];
+    let skipped = 0;
+    let importedCategories = [];
+
+    if (entity === "categories") {
+      const { data: current, error: lookupError } = await request.supabase
+        .from("categories").select("id, name").eq("business_id", businessId);
+      if (lookupError) throw lookupError;
+      const seen = new Set((current ?? []).map((item) => item.name.trim().toLowerCase()));
+      const inserts = [];
+      for (const row of rows) {
+        const name = cleanText(row.name, 80);
+        if (!name) return response.status(400).json({ message: `Row ${row._sourceRow ?? "?"}: enter a category name.` });
+        const key = name.toLowerCase();
+        if (seen.has(key)) { skipped += 1; continue; }
+        seen.add(key);
+        inserts.push({ business_id: businessId, name, description: cleanText(row.description, 300) });
+      }
+      if (inserts.length) {
+        const { data, error } = await request.supabase.from("categories").insert(inserts).select("id, name, description");
+        if (error) throw error;
+        records = (data ?? []).map((item) => ({ id: item.id, name: item.name, description: item.description ?? "" }));
+      }
+    }
+
+    if (entity === "services") {
+      const { data: current, error: lookupError } = await request.supabase
+        .from("items").select("name").eq("business_id", businessId).eq("item_type", "service").eq("is_active", true);
+      if (lookupError) throw lookupError;
+      const seen = new Set((current ?? []).map((item) => item.name.trim().toLowerCase()));
+      const inserts = [];
+      for (const row of rows) {
+        const name = cleanText(row.name, 120);
+        if (!name) return response.status(400).json({ message: `Row ${row._sourceRow ?? "?"}: enter a service name.` });
+        const key = name.toLowerCase();
+        if (seen.has(key)) { skipped += 1; continue; }
+        seen.add(key);
+        inserts.push({
+          business_id: businessId,
+          category_id: null,
+          item_type: "service",
+          name,
+          price: null,
+          purchase_price: 0,
+          stock_quantity: 0,
+          service_description: cleanText(row.description, 1000),
+        });
+      }
+      if (inserts.length) {
+        const { data, error } = await request.supabase.from("items").insert(inserts).select("*");
+        if (error) throw error;
+        records = (data ?? []).map(toService);
+      }
+    }
+
+    if (entity === "products") {
+      const [{ data: currentCategories, error: categoryError }, { data: currentItems, error: itemError }] = await Promise.all([
+        request.supabase.from("categories").select("id, name").eq("business_id", businessId),
+        request.supabase.from("items").select("sku").eq("business_id", businessId),
+      ]);
+      if (categoryError) throw categoryError;
+      if (itemError) throw itemError;
+      const categoriesByName = new Map((currentCategories ?? []).map((item) => [item.name.trim().toLowerCase(), item.id]));
+      const usedSkus = new Set((currentItems ?? []).map((item) => item.sku?.trim().toLowerCase()).filter(Boolean));
+      const prepared = [];
+
+      for (const row of rows) {
+        const name = cleanText(row.name, 120);
+        const category = cleanText(row.category, 80) || "Uncategorized";
+        const buyPrice = numberValue(row.buyPrice);
+        const sellPrice = numberValue(row.sellPrice);
+        const stock = numberValue(row.stock, { integer: true });
+        const imageUrl = cleanText(row.imageUrl, 1_500_000);
+        if (!name || buyPrice === null || sellPrice === null || stock === null) {
+          return response.status(400).json({ message: `Row ${row._sourceRow ?? "?"}: enter a name and valid buying price, selling price and whole-number stock quantity.` });
+        }
+        if (!isValidProductImage(imageUrl)) {
+          return response.status(400).json({ message: `Row ${row._sourceRow ?? "?"}: product images must be HTTPS URLs or PNG, JPG, WEBP or GIF image data.` });
+        }
+        const sku = cleanText(row.sku, 80) || `PRD-${randomUUID().slice(0, 8).toUpperCase()}`;
+        const skuKey = sku.toLowerCase();
+        if (usedSkus.has(skuKey)) { skipped += 1; continue; }
+        usedSkus.add(skuKey);
+        prepared.push({ name, category, sku, buyPrice, sellPrice, stock, imageUrl, description: cleanText(row.description, 1000) });
+      }
+
+      const newCategoryNames = [...new Set(prepared.map((item) => item.category))]
+        .filter((name) => !categoriesByName.has(name.trim().toLowerCase()));
+      if (newCategoryNames.length) {
+        const { data: createdCategories, error } = await request.supabase
+          .from("categories")
+          .insert(newCategoryNames.map((name) => ({ business_id: businessId, name })))
+          .select("id, name");
+        if (error) throw error;
+        importedCategories = (createdCategories ?? []).map((item) => ({ id: item.id, name: item.name, description: item.description ?? "" }));
+        for (const item of createdCategories ?? []) categoriesByName.set(item.name.trim().toLowerCase(), item.id);
+      }
+
+      const inserts = prepared.map((item) => ({
+        business_id: businessId,
+        category_id: categoriesByName.get(item.category.trim().toLowerCase()),
+        item_type: "product",
+        name: item.name,
+        sku: item.sku,
+        price: item.sellPrice,
+        purchase_price: item.buyPrice,
+        stock_quantity: item.stock,
+        image_url: item.imageUrl || null,
+        description: item.description,
+      }));
+      if (inserts.length) {
+        const { data, error } = await request.supabase.from("items").insert(inserts).select("*");
+        if (error) throw error;
+        const categoryNames = new Map((currentCategories ?? []).map((item) => [item.id, item.name]));
+        for (const [name, id] of categoriesByName) categoryNames.set(id, newCategoryNames.find((candidate) => candidate.toLowerCase() === name)?.trim() ?? currentCategories?.find((item) => item.id === id)?.name);
+        records = (data ?? []).map((item) => toProduct(item, categoryNames));
+      }
+    }
+
+    if (entity === "customers") {
+      const { data: current, error: lookupError } = await request.supabase
+        .from("customers").select("email, phone").eq("business_id", businessId);
+      if (lookupError) throw lookupError;
+      const seenEmails = new Set((current ?? []).map((item) => item.email?.trim().toLowerCase()).filter(Boolean));
+      const seenPhones = new Set((current ?? []).map((item) => item.phone?.replace(/\s/g, "")).filter(Boolean));
+      const inserts = [];
+      for (const row of rows) {
+        const name = cleanText(row.name, 120);
+        const email = cleanText(row.email, 254).toLowerCase();
+        const phone = cleanText(row.phone, 40);
+        if (!name) return response.status(400).json({ message: `Row ${row._sourceRow ?? "?"}: enter a customer name.` });
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return response.status(400).json({ message: `Row ${row._sourceRow ?? "?"}: enter a valid customer email.` });
+        const phoneKey = phone.replace(/\s/g, "");
+        if ((email && seenEmails.has(email)) || (phoneKey && seenPhones.has(phoneKey))) { skipped += 1; continue; }
+        if (email) seenEmails.add(email);
+        if (phoneKey) seenPhones.add(phoneKey);
+        inserts.push({ business_id: businessId, name, email, phone });
+      }
+      if (inserts.length) {
+        const { data, error } = await request.supabase.from("customers").insert(inserts).select("*");
+        if (error) throw error;
+        records = (data ?? []).map(toCustomer);
+      }
+    }
+
+    if (entity === "expenses") {
+      const inserts = [];
+      for (const row of rows) {
+        const description = cleanText(row.description, 300);
+        const category = cleanText(row.category, 80) || "General";
+        const amount = numberValue(row.amount, { minimum: 0.01 });
+        const date = cleanText(row.date, 10);
+        const paymentMethod = cleanText(row.paymentMethod, 40) || "Cash";
+        if (!description || amount === null || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+          return response.status(400).json({ message: `Row ${row._sourceRow ?? "?"}: enter a description, valid YYYY-MM-DD date and positive amount.` });
+        }
+        inserts.push({ business_id: businessId, description, category, amount, spent_at: date, payment_method: paymentMethod, created_by: request.user.id });
+      }
+      const { data, error } = await request.supabase.from("expenses").insert(inserts).select("*");
+      if (error) throw error;
+      records = (data ?? []).map(toExpense);
+    }
+
+    return response.status(201).json({ entity, records, categories: importedCategories, imported: records.length, skipped });
+  } catch (error) {
+    return respondWithDatabaseError(response, error, "We could not import these workspace records.");
+  }
+});
+
+workspaceRouter.patch("/settings", async (request, response) => {
+  try {
+    const context = await getActiveBusiness(request, response);
+    if (!context) return;
+
+    const columnMap = {
+      businessName: "name",
+      businessEmail: "contact_email",
+      businessPhone: "phone",
+      receiptWidth: "receipt_width",
+      includeContact: "include_contact",
+      quickAccess: "quick_access",
+    };
+    const updates = {};
+    for (const [key, value] of Object.entries(request.body ?? {})) {
+      const column = columnMap[key];
+      if (!column || !settingsFields.has(column)) continue;
+      if (typeof value === "string") updates[column] = value.trim().slice(0, 500);
+      else if (key === "includeContact" && typeof value === "boolean") updates[column] = value;
+      else if (key === "quickAccess" && Array.isArray(value)) updates[column] = value.filter((item) => typeof item === "string").slice(0, 8);
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return response.status(400).json({ message: "Choose a valid business setting to update." });
+    }
+
+    const { data, error } = await request.supabase.rpc(
+      "update_business_settings",
+      {
+        p_business_id: context.business.id,
+        p_name: updates.name ?? null,
+        p_contact_email: updates.contact_email ?? null,
+        p_phone: updates.phone ?? null,
+        p_receipt_width: updates.receipt_width ?? null,
+        p_include_contact: updates.include_contact ?? null,
+        p_quick_access: updates.quick_access ?? null,
+      },
+    );
+    if (error) throw error;
+    if (!data) {
+      return response.status(403).json({
+        message: "Your account does not have permission to change business settings.",
       });
     }
 

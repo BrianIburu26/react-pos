@@ -6,16 +6,21 @@ import ServiceDeleteDialog from "./inventory-components/service-delete-dialog";
 import ServiceStats from "./inventory-components/service-stats";
 import ServicesSearch from "./inventory-components/services-search";
 import ServicesTable from "./inventory-components/services-table";
+import DataExchangeTools from "../data-exchange/data-exchange-tools";
+import DataImportDialog from "../data-exchange/data-import-dialog";
 
 function InventoryServices() {
-  const { services, sales, addService, updateService, removeService } =
-    usePosData();
+  const {
+    services, sales, addService, updateService, removeService,
+    importWorkspaceRecords, businessSettings, dataError,
+  } = usePosData();
   const [searchTerm, setSearchTerm] = useState("");
   const [serviceToEdit, setServiceToEdit] = useState(null);
   const [serviceToDelete, setServiceToDelete] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [formError, setFormError] = useState("");
   const [notice, setNotice] = useState("");
+  const [isImportOpen, setIsImportOpen] = useState(false);
 
   const visibleServices = services.filter((service) =>
     `${service.name} ${service.description}`
@@ -97,15 +102,35 @@ function InventoryServices() {
           </p>
         </div>
 
-        <button
-          className="inventory-add-button services-add-button"
-          type="button"
-          onClick={openAddDialog}
-        >
-          <Plus size={17} aria-hidden="true" />
-          Add service
-        </button>
+        <div className="services-header-actions">
+          <DataExchangeTools
+            entity="services"
+            records={services}
+            businessName={businessSettings.businessName}
+            currencySymbol={businessSettings.currencySymbol}
+            onImport={() => setIsImportOpen(true)}
+            compact
+          />
+          <button
+            className="inventory-add-button services-add-button"
+            type="button"
+            onClick={openAddDialog}
+          >
+            <Plus size={17} aria-hidden="true" />
+            Add service
+          </button>
+        </div>
       </header>
+
+      {isImportOpen && (
+        <DataImportDialog
+          entity="services"
+          existingRecords={services}
+          dataError={dataError}
+          onClose={() => setIsImportOpen(false)}
+          onImport={(records) => importWorkspaceRecords("services", records)}
+        />
+      )}
 
       <ServiceStats
         catalogCount={services.length}

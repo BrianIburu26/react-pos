@@ -4,14 +4,19 @@ import CustomerDialog from "./customer-dialog";
 import CustomerTable from "./customer-table";
 import CustomerToolbar from "./customer-toolbar";
 import usePosData from "../../contexts/use-pos-data";
+import DataExchangeTools from "../data-exchange/data-exchange-tools";
+import DataImportDialog from "../data-exchange/data-import-dialog";
 
 function Customer() {
-  const { customers, addCustomer, updateCustomer, removeCustomer } =
-    usePosData();
+  const {
+    customers, addCustomer, updateCustomer, removeCustomer,
+    importWorkspaceRecords, businessSettings, dataError,
+  } = usePosData();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [customerToEdit, setCustomerToEdit] = useState(null);
   const [customerToDelete, setCustomerToDelete] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [isImportOpen, setIsImportOpen] = useState(false);
 
   function closeCustomerDialog() {
     setIsFormOpen(false);
@@ -59,11 +64,30 @@ function Customer() {
       <CustomerToolbar
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
+        exchangeTools={
+          <DataExchangeTools
+            entity="customers"
+            records={customers}
+            businessName={businessSettings.businessName}
+            onImport={() => setIsImportOpen(true)}
+            compact
+          />
+        }
         onAddCustomer={() => {
           setCustomerToEdit(null);
           setIsFormOpen(true);
         }}
       />
+
+      {isImportOpen && (
+        <DataImportDialog
+          entity="customers"
+          existingRecords={customers}
+          dataError={dataError}
+          onClose={() => setIsImportOpen(false)}
+          onImport={(records) => importWorkspaceRecords("customers", records)}
+        />
+      )}
 
       <CustomerTable
         customers={filteredCustomers}

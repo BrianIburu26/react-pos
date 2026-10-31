@@ -6,6 +6,7 @@ import SalesHistoryHeader from "./sales-components/sales-history-header";
 import SalesHistorySummary from "./sales-components/sales-history-summary";
 import SalesHistoryTable from "./sales-components/sales-history-table";
 import SalesReceipt from "./sales-components/sales-receipt";
+import DataExchangeTools from "../data-exchange/data-exchange-tools";
 
 function SalesHistory() {
   const { sales, businessSettings, deleteSale } = usePosData();
@@ -47,6 +48,15 @@ function SalesHistory() {
       <SalesHistoryHeader
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
+        exchangeTools={
+          <DataExchangeTools
+            entity="sales"
+            records={filteredSales}
+            businessName={businessSettings.businessName}
+            currencySymbol={businessSettings.currencySymbol}
+            compact
+          />
+        }
       />
       <SalesHistorySummary
         saleCount={sales.length}

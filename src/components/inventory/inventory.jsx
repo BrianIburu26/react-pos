@@ -3,16 +3,21 @@ import InventoryHeader from "./inventory-components/inventory-header";
 import InventoryList from "./inventory-components/inventory-list";
 import InventoryDialogs from "./inventory-components/inventory-dialogs";
 import useInventoryProducts from "./inventory-components/inventory-const-data";
+import DataExchangeTools from "../data-exchange/data-exchange-tools";
+import DataImportDialog from "../data-exchange/data-import-dialog";
+import usePosData from "../../contexts/use-pos-data";
 
 function Inventory() {
-  const { products, businessSettings, addProduct, updateProduct, removeProduct } =
+  const { products, businessSettings, addProduct, updateProduct, removeProduct, importWorkspaceRecords } =
     useInventoryProducts();
+  const { dataError } = usePosData();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [productToEdit, setProductToEdit] = useState(null);
   const [productToDelete, setProductToDelete] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(5);
   const [searchTerm, setSearchTerm] = useState("");
+  const [isImportOpen, setIsImportOpen] = useState(false);
 
   const normalizedSearchTerm = searchTerm.trim().toLowerCase();
 
@@ -90,7 +95,27 @@ function Inventory() {
         onAddProduct={handleOpenAddProduct}
         searchTerm={searchTerm}
         onSearchChange={handleSearchChange}
+        exchangeTools={
+          <DataExchangeTools
+            entity="products"
+            records={products}
+            businessName={businessSettings.businessName}
+            currencySymbol={businessSettings.currencySymbol}
+            onImport={() => setIsImportOpen(true)}
+            compact
+          />
+        }
       />
+
+      {isImportOpen && (
+        <DataImportDialog
+          entity="products"
+          existingRecords={products}
+          dataError={dataError}
+          onClose={() => setIsImportOpen(false)}
+          onImport={(records) => importWorkspaceRecords("products", records)}
+        />
+      )}
 
       <InventoryDialogs
         isFormOpen={isFormOpen}

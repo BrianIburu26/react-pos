@@ -6,6 +6,8 @@ import CategoryStats from "./inventory-components/category-stats";
 import CategoriesTable from "./inventory-components/categories-table";
 import CategoriesToolbar from "./inventory-components/categories-toolbar";
 import CategoryDeleteDialog from "./inventory-components/category-delete-dialog";
+import DataExchangeTools from "../data-exchange/data-exchange-tools";
+import DataImportDialog from "../data-exchange/data-import-dialog";
 
 function InventoryCategories() {
   const {
@@ -14,6 +16,9 @@ function InventoryCategories() {
     addCategory,
     updateCategory,
     removeCategory,
+    importWorkspaceRecords,
+    businessSettings,
+    dataError,
   } = usePosData();
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryToEdit, setCategoryToEdit] = useState(null);
@@ -21,6 +26,7 @@ function InventoryCategories() {
   const [categoryToDelete, setCategoryToDelete] = useState(null);
   const [formError, setFormError] = useState("");
   const [notice, setNotice] = useState("");
+  const [isImportOpen, setIsImportOpen] = useState(false);
 
   const visibleCategories = categories.filter((category) =>
     `${category.name} ${category.description}`
@@ -143,7 +149,26 @@ function InventoryCategories() {
       <CategoriesToolbar
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
+        exchangeTools={
+          <DataExchangeTools
+            entity="categories"
+            records={categories}
+            products={products}
+            businessName={businessSettings.businessName}
+            onImport={() => setIsImportOpen(true)}
+            compact
+          />
+        }
       />
+      {isImportOpen && (
+        <DataImportDialog
+          entity="categories"
+          existingRecords={categories}
+          dataError={dataError}
+          onClose={() => setIsImportOpen(false)}
+          onImport={(records) => importWorkspaceRecords("categories", records)}
+        />
+      )}
       <CategoriesTable
         categories={visibleCategories}
         searchTerm={searchTerm}

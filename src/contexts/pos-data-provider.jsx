@@ -231,6 +231,32 @@ export function PosDataProvider({ children }) {
     return true;
   }
 
+  async function importWorkspaceRecords(entity, records) {
+    const result = await runDataRequest(
+      `/import/${encodeURIComponent(entity)}`,
+      { method: "POST", body: { records } },
+      "We could not import these records.",
+    );
+    if (!result) return null;
+
+    if (entity === "products") {
+      setProducts((current) => [...result.records, ...current]);
+      if (result.categories?.length) {
+        setCategories((current) => [...result.categories, ...current]);
+      }
+    } else if (entity === "services") {
+      setServices((current) => [...result.records, ...current]);
+    } else if (entity === "categories") {
+      setCategories((current) => [...result.records, ...current]);
+    } else if (entity === "customers") {
+      setCustomers((current) => [...result.records, ...current]);
+    } else if (entity === "expenses") {
+      setExpenses((current) => [...result.records, ...current]);
+    }
+
+    return result;
+  }
+
   async function recordSale(sale) {
     const result = await runDataRequest("/sales", { method: "POST", body: sale }, "We could not complete this sale.");
     if (!result) return null;
@@ -293,6 +319,7 @@ export function PosDataProvider({ children }) {
     categories, addCategory, updateCategory, removeCategory,
     customers, addCustomer, updateCustomer, removeCustomer,
     expenses, addExpense, updateExpense, removeExpense,
+    importWorkspaceRecords,
     sales, recordSale, deleteSale,
     businessSettings, updateBusinessSettings,
     quickAccess, setQuickAccess,

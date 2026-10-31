@@ -80,6 +80,30 @@ function drawTableRow(pdf, y, columns, values, rowIndex, rowHeight = 9) {
   pdf.setTextColor(...colors.ink);
 
   columns.forEach((column, index) => {
+    if (column.image) {
+      const source = values[index];
+      const format = source?.startsWith("data:image/png")
+        ? "PNG"
+        : source?.startsWith("data:image/jpeg") || source?.startsWith("data:image/jpg")
+          ? "JPEG"
+          : null;
+      if (format) {
+        try {
+          pdf.addImage(source, format, x + column.x + 2, y + 1, column.width - 4, rowHeight - 2);
+        } catch {
+          pdf.setFont("helvetica", "normal");
+          pdf.setFontSize(7);
+          pdf.setTextColor(...colors.muted);
+          pdf.text("—", x + column.x + 3, y + rowHeight / 2);
+        }
+      } else {
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(7);
+        pdf.setTextColor(...colors.muted);
+        pdf.text("—", x + column.x + 3, y + rowHeight / 2);
+      }
+      return;
+    }
     if (column.color) pdf.setTextColor(...column.color(values[index]));
     else pdf.setTextColor(...colors.ink);
     const textX = column.align === "right" ? x + column.x + column.width - 3 : x + column.x + 3;
@@ -342,27 +366,28 @@ export async function downloadReportPdf({
   }
   y = drawSectionTitle(pdf, "Low-stock products", "Current stock at 5 units or fewer. This is a snapshot at export time.", y);
   const stockColumns = [
-    { title: "Product", x: 0, width: 83 },
-    { title: "SKU", x: 83, width: 53 },
-    { title: "Category", x: 136, width: 32 },
+    { title: "Photo", x: 0, width: 17, image: true },
+    { title: "Product", x: 17, width: 68 },
+    { title: "SKU", x: 85, width: 50 },
+    { title: "Category", x: 135, width: 33 },
     { title: "In stock", x: 168, width: 14, align: "right" },
   ];
   drawTableHeader(pdf, y, stockColumns);
   y += 9;
   const lowStock = lowStockProducts || [];
   if (lowStock.length === 0) {
-    drawTableRow(pdf, y, stockColumns, ["No products at the low-stock threshold", "—", "—", "—"], 0, 10);
+    drawTableRow(pdf, y, stockColumns, ["", "No products at the low-stock threshold", "—", "—", "—"], 0, 12);
   } else {
     lowStock.forEach((product, index) => {
-      if (y + 10 > pageHeight - 20) {
+      if (y + 12 > pageHeight - 20) {
         pdf.addPage();
         drawPageHeading(pdf, "Inventory snapshot", titleName + " · continued");
         y = 35;
         drawTableHeader(pdf, y, stockColumns);
         y += 9;
       }
-      drawTableRow(pdf, y, stockColumns, [product.name, product.sku || "—", product.category || "—", String(product.stock || 0)], index, 10);
-      y += 10;
+      drawTableRow(pdf, y, stockColumns, [product.imageUrl || "", product.name, product.sku || "—", product.category || "—", String(product.stock || 0)], index, 12);
+      y += 12;
     });
   }
 

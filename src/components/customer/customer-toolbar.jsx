@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
 
-function CustomerToolbar({ searchTerm, onSearchChange, onAddCustomer }) {
+function CustomerToolbar({ searchTerm, onSearchChange, onAddCustomer, exchangeTools }) {
   return (
     <div className="dashboard-panel-heading">
       <div>
@@ -19,13 +19,16 @@ function CustomerToolbar({ searchTerm, onSearchChange, onAddCustomer }) {
         />
       </label>
 
-      <button
-        className="inventory-add-button"
-        type="button"
-        onClick={onAddCustomer}
-      >
-        Add customer
-      </button>
+      <div className="customer-heading-actions">
+        {exchangeTools}
+        <button
+          className="inventory-add-button"
+          type="button"
+          onClick={onAddCustomer}
+        >
+          Add customer
+        </button>
+      </div>
     </div>
   );
 }

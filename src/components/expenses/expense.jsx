@@ -4,6 +4,8 @@ import ExpenseDialog from "./expense-dialog";
 import ExpenseTable from "./expense-table";
 import ExpenseSummary from "./expense-summary";
 import usePosData from "../../contexts/use-pos-data";
+import DataExchangeTools from "../data-exchange/data-exchange-tools";
+import DataImportDialog from "../data-exchange/data-import-dialog";
 
 function Expense() {
   const {
@@ -12,11 +14,14 @@ function Expense() {
     addExpense,
     updateExpense,
     removeExpense,
+    importWorkspaceRecords,
+    dataError,
   } = usePosData();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [expenseToDelete, setExpenseToDelete] = useState(null);
   const [expenseToEdit, setExpenseToEdit] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [isImportOpen, setIsImportOpen] = useState(false);
 
   const searchText = searchTerm.trim().toLowerCase();
 
@@ -78,17 +83,37 @@ function Expense() {
           />
         </label>
 
-        <button
-          className="inventory-add-button"
-          type="button"
-          onClick={() => {
-            setExpenseToEdit(null);
-            setIsFormOpen(true);
-          }}
-        >
-          Add expense
-        </button>
+        <div className="expenses-header-actions">
+          <DataExchangeTools
+            entity="expenses"
+            records={expenses}
+            businessName={businessSettings.businessName}
+            currencySymbol={businessSettings.currencySymbol}
+            onImport={() => setIsImportOpen(true)}
+            compact
+          />
+          <button
+            className="inventory-add-button"
+            type="button"
+            onClick={() => {
+              setExpenseToEdit(null);
+              setIsFormOpen(true);
+            }}
+          >
+            Add expense
+          </button>
+        </div>
       </div>
+
+      {isImportOpen && (
+        <DataImportDialog
+          entity="expenses"
+          existingRecords={expenses}
+          dataError={dataError}
+          onClose={() => setIsImportOpen(false)}
+          onImport={(records) => importWorkspaceRecords("expenses", records)}
+        />
+      )}
 
       {isFormOpen && (
         <ExpenseDialog

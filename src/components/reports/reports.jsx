@@ -7,7 +7,7 @@ import ReportsFilters from "./reports-filters";
 import ReportsHeading from "./reports-heading";
 import ReportsViewContent from "./reports-view-content";
 import { downloadReportPdf } from "./report-pdf";
-import { downloadReportCsv } from "./report-csv";
+import { downloadExcel } from "../data-exchange/file-exchange";
 import {
   formatReportCurrency,
   formatReportDate,
@@ -101,9 +101,94 @@ const fromDate =
     setDateRange((current) => ({ ...current, [field]: value }));
   }
 
-  function handleDownloadExcel() {
+  async function handleDownloadExcel() {
     setExportError("");
-    downloadReportCsv({ report, lowStockProducts, fromDate, toDate });
+    try {
+      const summaryRows = [
+        { metric: "Business", value: businessSettings.businessName },
+        { metric: "From", value: fromDate },
+        { metric: "To", value: toDate },
+        { metric: "Revenue", value: report.salesTotal },
+        { metric: "Net profit / loss", value: report.netTotal },
+        { metric: "Expenses", value: report.expenseTotal },
+        { metric: "Orders", value: report.orders },
+        { metric: "Average sale", value: report.averageSale },
+        { metric: "Unpaid balances", value: report.unpaidBalance },
+      ];
+      const workbookSheets = [
+        {
+          name: "Summary",
+          columns: [
+            { header: "Measure", key: "metric", width: 28 },
+            { header: "Value", key: "value", width: 28 },
+          ],
+          rows: summaryRows,
+        },
+        {
+          name: "Period breakdown",
+          columns: [
+            { header: "Period", key: "label", width: 22 },
+            { header: `Revenue (${businessSettings.currencySymbol})`, key: "revenue", width: 18, numFmt: "#,##0.00" },
+            { header: `Product cost (${businessSettings.currencySymbol})`, key: "cost", width: 18, numFmt: "#,##0.00" },
+            { header: `Expenses (${businessSettings.currencySymbol})`, key: "expenses", width: 18, numFmt: "#,##0.00" },
+            { header: `Net profit / loss (${businessSettings.currencySymbol})`, key: "netProfit", width: 21, numFmt: "#,##0.00" },
+            { header: "Orders", key: "orders", width: 12, numFmt: "0" },
+          ],
+          rows: report.buckets,
+        },
+        {
+          name: "Top products",
+          columns: [
+            { header: "Photo", key: "photo", width: 12, image: true, imageKey: "imageUrl", value: () => "" },
+            { header: "Product", key: "name", width: 32 },
+            { header: "Units sold", key: "quantity", width: 14, numFmt: "0" },
+            { header: `Sales (${businessSettings.currencySymbol})`, key: "sales", width: 18, numFmt: "#,##0.00" },
+          ],
+          rows: report.products.map((item) => ({
+            ...item,
+            imageUrl: products.find((product) => product.name === item.name)?.imageUrl ?? "",
+          })),
+        },
+        {
+          name: "Busiest times",
+          columns: [
+            { header: "Time", key: "label", width: 22 },
+            { header: "Transactions", key: "orders", width: 18, numFmt: "0" },
+            { header: `Revenue (${businessSettings.currencySymbol})`, key: "revenue", width: 18, numFmt: "#,##0.00" },
+          ],
+          rows: report.salesByHour,
+        },
+        {
+          name: "Low stock",
+          columns: [
+            { header: "Photo", key: "photo", width: 12, image: true, imageKey: "imageUrl", value: () => "" },
+            { header: "Product", key: "name", width: 30 },
+            { header: "SKU", key: "sku", width: 20 },
+            { header: "Category", key: "category", width: 22 },
+            { header: "In stock", key: "stock", width: 14 },
+          ],
+          rows: lowStockProducts.map((product) => ({ ...product, imageUrl: product.imageUrl ?? "" })),
+        },
+        {
+          name: "Expenses",
+          columns: [
+            { header: "Date", key: "date", width: 16 },
+            { header: "Category", key: "category", width: 22 },
+            { header: "Description", key: "description", width: 36 },
+            { header: `Amount (${businessSettings.currencySymbol})`, key: "amount", width: 18, numFmt: "#,##0.00" },
+            { header: "Payment method", key: "paymentMethod", width: 20 },
+          ],
+          rows: report.expenses,
+        },
+      ];
+
+      await downloadExcel({
+        filename: `counter-pos-report-${fromDate}-to-${toDate}`,
+        sheets: workbookSheets,
+      });
+    } catch {
+      setExportError("The Excel workbook could not be created. Please try again.");
+    }
   }
 
   async function handleDownloadPdf() {

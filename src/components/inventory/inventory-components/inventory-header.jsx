@@ -1,6 +1,6 @@
 import InventorySearch from "./inventory-search";
 
-function InventoryHeader({ onAddProduct, searchTerm, onSearchChange }) {
+function InventoryHeader({ onAddProduct, searchTerm, onSearchChange, exchangeTools }) {
   return (
     <div className="dashboard-panel-heading inventory-header">
       <div>
@@ -13,13 +13,16 @@ function InventoryHeader({ onAddProduct, searchTerm, onSearchChange }) {
         onSearchChange={onSearchChange}
       />
 
-      <button
-        className="inventory-add-button"
-        type="button"
-        onClick={onAddProduct}
-      >
-        Add product
-      </button>
+      <div className="inventory-header-actions">
+        {exchangeTools}
+        <button
+          className="inventory-add-button"
+          type="button"
+          onClick={onAddProduct}
+        >
+          Add product
+        </button>
+      </div>
     </div>
   );
 }
