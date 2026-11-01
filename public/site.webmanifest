@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Counter POS",
   "short_name": "Counter POS",
-  "description": "Manage sales, products, customers, and expenses with Counter POS.",
+  "description": "Manage sales, stock, customers, services and expenses with Counter POS, a point of sale workspace for small businesses in Kenya.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

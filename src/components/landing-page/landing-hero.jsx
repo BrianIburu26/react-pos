@@ -9,12 +9,12 @@ function LandingHero() {
         <div className="landing-hero-copy">
           <p className="landing-eyebrow">A CLEARER VIEW OF YOUR BUSINESS</p>
 
-          <h1>Sales, stock and customers in one place.</h1>
+          <h1>Point of sale software for Kenyan small businesses.</h1>
 
           <p className="landing-hero-description">
-            Counter POS is a browser-based point of sale workspace for
-            businesses that sell products, services, or both. Keep daily
-            operations together and see how your business is doing.
+            Counter POS is a browser-based point of sale workspace for small
+            businesses in Kenya. Manage sales, stock, customers, services and
+            expenses together in one place.
           </p>
 
           <div className="landing-hero-actions">

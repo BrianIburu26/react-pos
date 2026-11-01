@@ -1,4 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
+import LandingPage from "./components/landing-page/landing-page.jsx";
+import PrivacyPage from "./privacy.jsx";
+import SeoMeta from "./components/seo/seo-meta.jsx";
 import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { dashboardPages } from "./components/dashboard/dashboard-navigation.js";
 import { PosDataProvider } from "./contexts/pos-data-provider";
@@ -27,9 +30,7 @@ function lazyWithLoadingDelay(importPage) {
   );
 }
 
-const LandingPage = lazyWithLoadingDelay(
-  () => import("./components/landing-page/landing-page.jsx"),
-);
+
 const SignIn = lazyWithLoadingDelay(
   () => import("./components/auth/sign-in.jsx"),
 );
@@ -39,7 +40,7 @@ const BusinessSetup = lazyWithLoadingDelay(
 const Dashboard = lazyWithLoadingDelay(
   () => import("./components/dashboard/dashboard.jsx"),
 );
-const PrivacyPage = lazyWithLoadingDelay(() => import("./privacy.jsx"));
+
 const InvitationAccept = lazyWithLoadingDelay(
   () => import("./components/auth/invitation-accept.jsx"),
 );
@@ -48,7 +49,14 @@ function App() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, signIn, signUp, signOut } = useAuth();
+  const isPreRenderedPublicPage =
+    typeof window !== "undefined" &&
+    document.getElementById("root")?.dataset.prerendered === "true" &&
+    ["/", "/privacy"].includes(window.location.pathname);
+
   const [theme, setTheme] = useState(() => {
+    if (isPreRenderedPublicPage) return "system";
+
     try {
       const savedTheme = window.localStorage.getItem("pos-theme");
       return ["system", "light", "dark"].includes(savedTheme)
@@ -58,14 +66,32 @@ function App() {
       return "system";
     }
   });
+  const [isThemeReady, setIsThemeReady] = useState(!isPreRenderedPublicPage);
 
   useEffect(() => {
+    if (isThemeReady) return;
+
+    try {
+      const savedTheme = window.localStorage.getItem("pos-theme");
+      if (["system", "light", "dark"].includes(savedTheme)) {
+        setTheme(savedTheme);
+      }
+    } catch {
+      // Keep the server-rendered system theme if storage is unavailable.
+    } finally {
+      setIsThemeReady(true);
+    }
+  }, [isThemeReady]);
+
+  useEffect(() => {
+    if (!isThemeReady) return;
+
     try {
       window.localStorage.setItem("pos-theme", theme);
     } catch {
       // The selected theme still works for this visit if storage is unavailable.
     }
-  }, [theme]);
+  }, [isThemeReady, theme]);
 
   const username =
     user?.user_metadata?.username ||
@@ -147,6 +173,7 @@ function App() {
   return (
     <PosDataProvider key={user?.id ?? "anonymous"}>
       <main className="app-shell" data-theme={theme}>
+        <SeoMeta />
         {user && <IdleSessionTimeout />}
         <Suspense fallback={<LoadingScreen />}>
           <Routes>

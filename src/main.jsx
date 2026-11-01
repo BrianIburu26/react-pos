@@ -1,15 +1,24 @@
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.jsx";
 import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "./auth/auth-provider.jsx";
 
-createRoot(document.getElementById("root")).render(
+const rootElement = document.getElementById("root");
+const app = (
   <BrowserRouter>
     <AuthProvider>
       <App />
     </AuthProvider>
-  </BrowserRouter>,
+  </BrowserRouter>
 );
 
+const canHydratePrerenderedPage =
+  rootElement.dataset.prerendered === "true" &&
+  ["/", "/privacy"].includes(window.location.pathname);
 
+if (canHydratePrerenderedPage) {
+  hydrateRoot(rootElement, app);
+} else {
+  createRoot(rootElement).render(app);
+}

@@ -5,8 +5,16 @@
       "destination": "https://brian-pos-api.vercel.app/api/:path*"
     },
     {
-      "source": "/(.*)",
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/app.html"
     }
   ]
 }

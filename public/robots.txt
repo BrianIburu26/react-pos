@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /login
+Disallow: /register
+Disallow: /business
+Disallow: /invite
+Disallow: /dashboard
+Disallow: /sales
+Disallow: /inventory
+Disallow: /customers
+Disallow: /expenses
+Disallow: /reports
+Disallow: /settings
+Disallow: /team
+Disallow: /admin
+
+Sitemap: https://react-pos-six.vercel.app/sitemap.xml
