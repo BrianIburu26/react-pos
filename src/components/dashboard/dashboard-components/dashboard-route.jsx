@@ -1,3 +1,4 @@
+import StockMovements from "../../inventory/stock-movements";
 import { Navigate } from "react-router-dom";
 import DashboardHome from "./dashboard-home";
 import usePosData from "../../../contexts/use-pos-data";
@@ -22,6 +23,8 @@ function DashboardRoute({ activePage, username }) {
   if (activePage.id === "dashboard") {
     return <DashboardHome username={username} />;
   }
+
+  if (activePage.id === "stock-movements") return <StockMovements />;
 
   if (activePage.id === "inventory-products") {
     return <Inventory />;

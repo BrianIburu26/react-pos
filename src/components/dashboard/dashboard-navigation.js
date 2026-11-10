@@ -39,6 +39,7 @@ const dashboardNavigation = [
         label: "Products & stock",
         path: "/inventory",
       },
+      { id: "stock-movements", label: "Stock movements", path: "/inventory/movements" },
       {
         id: "inventory-services",
         label: "Services",

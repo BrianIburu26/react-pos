@@ -125,6 +125,11 @@ begin
   from jsonb_to_recordset(retail) as p("productId" uuid, quantity numeric)
   join public.items i on i.id = p."productId" and i.business_id = p_business_id;
 
+  if p_checkout ? 'offlineExpectedTotal' and (
+    (p_checkout->>'offlineExpectedTotal')::numeric is distinct from total_charge
+    or paid < total_charge or p_checkout->>'paymentMethod' <> 'cash'
+  ) then raise exception 'The offline cash payment or sale total changed. Review with a manager'; end if;
+
   if paid > total_charge and p_checkout->>'paymentMethod' <> 'cash' then
     raise exception 'M-Pesa and card payments cannot exceed the sale total';
   end if;
@@ -136,6 +141,8 @@ begin
     'item_id', service_id, 'quantity', 1, 'unit_price', charge, 'description', p_checkout->>'description'
   ));
 
+  perform set_config('brayo.stock_kind', 'service_sale', true);
+  perform set_config('brayo.stock_reference', replace(p_request_id::text, '-', ''), true);
   if to_regprocedure('public.complete_sale_internal(uuid,text,text,text,numeric,jsonb,numeric,text,uuid)') is not null then
     saved_sale := public.complete_sale_internal(
       p_business_id, replace(p_request_id::text, '-', ''), p_cashier_name,
@@ -147,6 +154,9 @@ begin
       p_checkout->>'paymentMethod', least(paid, total_charge), lines, 0, null, (p_checkout->>'customerId')::uuid
     );
   end if;
+
+  perform set_config('brayo.stock_kind', '', true);
+  perform set_config('brayo.stock_reference', '', true);
 
   select coalesce(sum(round(quantity * unit_cost_snapshot, 2)), 0)
     into inventory_cost from public.sale_items

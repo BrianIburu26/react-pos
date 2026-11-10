@@ -662,6 +662,28 @@ workspaceRouter.patch("/settings", async (request, response) => {
 });
 
 // Keep this endpoint read-only; record changes use the dedicated validated routes.
+workspaceRouter.get("/stock-movements", async (request, response) => {
+  try {
+    const context = await getActiveBusiness(request, response);
+    if (!context) return;
+    const before = cleanText(request.query.before, 30);
+    if (before && !/^[1-9]\d{0,18}$/.test(before)) {
+      return response.status(400).json({ message: "Invalid movement cursor." });
+    }
+    const { data, error } = await request.supabase.rpc("list_stock_movements", {
+      p_business_id: context.business.id,
+      p_before: before || null,
+      p_search: cleanText(request.query.search, 100),
+      p_kind: cleanText(request.query.kind, 20),
+    });
+    if (error) throw error;
+    const movements = data.slice(0, 50);
+    return response.json({ movements, nextBefore: data.length > 50 ? String(movements.at(-1).id) : null });
+  } catch (error) {
+    return respondWithDatabaseError(response, error, "Could not load stock movements.");
+  }
+});
+
 workspaceRouter.get("/status", async (request, response) => {
   try {
     return response.json(
@@ -1232,6 +1254,7 @@ workspaceRouter.post("/sales", async (request, response) => {
     if (!context) return;
 
     const advanced = request.body?.serviceCheckout;
+    const offline = request.body?.offline === true;
     const items = Array.isArray(request.body?.items) ? request.body.items : [];
     if (!advanced && (items.length === 0 || items.length > 100)) {
       return response
@@ -1296,7 +1319,24 @@ workspaceRouter.post("/sales", async (request, response) => {
       if (error) throw error;
       saleId = data;
     }
-    for (let attempt = 0; !advanced && attempt < 4; attempt += 1) {
+    if (!advanced && offline) {
+      if (paymentMethod !== "cash") {
+        return response.status(400).json({ message: "Only cash sales can sync from the offline queue." });
+      }
+      const { data, error } = await request.supabase.rpc("sync_offline_product_sale", {
+        p_business_id: context.business.id,
+        p_request_id: request.body.requestId,
+        p_cashier_name: cashierName,
+        p_amount_paid: amountPaid,
+        p_items: rpcItems,
+        p_discount: discount,
+        p_customer_id: customerId,
+        p_expected_total: request.body.total,
+      });
+      if (error) throw error;
+      saleId = data;
+    }
+    for (let attempt = 0; !advanced && !offline && attempt < 4; attempt += 1) {
       if (!receiptNumber || attempt > 0) {
         receiptNumber = `R-${String(Math.floor(Math.random() * 10000)).padStart(4, "0")}`;
       }

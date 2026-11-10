@@ -116,6 +116,8 @@ begin
     join jsonb_to_recordset(p_lines) as r("lineId" uuid, restock boolean) on r."lineId" = l.id
     where l.business_id = p_business_id and l.sale_id = p_sale_id and r.restock
   ) order by i.id for update;
+  perform set_config('brayo.stock_kind', case when p_void then 'void' else 'return' end, true);
+  perform set_config('brayo.stock_reference', sale.receipt_number, true);
   for entry in select * from jsonb_to_recordset(p_lines) as r("lineId" uuid, quantity numeric, restock boolean)
   loop
     select * into line from public.sale_items where id = entry."lineId"
@@ -149,6 +151,9 @@ begin
   if p_void and jsonb_array_length(p_lines) <>
     (select count(*) from public.sale_items where sale_id = p_sale_id and business_id = p_business_id)
   then raise exception 'A void must include every receipt line'; end if;
+
+  perform set_config('brayo.stock_kind', '', true);
+  perform set_config('brayo.stock_reference', '', true);
 
   refund_amount := case when p_void then sale.total else least(refund_amount, sale.total - refunded) end;
   history := history || jsonb_build_array(jsonb_build_object(
@@ -244,6 +249,7 @@ create or replace function public.complete_sale(
   p_mpesa_code text default null, p_customer_id uuid default null
 )
 returns uuid language plpgsql security definer set search_path = '' as $$
+declare sale_id uuid;
 begin
   if auth.uid() is null or public.has_business_permission(p_business_id, 'sales') is not true then
     raise exception 'Sales permission required' using errcode = '42501';
@@ -260,10 +266,16 @@ begin
       where i.item_type = 'product' and (line.value->>'unit_price')::numeric < i.price
     )
   ) then raise exception 'Discount permission required' using errcode = '42501'; end if;
-  return public.complete_sale_internal(
+  perform set_config('brayo.stock_kind', 'sale', true);
+  perform set_config('brayo.stock_reference', btrim(p_receipt_number), true);
+  sale_id := public.complete_sale_internal(
     p_business_id,p_receipt_number,p_cashier_name,p_payment_method,p_amount_paid,
     p_items,p_discount,p_mpesa_code,p_customer_id
   );
+  perform set_config('brayo.stock_kind', '', true);
+  perform set_config('brayo.stock_reference', '', true);
+
+  return sale_id;
 end;
 $$;
 revoke all on function public.complete_sale(uuid,text,text,text,numeric,jsonb,numeric,text,uuid)
