@@ -2805,56 +2805,6 @@
   grid-template-columns: auto minmax(0, 1fr) auto auto;
 }
 
-.dashboard-theme-picker {
-  display: inline-flex;
-  align-items: center;
-  justify-self: end;
-  gap: 3px;
-  padding: 4px;
-  border: 1px solid var(--pos-border);
-  border-radius: 11px;
-  background: var(--pos-surface);
-}
-
-.dashboard-theme-option {
-  display: grid;
-  width: 34px;
-  height: 32px;
-  place-items: center;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--pos-muted);
-  cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    transform 150ms ease;
-}
-
-.dashboard-theme-option:hover {
-  transform: translateY(-1px);
-  background: var(--pos-surface-soft);
-  color: var(--pos-ink);
-}
-
-.dashboard-theme-option.active {
-  background: var(--pos-teal);
-  color: #ffffff;
-  box-shadow: 0 3px 8px rgb(7 139 166 / 20%);
-}
-
-.dashboard-theme-option:focus-visible {
-  outline: 3px solid rgb(7 139 166 / 28%);
-  outline-offset: 2px;
-}
-
-.dashboard-theme-option svg {
-  width: 17px;
-  height: 17px;
-  stroke-width: 2;
-}
-
 /* Let the existing surfaces use the selected mode's colors. */
 .dashboard-summary-card,
 .dashboard-panel,
@@ -2959,24 +2909,10 @@
   color: var(--pos-profit-ink);
 }
 
-.dashboard-topbar .dashboard-theme-picker {
-  justify-self: end;
-}
-
 @media (max-width: 560px) {
   .dashboard-topbar {
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     gap: 6px;
-  }
-
-  .dashboard-theme-picker {
-    gap: 2px;
-    padding: 3px;
-  }
-
-  .dashboard-theme-option {
-    width: 30px;
-    height: 30px;
   }
 }
 

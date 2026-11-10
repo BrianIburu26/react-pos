@@ -1,3 +1,6 @@
+import { ArrowLeft } from "lucide-react";
+import ThemeSwitcher from "../shared/theme-switcher.jsx";
+
 function PrivacyHeader({ theme, onThemeChange }) {
   return (
     <header className="privacy-header">
@@ -7,18 +10,12 @@ function PrivacyHeader({ theme, onThemeChange }) {
       </a>
       <nav className="privacy-header-nav" aria-label="Page navigation">
         <a href="#privacy-details">Privacy details</a>
-        <label className="privacy-theme-picker">
-          <span>Theme</span>
-          <select
-            value={theme === "dark" ? "dark" : "light"}
-            onChange={(event) => onThemeChange?.(event.target.value)}
-          >
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-        </label>
-        <a className="privacy-sign-in" href="/">
-          Back to POS <span aria-hidden="true">→</span>
+        <ThemeSwitcher theme={theme} onThemeChange={onThemeChange} />
+        <a
+          className="tw:inline-flex tw:min-h-11 tw:shrink-0 tw:items-center tw:gap-1.5 tw:whitespace-nowrap tw:rounded-lg tw:border tw:border-solid tw:border-brayo-border tw:bg-brayo-surface tw:px-2.5 tw:text-xs tw:font-semibold tw:text-brayo-ink tw:no-underline tw:hover:bg-brayo-page tw:sm:px-4 tw:sm:text-sm"
+          href="/"
+        >
+          <ArrowLeft size={15} aria-hidden="true" /> Back to POS
         </a>
       </nav>
     </header>

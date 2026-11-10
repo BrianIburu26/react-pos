@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import SignInThemePicker from "./signin-theme";
+import ThemeSwitcher from "../../shared/theme-switcher.jsx";
 
 function SignInBrand({ businessName, theme, onThemeChange }) {
   return (
@@ -14,7 +14,7 @@ function SignInBrand({ businessName, theme, onThemeChange }) {
         <span>{businessName}</span>
       </Link>
 
-      <SignInThemePicker theme={theme} onThemeChange={onThemeChange} />
+      <ThemeSwitcher theme={theme} onThemeChange={onThemeChange} />
     </header>
   );
 }

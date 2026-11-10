@@ -60,9 +60,15 @@ function BusinessSetup({
     workspaceBusiness,
   } = usePosData();
   const location = useLocation();
-  const [savedDraft] = useState(() => readPendingBusinessSetup());
+  const [savedDraft] = useState(() => readPendingBusinessSetup(existingUser?.email));
   const [initialDraft] = useState(
-    () => location.state?.businessDetails ?? savedDraft,
+    () => {
+      const routeDraft = location.state?.businessDetails;
+      const owner = existingUser?.email?.toLowerCase();
+      return owner && routeDraft?.ownerEmail?.trim().toLowerCase() === owner
+        ? routeDraft
+        : savedDraft;
+    },
   );
   const [activeStep, setActiveStep] = useState(initialDraft ? 3 : 0);
   const [accountCreated, setAccountCreated] = useState(
@@ -82,7 +88,7 @@ function BusinessSetup({
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [confirmationEmail, setConfirmationEmail] = useState(
-    () => (!location.state?.businessDetails ? savedDraft?.ownerEmail ?? "" : ""),
+    () => (!existingUser && !location.state?.businessDetails ? savedDraft?.ownerEmail ?? "" : ""),
   );
   const [applicationRecord, setApplicationRecord] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -150,7 +156,7 @@ function BusinessSetup({
           throw new Error("We could not finish creating your account. Please try again.");
         }
 
-        clearPendingBusinessSetup();
+        clearPendingBusinessSetup(details.ownerEmail);
         setAccountCreated(true);
         setPassword("");
         setConfirmPassword("");
@@ -179,7 +185,7 @@ function BusinessSetup({
         businessPhone: details.phone,
         businessEmail: details.businessEmail,
       });
-      clearPendingBusinessSetup();
+      clearPendingBusinessSetup(details.ownerEmail);
       setApplicationRecord(application);
       onComplete?.(details);
       showMessage("Your workspace application was submitted for review.");

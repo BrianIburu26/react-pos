@@ -1,33 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import ThemeSwitcher from "../shared/theme-switcher.jsx";
 import {
   ArrowRight,
-  Check,
   Menu,
-  Moon,
   Store,
-  Sun,
   X,
 } from "lucide-react";
 
-const themeOptions = [
-  { value: "light", label: "Light", Icon: Sun },
-  { value: "dark", label: "Dark", Icon: Moon },
-];
-
 function LandingHeader({ theme, onThemeChange }) {
-  const [isThemeMenuOpen, setIsThemeMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  const activeTheme =
-    themeOptions.find((option) => option.value === theme) ?? themeOptions[0];
-
-  const ActiveThemeIcon = activeTheme.Icon;
-
-  function chooseTheme(value) {
-    onThemeChange(value);
-    setIsThemeMenuOpen(false);
-  }
 
   function closeMobileMenu() {
     setIsMobileMenuOpen(false);
@@ -75,50 +57,7 @@ function LandingHeader({ theme, onThemeChange }) {
         </nav>
 
         <div className="landing-header-actions">
-          <div className="landing-theme-control">
-            <button
-              className="landing-theme-button"
-              type="button"
-              aria-label={`Current theme: ${activeTheme.label}. Choose a theme`}
-              aria-expanded={isThemeMenuOpen}
-              aria-controls="landing-theme-options"
-              title={`Theme: ${activeTheme.label}`}
-              onClick={() => setIsThemeMenuOpen((isOpen) => !isOpen)}
-            >
-              <ActiveThemeIcon size={19} aria-hidden="true" />
-            </button>
-
-            {isThemeMenuOpen && (
-              <div
-                className="landing-theme-menu"
-                id="landing-theme-options"
-                role="group"
-                aria-label="Choose theme"
-              >
-                {themeOptions.map(({ value, label, Icon }) => (
-                  <button
-                    className={`landing-theme-option ${
-                      theme === value ? "active" : ""
-                    }`}
-                    key={value}
-                    type="button"
-                    aria-pressed={theme === value}
-                    onClick={() => chooseTheme(value)}
-                  >
-                    <Icon size={17} aria-hidden="true" />
-                    <span>{label}</span>
-                    {theme === value && (
-                      <Check
-                        className="landing-theme-check"
-                        size={16}
-                        aria-hidden="true"
-                      />
-                    )}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          <ThemeSwitcher theme={theme} onThemeChange={onThemeChange} />
 
           <Link
             className="landing-sign-in"

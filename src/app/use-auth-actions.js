@@ -2,7 +2,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { getAdminAccess } from "../api/admin.js";
 import { useAuth } from "../auth/auth-context.js";
 import {
-  clearPendingBusinessSetup,
   readPendingBusinessSetup,
 } from "../components/business-setup/business-setup-storage.js";
 
@@ -30,7 +29,6 @@ export default function useAuthActions(runAction) {
     try {
       const adminAccess = await getAdminAccess();
       if (adminAccess.isPlatformAdmin) {
-        clearPendingBusinessSetup();
         navigate("/admin", { replace: true });
         return;
       }
@@ -38,11 +36,9 @@ export default function useAuthActions(runAction) {
       // Continue with the normal workspace flow if the admin check is unavailable.
     }
 
-    const pendingBusinessDetails =
-      location.state?.businessDetails ?? readPendingBusinessSetup();
+    const pendingBusinessDetails = readPendingBusinessSetup(credentials.email);
     const returnTo =
-      location.state?.from ??
-      (pendingBusinessDetails ? "/business" : undefined);
+      pendingBusinessDetails ? "/business" : location.state?.from;
     const safeReturnTo =
       typeof returnTo === "string" &&
       returnTo.startsWith("/") &&
@@ -50,10 +46,6 @@ export default function useAuthActions(runAction) {
       returnTo !== "/login"
         ? returnTo
         : "/dashboard";
-
-    if (pendingBusinessDetails) {
-      clearPendingBusinessSetup();
-    }
 
     navigate(safeReturnTo, {
       replace: true,

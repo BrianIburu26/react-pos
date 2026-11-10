@@ -1,9 +1,8 @@
 import {
   PanelLeftOpen,
   PanelLeftClose,
-  Sun,
-  Moon,
 } from "lucide-react";
+import ThemeSwitcher from "../../shared/theme-switcher.jsx";
 
 function DashboardHeader({
   username,
@@ -14,11 +13,6 @@ function DashboardHeader({
   theme,
   onThemeChange,
 }) {
-  const themeOptions = [
-    { value: "light", label: "Light theme", Icon: Sun },
-    { value: "dark", label: "Dark theme", Icon: Moon },
-  ];
-
   return (
     <header className="dashboard-topbar">
       <div className="dashboard-topbar-controls">
@@ -54,27 +48,7 @@ function DashboardHeader({
 
       <strong className="dashboard-topbar-title">Counter POS</strong>
 
-      <div
-        className="dashboard-theme-picker"
-        role="group"
-        aria-label="Choose theme"
-      >
-        {themeOptions.map(({ value, label, Icon }) => (
-          <button
-            key={value}
-            className={`dashboard-theme-option ${
-              theme === value ? "active" : ""
-            }`}
-            type="button"
-            aria-label={label}
-            aria-pressed={theme === value}
-            title={label}
-            onClick={() => onThemeChange(value)}
-          >
-            <Icon aria-hidden="true" />
-          </button>
-        ))}
-      </div>
+      <ThemeSwitcher theme={theme} onThemeChange={onThemeChange} className="tw:justify-self-end" />
 
       <span className="dashboard-topbar-account">{username}</span>
     </header>
