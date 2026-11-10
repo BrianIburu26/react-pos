@@ -12,6 +12,7 @@ import Reports from "../../reports/reports";
 import Settings from "../../settings/setting";
 import TeamAccess from "../../team-access/team-access";
 import AdminPanel from "../../admin/admin-panel.jsx";
+import AdminDecisionHistory from "../../admin/admin-decision-history.jsx";
 
 function DashboardRoute({ activePage, username }) {
   const { businessSettings } = usePosData();
@@ -66,8 +67,12 @@ function DashboardRoute({ activePage, username }) {
     return <TeamAccess />;
   }
 
-  if (activePage.id === "platform-admin") {
+  if (activePage.id === "platform-admin-inbox") {
     return <AdminPanel />;
+  }
+
+  if (activePage.id === "platform-admin-decisions") {
+    return <AdminDecisionHistory />;
   }
 
   return (

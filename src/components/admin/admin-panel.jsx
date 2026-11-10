@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  BellRing,
   Building2,
   RefreshCw,
   Search,
@@ -19,14 +20,16 @@ import AdminApplicationDialog from "./admin-application-dialog.jsx";
 import AdminReviewDialog from "./admin-review-dialog.jsx";
 import AdminUsersTable from "./admin-users-table.jsx";
 import AdminDeleteUserDialog from "./admin-delete-user-dialog.jsx";
+import AdminNotifications from "./admin-notifications.jsx";
 import "./admin.css";
 import "./admin-management.css";
 
 const statusFilters = ["all", "pending", "approved", "rejected"];
 const USERS_PER_PAGE = 10;
+const APPLICATION_REFRESH_MS = 30_000;
 
 function AdminPanel() {
-  const [activeTab, setActiveTab] = useState("users");
+  const [activeTab, setActiveTab] = useState("notifications");
   const [applications, setApplications] = useState([]);
   const [users, setUsers] = useState([]);
   const [access, setAccess] = useState("checking");
@@ -43,17 +46,58 @@ function AdminPanel() {
   const [reviewTarget, setReviewTarget] = useState(null);
   const [userToDelete, setUserToDelete] = useState(null);
   const [busyId, setBusyId] = useState("");
+  const [applicationsLastUpdated, setApplicationsLastUpdated] = useState(null);
+  const [newProjectIds, setNewProjectIds] = useState([]);
+  const pendingApplicationIds = useRef(null);
+  const isApplicationRequestInFlight = useRef(false);
 
-  const loadApplications = useCallback(async () => {
-    setIsLoadingApplications(true);
-    setError("");
+  const loadApplications = useCallback(async ({ silent = false } = {}) => {
+    if (isApplicationRequestInFlight.current) return;
+
+    isApplicationRequestInFlight.current = true;
+    if (!silent) {
+      setIsLoadingApplications(true);
+      setError("");
+    }
+
     try {
       const result = await getBusinessApplications();
-      setApplications(result.applications ?? []);
+      const nextApplications = result.applications ?? [];
+      const nextPendingIds = new Set(
+        nextApplications
+          .filter((application) => application.verification_status === "pending")
+          .map((application) => application.id),
+      );
+
+      const previousPendingIds = pendingApplicationIds.current;
+      const newlyPendingIds = previousPendingIds
+        ? [...nextPendingIds].filter(
+          (applicationId) => !previousPendingIds.has(applicationId),
+        )
+        : [];
+
+      setNewProjectIds((currentIds) => [
+        ...new Set([
+          ...currentIds.filter((applicationId) => nextPendingIds.has(applicationId)),
+          ...newlyPendingIds,
+        ]),
+      ]);
+
+      if (newlyPendingIds.length > 0) {
+        setFeedback({
+          message: newlyPendingIds.length === 1 ? "A new business project is ready for review." : `${newlyPendingIds.length} new business projects are ready for review.`,
+          variant: "success",
+        });
+      }
+
+      pendingApplicationIds.current = nextPendingIds;
+      setApplications(nextApplications);
+      setApplicationsLastUpdated(new Date());
     } catch (requestError) {
-      setError(requestError.message);
+      if (!silent) setError(requestError.message);
     } finally {
-      setIsLoadingApplications(false);
+      isApplicationRequestInFlight.current = false;
+      if (!silent) setIsLoadingApplications(false);
     }
   }, []);
 
@@ -102,12 +146,29 @@ function AdminPanel() {
     };
   }, [loadApplications, loadUsers]);
 
+  useEffect(() => {
+    if (access !== "allowed") return undefined;
+
+    const refreshId = window.setInterval(() => {
+      void loadApplications({ silent: true });
+    }, APPLICATION_REFRESH_MS);
+
+    return () => window.clearInterval(refreshId);
+  }, [access, loadApplications]);
+
   const applicationCounts = useMemo(() => ({
     all: applications.length,
     pending: applications.filter((item) => item.verification_status === "pending").length,
     approved: applications.filter((item) => item.verification_status === "approved").length,
     rejected: applications.filter((item) => item.verification_status === "rejected").length,
   }), [applications]);
+
+  const pendingApplications = useMemo(
+    () => applications
+      .filter((application) => application.verification_status === "pending")
+      .sort((first, second) => new Date(second.created_at) - new Date(first.created_at)),
+    [applications],
+  );
 
   const visibleApplications = useMemo(() => {
     const query = applicationSearch.trim().toLowerCase();
@@ -145,6 +206,11 @@ function AdminPanel() {
   function requestReview(application, decision) {
     setApplicationToView(null);
     setReviewTarget({ application, decision });
+  }
+
+  function viewApplication(application) {
+    setNewProjectIds((currentIds) => currentIds.filter((applicationId) => applicationId !== application.id));
+    setApplicationToView(application);
   }
 
   async function confirmReview(note) {
@@ -213,8 +279,8 @@ function AdminPanel() {
           <span className="admin-title-icon"><ShieldCheck size={22} aria-hidden="true" /></span>
           <div>
             <p className="admin-eyebrow">COUNTER POS CONTROL CENTER</p>
-            <h1>Platform admin</h1>
-            <p>Manage user accounts and review new workspace applications.</p>
+            <h1>Admin control room</h1>
+            <p>Keep people, projects, and decisions moving with confidence.</p>
           </div>
         </div>
         <button className="admin-refresh-button" type="button" onClick={handleRefresh} disabled={isLoading}>
@@ -223,15 +289,30 @@ function AdminPanel() {
       </header>
 
       <div className="admin-tabs" role="tablist" aria-label="Admin sections">
+        <button type="button" role="tab" aria-selected={activeTab === "notifications"} className={activeTab === "notifications" ? "active" : ""} onClick={() => setActiveTab("notifications")}>
+          <BellRing size={17} aria-hidden="true" /> Project inbox <span>{isLoadingApplications || error ? "—" : applicationCounts.pending}</span>
+        </button>
         <button type="button" role="tab" aria-selected={activeTab === "users"} className={activeTab === "users" ? "active" : ""} onClick={() => setActiveTab("users")}>
-          <UsersRound size={17} aria-hidden="true" /> Users &amp; data <span>{isLoadingUsers || usersError ? "—" : users.length}</span>
+          <UsersRound size={17} aria-hidden="true" /> People &amp; data <span>{isLoadingUsers || usersError ? "—" : users.length}</span>
         </button>
         <button type="button" role="tab" aria-selected={activeTab === "applications"} className={activeTab === "applications" ? "active" : ""} onClick={() => setActiveTab("applications")}>
-          <Building2 size={17} aria-hidden="true" /> Business applications <span>{applicationCounts.pending}</span>
+          <Building2 size={17} aria-hidden="true" /> Project desk <span>{applicationCounts.pending}</span>
         </button>
       </div>
 
-      {activeTab === "users" ? (
+      {activeTab === "notifications" ? (
+        <AdminNotifications
+          applications={pendingApplications}
+          isLoading={isLoadingApplications}
+          error={error}
+          lastUpdated={applicationsLastUpdated}
+          newProjectIds={newProjectIds}
+          onRefresh={() => void loadApplications()}
+          onReview={requestReview}
+          onView={viewApplication}
+          busyId={busyId}
+        />
+      ) : activeTab === "users" ? (
         <section className="admin-queue-card" aria-labelledby="admin-users-title">
           <div className="admin-queue-heading">
             <div>
@@ -303,7 +384,7 @@ function AdminPanel() {
               <div><strong>Could not load applications</strong><p>{error}</p><button className="admin-secondary-button" type="button" onClick={() => void loadApplications()}>Try again</button></div>
             </div>
           ) : (
-            <AdminApplicationsTable applications={visibleApplications} onView={setApplicationToView} onReview={requestReview} busyId={busyId} />
+            <AdminApplicationsTable applications={visibleApplications} onView={viewApplication} onReview={requestReview} busyId={busyId} />
           )}
         </section>
       )}

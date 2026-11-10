@@ -107,7 +107,7 @@ export default function AppRoutes({
             path={path}
             element={
               <RequireAuth onSignOut={handleSignOut}>
-                {path === "/admin" ? (
+                {path.startsWith("/admin") ? (
                   <RequirePlatformAdmin>{dashboard}</RequirePlatformAdmin>
                 ) : (
                   dashboard

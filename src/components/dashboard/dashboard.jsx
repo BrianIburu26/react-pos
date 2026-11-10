@@ -15,10 +15,10 @@ function Dashboard({ theme, onThemeChange, user, username, onSignOut }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(
-    location.pathname === "/admin",
+    location.pathname.startsWith("/admin"),
   );
   const { dataError, dismissDataError } = usePosData();
-  const isAdminRoute = location.pathname === "/admin";
+  const isAdminRoute = location.pathname.startsWith("/admin");
 
 
   useEffect(() => {
@@ -97,6 +97,8 @@ function Dashboard({ theme, onThemeChange, user, username, onSignOut }) {
           onToggleSidebar={() =>
             setIsSidebarCollapsed((collapsed) => !collapsed)
           }
+          isPlatformAdmin={isPlatformAdmin}
+          onOpenProjectInbox={() => navigate("/admin")}
         />
 
         <DashboardDataNotice

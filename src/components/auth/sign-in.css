@@ -1749,13 +1749,13 @@
   }
 }
 .signin-toast {
-  left: 18px;
-  right: auto;
+  left: auto;
+  right: 18px;
 }
 @media (max-width: 600px) {
   .signin-toast {
-    left: 10px;
-    right: auto;
+    left: auto;
+    right: 10px;
     width: calc(100vw - 20px);
   }
 }

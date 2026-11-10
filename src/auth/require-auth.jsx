@@ -14,7 +14,7 @@ function RequireAuth({ children, onSignOut }) {
     refreshWorkspace,
   } = usePosData();
   const location = useLocation();
-  const isAdminRoute = location.pathname === "/admin";
+  const isAdminRoute = location.pathname.startsWith("/admin");
 
   if (isAuthLoading || (user && isWorkspaceLoading)) {
     return <LoadingScreen />;

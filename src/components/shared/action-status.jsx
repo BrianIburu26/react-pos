@@ -34,7 +34,7 @@ export function ActionStatus({ notice, setNotice }) {
   return (
     <aside
       className={[
-        "tw:fixed tw:end-4 tw:bottom-4 tw:z-[1000]",
+        "tw:fixed tw:end-4 tw:top-4 tw:z-[1200]",
         "tw:flex tw:w-max tw:max-w-[min(26rem,calc(100vw_-_2rem))]",
         "tw:items-center tw:gap-3 tw:rounded-xl tw:border tw:border-solid",
         "tw:border-brayo-border tw:border-s-4 tw:bg-brayo-surface",

@@ -1,4 +1,5 @@
 import {
+  BellRing,
   PanelLeftOpen,
   PanelLeftClose,
 } from "lucide-react";
@@ -12,7 +13,14 @@ function DashboardHeader({
   onToggleSidebar,
   theme,
   onThemeChange,
+  isPlatformAdmin,
+  onOpenProjectInbox,
 }) {
+  const firstName = username?.trim().split(/\s+/)[0] || "there";
+  const initial = firstName.charAt(0).toUpperCase();
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+
   return (
     <header className="dashboard-topbar">
       <div className="dashboard-topbar-controls">
@@ -48,9 +56,29 @@ function DashboardHeader({
 
       <strong className="dashboard-topbar-title">Counter POS</strong>
 
-      <ThemeSwitcher theme={theme} onThemeChange={onThemeChange} className="tw:justify-self-end" />
+      <div className="tw:col-span-2 tw:flex tw:items-center tw:justify-end tw:gap-2">
+        <ThemeSwitcher theme={theme} onThemeChange={onThemeChange} />
 
-      <span className="dashboard-topbar-account">{username}</span>
+        {isPlatformAdmin && (
+          <button
+            className="tw:inline-flex tw:min-h-10 tw:cursor-pointer tw:items-center tw:gap-2 tw:rounded-lg tw:border tw:border-solid tw:border-brayo-border tw:bg-brayo-surface tw:px-3 tw:text-sm tw:font-semibold tw:text-brayo-ink tw:hover:bg-brayo-page tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-brayo-primary"
+            type="button"
+            onClick={onOpenProjectInbox}
+          >
+            <BellRing size={16} aria-hidden="true" />
+            <span className="tw:hidden tw:md:inline">Project inbox</span>
+          </button>
+        )}
+
+        <div className="dashboard-topbar-account tw:flex tw:items-center tw:gap-2 tw:rounded-xl tw:border tw:border-solid tw:border-brayo-border tw:bg-brayo-surface tw:px-2 tw:py-1.5">
+          <span className="tw:grid tw:size-8 tw:place-items-center tw:rounded-lg tw:bg-brayo-primary tw:text-xs tw:font-bold tw:text-white" aria-hidden="true">{initial}</span>
+          <span className="tw:hidden tw:min-w-0 tw:sm:grid">
+            <small className="tw:text-[11px] tw:font-medium tw:text-brayo-muted">{greeting}</small>
+            <strong className="tw:max-w-28 tw:truncate tw:text-sm tw:text-brayo-ink">{firstName}</strong>
+          </span>
+          {isPlatformAdmin && <span className="tw:hidden tw:rounded-full tw:bg-[color-mix(in_srgb,var(--pos-teal)_12%,var(--pos-surface))] tw:px-2 tw:py-0.5 tw:text-[10px] tw:font-bold tw:text-[var(--pos-teal-dark)] tw:lg:inline">Admin</span>}
+        </div>
+      </div>
     </header>
   );
 }

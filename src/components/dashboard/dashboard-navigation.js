@@ -79,7 +79,16 @@ const dashboardNavigation = [
   },
   { id: "settings", label: "Settings", Icon: Settings, path: "/settings" },
   { id: "team-access", label: "Team & access", Icon: UserRoundCog, path: "/team" },
-  { id: "platform-admin", label: "Admin panel", Icon: ShieldCheck, path: "/admin" },
+  {
+    id: "platform-admin",
+    label: "Admin studio",
+    Icon: ShieldCheck,
+    path: "/admin",
+    children: [
+      { id: "platform-admin-inbox", label: "Project inbox", path: "/admin" },
+      { id: "platform-admin-decisions", label: "Review ledger", path: "/admin/decisions" },
+    ],
+  },
 ];
 
 export const dashboardPages = dashboardNavigation.flatMap((item) =>
