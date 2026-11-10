@@ -6,11 +6,6 @@
   gap: 18px;
   padding: 24px;
   background:
-    radial-gradient(
-      circle at 50% 35%,
-      color-mix(in srgb, var(--pos-teal) 11%, transparent),
-      transparent 34rem
-    ),
     var(--pos-page);
   color: var(--pos-ink);
 }
@@ -41,7 +36,7 @@
   flex: 0 0 46px;
   place-items: center;
   border-radius: 15px;
-  background: linear-gradient(145deg, var(--pos-teal), var(--pos-teal-dark));
+  background: var(--brayo-primary);
   color: #fff;
   box-shadow: 0 8px 20px color-mix(in srgb, var(--pos-teal) 25%, transparent);
 }
@@ -108,7 +103,7 @@
   width: 38%;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--pos-teal), #56c5c8);
+  background: var(--brayo-primary);
   animation: loading-screen-progress 1.35s ease-in-out infinite;
 }
 

@@ -71,7 +71,7 @@
   place-items: center;
   border: 1px solid rgb(37 194 210 / 25%);
   border-radius: 14px;
-  background: linear-gradient(145deg, #17a5bb, #087b94);
+  background: var(--brayo-primary);
   box-shadow: 0 7px 18px rgb(7 139 166 / 24%);
   color: #ffffff;
 }
@@ -213,7 +213,6 @@
   position: relative;
   padding: clamp(70px, 9vw, 116px) 0 clamp(76px, 10vw, 124px);
   background:
-    radial-gradient(circle at 78% 44%, rgb(7 139 166 / 12%), transparent 32%),
     var(--pos-page);
 }
 

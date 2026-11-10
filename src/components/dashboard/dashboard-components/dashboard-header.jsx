@@ -2,7 +2,6 @@ import {
   PanelLeftOpen,
   PanelLeftClose,
   Sun,
-  Monitor,
   Moon,
 } from "lucide-react";
 
@@ -17,7 +16,6 @@ function DashboardHeader({
 }) {
   const themeOptions = [
     { value: "light", label: "Light theme", Icon: Sun },
-    { value: "system", label: "System theme", Icon: Monitor },
     { value: "dark", label: "Dark theme", Icon: Moon },
   ];
 

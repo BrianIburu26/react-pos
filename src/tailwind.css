@@ -1,0 +1,12 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
+
+@theme inline {
+  --color-brayo-page: var(--pos-page);
+  --color-brayo-surface: var(--pos-surface);
+  --color-brayo-ink: var(--pos-ink);
+  --color-brayo-muted: var(--pos-muted);
+  --color-brayo-border: var(--pos-border);
+  --color-brayo-primary: var(--brayo-primary);
+}

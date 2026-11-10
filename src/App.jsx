@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import LandingPage from "./components/landing-page/landing-page.jsx";
 import PrivacyPage from "./privacy.jsx";
 import SeoMeta from "./components/seo/seo-meta.jsx";
@@ -45,6 +45,31 @@ const InvitationAccept = lazyWithLoadingDelay(
   () => import("./components/auth/invitation-accept.jsx"),
 );
 
+const DEVICE_THEME_QUERY = "(prefers-color-scheme: dark)";
+
+function subscribeToDeviceTheme(onChange) {
+  const media = window.matchMedia(DEVICE_THEME_QUERY);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+function getDeviceTheme() {
+  return window.matchMedia(DEVICE_THEME_QUERY).matches ? "dark" : "light";
+}
+
+function getServerTheme() {
+  return "system";
+}
+
+function readThemePreference() {
+  try {
+    const saved = window.localStorage.getItem("pos-theme");
+    return saved === "light" || saved === "dark" ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
 function App() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -54,44 +79,27 @@ function App() {
     document.getElementById("root")?.dataset.prerendered === "true" &&
     ["/", "/privacy"].includes(window.location.pathname);
 
-  const [theme, setTheme] = useState(() => {
-    if (isPreRenderedPublicPage) return "system";
-
-    try {
-      const savedTheme = window.localStorage.getItem("pos-theme");
-      return ["system", "light", "dark"].includes(savedTheme)
-        ? savedTheme
-        : "system";
-    } catch {
-      return "system";
-    }
-  });
+  const deviceTheme = useSyncExternalStore(subscribeToDeviceTheme, getDeviceTheme, getServerTheme);
+  const [themePreference, setTheme] = useState(() =>
+    isPreRenderedPublicPage ? null : readThemePreference(),
+  );
   const [isThemeReady, setIsThemeReady] = useState(!isPreRenderedPublicPage);
+  const theme = themePreference ?? deviceTheme;
 
   useEffect(() => {
     if (isThemeReady) return;
-
-    try {
-      const savedTheme = window.localStorage.getItem("pos-theme");
-      if (["system", "light", "dark"].includes(savedTheme)) {
-        setTheme(savedTheme);
-      }
-    } catch {
-      // Keep the server-rendered system theme if storage is unavailable.
-    } finally {
-      setIsThemeReady(true);
-    }
+    setTheme(readThemePreference());
+    setIsThemeReady(true);
   }, [isThemeReady]);
 
   useEffect(() => {
-    if (!isThemeReady) return;
-
+    if (!isThemeReady || themePreference === null) return;
     try {
-      window.localStorage.setItem("pos-theme", theme);
+      window.localStorage.setItem("pos-theme", themePreference);
     } catch {
-      // The selected theme still works for this visit if storage is unavailable.
+      // The selected theme still works for this visit.
     }
-  }, [isThemeReady, theme]);
+  }, [isThemeReady, themePreference]);
 
   const username =
     user?.user_metadata?.username ||

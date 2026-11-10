@@ -9,9 +9,7 @@
   place-items: center;
   padding: 32px 18px;
   background:
-    radial-gradient(circle at 12% 12%, rgb(10 145 165 / 10%), transparent 28rem),
-    radial-gradient(circle at 90% 85%, rgb(18 54 66 / 8%), transparent 27rem),
-    #f2f7f8;
+    var(--pos-page);
   color: var(--invite-ink);
   font-family: Inter, "Segoe UI", sans-serif;
 }
@@ -45,7 +43,7 @@
   height: 43px;
   place-items: center;
   border-radius: 14px;
-  background: linear-gradient(145deg, #11a9bb, #087e96);
+  background: var(--brayo-primary);
   color: white;
   box-shadow: 0 8px 18px rgb(10 145 165 / 20%);
 }
@@ -200,7 +198,7 @@
   margin-top: 7px;
   border: 0;
   border-radius: 11px;
-  background: linear-gradient(110deg, #0b9caf, #087e96);
+  background: var(--brayo-primary);
   box-shadow: 0 9px 20px rgb(10 145 165 / 19%);
   color: white;
   font: inherit;

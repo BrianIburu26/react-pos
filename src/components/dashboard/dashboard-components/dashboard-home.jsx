@@ -61,7 +61,7 @@ function DashboardHome({ username }) {
   }
 
   return (
-    <div className="dashboard-home">
+    <div className="dashboard-home tw:min-w-0 tw:text-brayo-ink">
       <DashboardWelcome
         username={username}
         dateRange={dateRange}

@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Check,
   Menu,
-  Monitor,
   Moon,
   Store,
   Sun,
@@ -13,7 +12,6 @@ import {
 
 const themeOptions = [
   { value: "light", label: "Light", Icon: Sun },
-  { value: "system", label: "System", Icon: Monitor },
   { value: "dark", label: "Dark", Icon: Moon },
 ];
 
@@ -22,7 +20,7 @@ function LandingHeader({ theme, onThemeChange }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const activeTheme =
-    themeOptions.find((option) => option.value === theme) ?? themeOptions[1];
+    themeOptions.find((option) => option.value === theme) ?? themeOptions[0];
 
   const ActiveThemeIcon = activeTheme.Icon;
 

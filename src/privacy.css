@@ -25,7 +25,7 @@
   .privacy-page.theme-system .privacy-hero-card,
   .privacy-page.theme-system .privacy-contact {
     border-color: #294b57;
-    background: linear-gradient(135deg, #142f39, #172832);
+    background: var(--brayo-dark-surface);
   }
 
   .privacy-page.theme-system .privacy-hero-card h2,
@@ -98,7 +98,7 @@
   display: grid;
   place-items: center;
   border-radius: 13px;
-  background: linear-gradient(145deg, #119eb5, #075477);
+  background: var(--brayo-primary);
   color: #fff;
   box-shadow: 0 7px 17px #087a9c30;
 }
@@ -212,7 +212,7 @@
   padding: 25px;
   border: 1px solid #c8e1e7;
   border-radius: 19px;
-  background: linear-gradient(135deg, #e6f7f8, #f3f8fa);
+  background: #e6f2ef;
   box-shadow: 0 17px 40px #12364212;
 }
 .privacy-hero-card::after {
@@ -452,7 +452,7 @@
   gap: 16px;
   border: 1px solid #c8e1e7;
   border-radius: 15px;
-  background: linear-gradient(115deg, #e9f7f8, #f5f9fa);
+  background: #e6f2ef;
 }
 .privacy-contact-icon {
   width: 42px;
@@ -525,7 +525,7 @@
 .privacy-page.theme-dark .privacy-hero-card,
 .privacy-page.theme-dark .privacy-contact {
   border-color: #294b57;
-  background: linear-gradient(135deg, #142f39, #172832);
+  background: var(--brayo-dark-surface);
 }
 .privacy-page.theme-dark .privacy-hero-card h2,
 .privacy-page.theme-dark .privacy-contact h2 {

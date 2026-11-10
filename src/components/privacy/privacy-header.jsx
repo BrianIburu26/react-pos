@@ -10,10 +10,9 @@ function PrivacyHeader({ theme, onThemeChange }) {
         <label className="privacy-theme-picker">
           <span>Theme</span>
           <select
-            value={theme}
+            value={theme === "dark" ? "dark" : "light"}
             onChange={(event) => onThemeChange?.(event.target.value)}
           >
-            <option value="system">System</option>
             <option value="light">Light</option>
             <option value="dark">Dark</option>
           </select>

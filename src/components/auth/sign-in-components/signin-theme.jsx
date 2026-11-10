@@ -2,7 +2,6 @@ import { useState } from "react";
 import { ThemeIcon } from "./signin-icons";
 
 const themeOptions = [
-  { mode: "system", label: "System" },
   { mode: "light", label: "Light" },
   { mode: "dark", label: "Dark" },
 ];

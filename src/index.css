@@ -11,19 +11,22 @@ body,
 }
 
 :root {
-  --pos-page: #f3f7f8;
+  --brayo-navy: #101e30;
+  --brayo-primary: #0f6b62;
+  --brayo-dark-surface: #162335;
+  --pos-page: #f1f5f9;
   --pos-surface: #ffffff;
-  --pos-surface-soft: #f7fafb;
-  --pos-input: #fbfdfd;
-  --pos-hover: #f5fafb;
-  --pos-ink: #15343d;
-  --pos-muted: #667b84;
-  --pos-border: #dce7ea;
+  --pos-surface-soft: #f6f8fb;
+  --pos-input: #fbfcfe;
+  --pos-hover: #edf2f7;
+  --pos-ink: #142033;
+  --pos-muted: #52647a;
+  --pos-border: #dce4ee;
   --pos-teal: #078ba6;
   --pos-teal-dark: #06758d;
   --pos-navy: #123642;
-  --pos-dialog-start: #effafb;
-  --pos-dialog-end: #f8fcfd;
+  --pos-dialog-start: #edf5f3;
+  --pos-dialog-end: #f7faf9;
   --pos-radius: 16px;
 }
 
@@ -40,37 +43,37 @@ body {
 }
 
 .app-shell[data-theme="dark"] {
-  --pos-page: #0c171c;
-  --pos-surface: #14252c;
-  --pos-surface-soft: #1a3038;
-  --pos-input: #102128;
-  --pos-hover: #1b333c;
-  --pos-ink: #e5eef1;
-  --pos-muted: #a4b7bd;
-  --pos-border: #2a424b;
+  --pos-page: #0d1522;
+  --pos-surface: #162335;
+  --pos-surface-soft: #1d2b40;
+  --pos-input: #111d2f;
+  --pos-hover: #22334a;
+  --pos-ink: #f1f5f9;
+  --pos-muted: #b0bfd1;
+  --pos-border: #304056;
   --pos-teal: #19a1b6;
   --pos-teal-dark: #0a849a;
   --pos-navy: #d7e8ec;
-  --pos-dialog-start: #172d35;
-  --pos-dialog-end: #12262e;
+  --pos-dialog-start: #1c2a3e;
+  --pos-dialog-end: #162335;
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   .app-shell[data-theme="system"] {
-    --pos-page: #0c171c;
-    --pos-surface: #14252c;
-    --pos-surface-soft: #1a3038;
-    --pos-input: #102128;
-    --pos-hover: #1b333c;
-    --pos-ink: #e5eef1;
-    --pos-muted: #a4b7bd;
-    --pos-border: #2a424b;
+    --pos-page: #0d1522;
+    --pos-surface: #162335;
+    --pos-surface-soft: #1d2b40;
+    --pos-input: #111d2f;
+    --pos-hover: #22334a;
+    --pos-ink: #f1f5f9;
+    --pos-muted: #b0bfd1;
+    --pos-border: #304056;
     --pos-teal: #19a1b6;
     --pos-teal-dark: #0a849a;
     --pos-navy: #d7e8ec;
-    --pos-dialog-start: #172d35;
-    --pos-dialog-end: #12262e;
+    --pos-dialog-start: #1c2a3e;
+    --pos-dialog-end: #162335;
     color-scheme: dark;
   }
 }
