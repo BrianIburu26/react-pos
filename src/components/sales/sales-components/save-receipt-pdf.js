@@ -11,6 +11,9 @@ export function saveReceiptPdf(sale, businessSettings = {}) {
   const formatMoney = (amount) =>
     formatCurrency(amount, businessSettings.currencySymbol);
   const items = sale.items ?? [];
+  const serviceCheckout = sale.serviceCheckout;
+  const balance = Number(sale.installmentBalance ?? serviceCheckout?.balance ?? Math.max(0, sale.total - (sale.amountPaid ?? sale.total)));
+  const change = Number(sale.changeDue ?? 0);
   const margin = 5;
   const receiptWidth = businessSettings.receiptWidth === "58mm" ? 58 : 80;
   const contentWidth = receiptWidth - margin * 2;
@@ -32,6 +35,24 @@ export function saveReceiptPdf(sale, businessSettings = {}) {
     ["Customer", sale.customerName || "Walk-in customer"],
     ["Payment method", formatPaymentMethod(sale.paymentMethod)],
   ];
+
+  if (serviceCheckout) {
+    const status = serviceCheckout.status ?? serviceCheckout.request.status;
+    metaRows.push(
+      ["Service status", status === "ongoing" ? "Ongoing" : "Completed"],
+      ["Amount paid", formatMoney(sale.amountPaid)],
+      ["Balance due", formatMoney(balance)],
+    );
+    if (change > 0) metaRows.push(["Cash change", formatMoney(change)]);
+  }
+
+  if (!serviceCheckout && (balance > 0 || sale.installment)) {
+    metaRows.push(["Amount paid", formatMoney(sale.installment ? sale.total : sale.amountPaid)], ["Balance due", formatMoney(balance)]);
+  }
+  if (sale.installment) metaRows.push(["Payment reference", sale.paymentReference]);
+  if (!serviceCheckout && change > 0) {
+    metaRows.push(["Cash received", formatMoney(sale.amountPaid)], ["Cash change", formatMoney(change)]);
+  }
 
   if (businessSettings.includeContact && businessSettings.businessPhone) {
     metaRows.push(["Phone", businessSettings.businessPhone]);
@@ -103,7 +124,7 @@ export function saveReceiptPdf(sale, businessSettings = {}) {
 
   pdf.setTextColor(7, 139, 166);
   pdf.setFontSize(7);
-  pdf.text("OFFICIAL SALES RECEIPT", receiptWidth / 2, y, {
+  pdf.text(sale.installment ? "PAYMENT RECEIPT" : "OFFICIAL SALES RECEIPT", receiptWidth / 2, y, {
     align: "center",
   });
   y += 5;
@@ -203,7 +224,7 @@ export function saveReceiptPdf(sale, businessSettings = {}) {
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(9);
   pdf.setTextColor(24, 50, 60);
-  pdf.text("TOTAL PAID", margin, y);
+  pdf.text(sale.installment ? "PAYMENT APPLIED" : serviceCheckout || balance > 0 ? "TOTAL" : "TOTAL PAID", margin, y);
   pdf.setFontSize(12);
   pdf.setTextColor(8, 127, 96);
   pdf.text(formatMoney(sale.total), rightEdge, y, { align: "right" });
@@ -215,11 +236,11 @@ export function saveReceiptPdf(sale, businessSettings = {}) {
 
   pdf.setFillColor(239, 249, 244);
   pdf.setDrawColor(201, 234, 220);
-  pdf.roundedRect(receiptWidth / 2 - 11, y - 4, 22, 8, 3, 3, "FD");
+  pdf.roundedRect(receiptWidth / 2 - 14, y - 4, 28, 8, 3, 3, "FD");
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(7);
   pdf.setTextColor(8, 127, 96);
-  pdf.text("PAID", receiptWidth / 2, y + 1, { align: "center" });
+  pdf.text(balance > 0 ? "BALANCE DUE" : "PAID", receiptWidth / 2, y + 1, { align: "center" });
 
   y += 10;
   pdf.setFont("helvetica", "normal");
@@ -229,6 +250,6 @@ export function saveReceiptPdf(sale, businessSettings = {}) {
     align: "center",
   });
 
-  pdf.save(`${sale.receiptNumber}.pdf`);
+  pdf.save(`${sale.paymentReference ?? sale.receiptNumber}.pdf`);
 }
 

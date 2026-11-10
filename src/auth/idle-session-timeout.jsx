@@ -119,7 +119,7 @@ function IdleSessionTimeout() {
 
   return (
     <aside
-      className={"tw:fixed tw:inset-x-3 tw:bottom-3 tw:z-[1100] tw:grid tw:grid-cols-[auto_minmax(0,1fr)] tw:items-start tw:gap-3 tw:overflow-hidden tw:rounded-xl tw:border tw:border-solid tw:bg-brayo-surface tw:p-4 tw:text-brayo-ink tw:shadow-xl tw:sm:start-auto tw:sm:w-[min(36rem,calc(100vw-2rem))] " + (signOutFailed ? "tw:border-red-500" : "tw:border-brayo-border")}
+      className={"tw:fixed tw:inset-x-3 tw:top-3 tw:z-[1100] tw:grid tw:grid-cols-[auto_minmax(0,1fr)] tw:items-start tw:gap-3 tw:overflow-hidden tw:rounded-xl tw:border tw:border-solid tw:bg-brayo-surface tw:p-4 tw:text-brayo-ink tw:shadow-xl tw:sm:start-auto tw:sm:w-[min(28rem,calc(100vw-2rem))] " + (signOutFailed ? "tw:border-red-500" : "tw:border-brayo-border")}
       role={signOutFailed ? "alert" : "status"}
       aria-live={signOutFailed ? "assertive" : "polite"}
     >
@@ -137,7 +137,7 @@ function IdleSessionTimeout() {
             : "You will be signed out after two minutes without activity."}
         </p>
         {isWarning && (
-          <span className="tw:mt-2 tw:block tw:text-sm tw:font-semibold tw:tabular-nums" aria-live="off">
+          <span className="tw:mt-2 tw:inline-flex tw:gap-1 tw:rounded-md tw:bg-brayo-page tw:px-2 tw:py-1 tw:text-sm tw:font-semibold tw:tabular-nums" aria-live="off">
             Signing out in <time>{formatCountdown(secondsRemaining)}</time>
           </span>
         )}

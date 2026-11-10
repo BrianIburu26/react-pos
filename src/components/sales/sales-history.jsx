@@ -1,3 +1,5 @@
+import { ListFilter, Wallet } from "lucide-react";
+import { formatCurrency } from "../../format-currency.js";
 import { useMemo, useState } from "react";
 import usePosData from "../../contexts/use-pos-data";
 import SalesDeleteDialog from "./sales-components/sales-delete-dialog";
@@ -8,17 +10,30 @@ import SalesHistoryTable from "./sales-components/sales-history-table";
 import SalesReceipt from "./sales-components/sales-receipt";
 import DataExchangeTools from "../data-exchange/data-exchange-tools";
 
-function SalesHistory() {
-  const { sales, businessSettings, deleteSale } = usePosData();
+function SalesHistory({ invoicesOnly = false }) {
+  const { sales, businessSettings, deleteSale, updateServiceCheckout, updateInvoiceTerms } = usePosData();
+  const [balanceFilter, setBalanceFilter] = useState("all");
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Nairobi" }).format(new Date());
   const [searchTerm, setSearchTerm] = useState("");
   const [saleToView, setSaleToView] = useState(null);
   const [saleToDelete, setSaleToDelete] = useState(null);
 
   const filteredSales = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
-    if (!query) return sales;
-
-    return sales.filter((sale) => {
+    const records = invoicesOnly
+      ? sales.filter((sale) => sale.customerId && (sale.amountPaid < sale.total ||
+        sale.invoicePayments?.length || sale.serviceCheckout?.request.amountPaid < sale.total))
+      : sales;
+    return records.filter((sale) => {
+      if (invoicesOnly && balanceFilter !== "all") {
+        const open = sale.amountPaid < sale.total;
+        const due = sale.invoiceDueDate;
+        if (balanceFilter === "paid" && open) return false;
+        if (balanceFilter === "open" && !open) return false;
+        if (balanceFilter === "today" && (!open || due !== today)) return false;
+        if (balanceFilter === "overdue" && (!open || !due || due >= today)) return false;
+      }
+      if (!query) return true;
       const searchable = [
         sale.receiptNumber,
         sale.customerName,
@@ -29,7 +44,7 @@ function SalesHistory() {
         .toLowerCase();
       return searchable.includes(query);
     });
-  }, [sales, searchTerm]);
+  }, [balanceFilter, invoicesOnly, sales, searchTerm, today]);
 
   const totalSales = sales.reduce(
     (sum, sale) => sum + Number(sale.total || 0),
@@ -45,6 +60,26 @@ function SalesHistory() {
 
   return (
     <section className="dashboard-panel sales-history-panel">
+      {invoicesOnly && (
+        <div className="invoice-balance-heading">
+          <div>
+            <h2>Invoices &amp; Balances</h2>
+            <div className="invoice-outstanding"><span className="invoice-wallet"><Wallet size={19} aria-hidden="true" /></span><span><small>Total outstanding</small><strong>{formatCurrency(
+              sales.reduce((sum, sale) => sum + (sale.customerId ? Math.max(0, sale.total - sale.amountPaid) : 0), 0),
+              businessSettings.currencySymbol,
+            )}</strong></span></div>
+          </div>
+          <label><span><ListFilter size={15} aria-hidden="true" /> Balance status</span>
+            <select value={balanceFilter} onChange={(event) => setBalanceFilter(event.target.value)}>
+              <option value="all">All invoices</option>
+              <option value="open">Unpaid or partial</option>
+              <option value="today">Due today</option>
+              <option value="overdue">Overdue</option>
+              <option value="paid">Paid</option>
+            </select>
+          </label>
+        </div>
+      )}
       <SalesHistoryHeader
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
@@ -58,20 +93,23 @@ function SalesHistory() {
           />
         }
       />
-      <SalesHistorySummary
+      {!invoicesOnly && <SalesHistorySummary
         saleCount={sales.length}
         totalSales={totalSales}
         currencySymbol={businessSettings.currencySymbol}
-      />
+      />}
 
       {filteredSales.length === 0 ? (
-        <SalesHistoryEmptyState searchTerm={searchTerm} />
+        invoicesOnly ? <p>No matching invoices.</p> : <SalesHistoryEmptyState searchTerm={searchTerm} />
       ) : (
         <SalesHistoryTable
           sales={filteredSales}
           currencySymbol={businessSettings.currencySymbol}
           onViewReceipt={setSaleToView}
-          onDeleteSale={setSaleToDelete}
+          onDeleteSale={invoicesOnly ? undefined : setSaleToDelete}
+          onUpdateService={updateServiceCheckout}
+          onUpdateTerms={invoicesOnly ? updateInvoiceTerms : undefined}
+          today={today}
         />
       )}
 

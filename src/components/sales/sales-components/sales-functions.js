@@ -149,6 +149,7 @@ function useSalesFunction({
     0,
   );
 
+  const [cashReceived, setCashReceived] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cash");
   const [selectedCustomerId, setSelectedCustomerId] = useState("");
   const [completedSale, setCompletedSale] = useState(null);
@@ -268,7 +269,14 @@ function useSalesFunction({
       saleItems.reduce((sum, item) => sum + item.lineTotal, 0).toFixed(2),
     );
 
+    const tendered = cashReceived !== "" ? Number(cashReceived) : total;
+    if (!Number.isFinite(tendered) || tendered < 0 || (tendered < total && !selectedCustomer) || (tendered > total && paymentMethod !== "cash") || tendered > 9999999999.99 || Number(tendered.toFixed(2)) !== tendered) {
+      setCheckoutError("Enter a valid payment. Select a customer if there is a balance, and use cash for change.");
+      return;
+    }
+
     const sale = {
+      amountPaid: tendered,
       receiptNumber: makeReceiptNumber(),
       items: saleItems,
       total,
@@ -293,6 +301,7 @@ function useSalesFunction({
       setCompletedSale(savedSale);
       setLineItems([createEmptyLine()]);
       setSelectedCustomerId("");
+      setCashReceived("");
     } finally {
       setIsCompletingSale(false);
     }
@@ -305,6 +314,8 @@ function useSalesFunction({
   return {
     cart,
     cartTotal,
+    cashReceived,
+    setCashReceived,
     lineItems,
     paymentMethod,
     setPaymentMethod,

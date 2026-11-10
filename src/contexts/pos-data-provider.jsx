@@ -260,6 +260,20 @@ export function PosDataProvider({ children }) {
   async function recordSale(sale) {
     const result = await runDataRequest("/sales", { method: "POST", body: sale }, "We could not complete this sale.");
     if (!result) return null;
+    if (sale.serviceCheckout) {
+      setSales((current) => [result.sale, ...current.filter((item) => item.id !== result.sale.id)]);
+      if (result.sale.items.some((item) => item.type === "product")) {
+        // Read stock from the server because the saved sale may be a retry.
+        void requestWorkspaceApi("").then((workspace) => {
+          if (workspace.data?.products) {
+            setProducts((current) => current === products ? workspace.data.products : current);
+          }
+        }).catch(() => {
+          setDataError("The sale was saved. Inventory could not be refreshed.");
+        });
+      }
+      return result.sale;
+    }
     setSales((current) => [result.sale, ...current]);
     const soldQuantities = result.sale.items.reduce((quantities, item) => {
       if (item.type === "product" && item.productId) {
@@ -273,6 +287,28 @@ export function PosDataProvider({ children }) {
       return quantity ? { ...product, stock: Math.max(0, Number(product.stock) - quantity) } : product;
     }));
     return result.sale;
+  }
+
+  async function updateInvoiceTerms(saleId, terms) {
+    const result = await runDataRequest(
+      `/sales/${encodeURIComponent(saleId)}/invoice-terms`,
+      { method: "PATCH", body: terms },
+      "We could not save the invoice terms.",
+    );
+    if (!result) return false;
+    setSales((current) => current.map((sale) => sale.id === saleId ? { ...sale, ...result } : sale));
+    return true;
+  }
+
+  async function updateServiceCheckout(saleId, update) {
+    const result = await runDataRequest(
+      `/sales/${encodeURIComponent(saleId)}/service-checkout`,
+      { method: "PATCH", body: update },
+      "We could not update the service checkout.",
+    );
+    if (!result) return null;
+    setSales((current) => current.map((sale) => sale.id === saleId ? { ...sale, ...result } : sale));
+    return result;
   }
 
   async function deleteSale(sale) {
@@ -320,7 +356,7 @@ export function PosDataProvider({ children }) {
     customers, addCustomer, updateCustomer, removeCustomer,
     expenses, addExpense, updateExpense, removeExpense,
     importWorkspaceRecords,
-    sales, recordSale, deleteSale,
+    sales, recordSale, updateInvoiceTerms, updateServiceCheckout, deleteSale,
     businessSettings, updateBusinessSettings,
     quickAccess, setQuickAccess,
     workspaceStatus, workspaceBusiness, isWorkspaceLoading, refreshWorkspace,

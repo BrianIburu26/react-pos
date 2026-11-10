@@ -78,7 +78,11 @@ function toSale(sale, saleItems, customerNames) {
     receiptNumber: sale.receipt_number,
     items,
     total: Number(sale.total),
-    cost: items.reduce((sum, item) => sum + item.costPrice * item.quantity, 0),
+    serviceCheckout: sale.service_checkout ?? null,
+    invoicePayments: sale.invoice_payments ?? null,
+    invoiceDueDate: sale.invoice_due_date ?? null,
+    invoiceNotes: sale.invoice_notes ?? null,
+    cost: sale.service_checkout?.totalCost ?? items.reduce((sum, item) => sum + item.costPrice * item.quantity, 0),
     paymentMethod: sale.payment_method,
     customerId: sale.customer_id,
     customerName: customerNames.get(sale.customer_id) ?? "Walk-in customer",
@@ -1221,8 +1225,9 @@ workspaceRouter.post("/sales", async (request, response) => {
     const context = await getActiveBusiness(request, response);
     if (!context) return;
 
+    const advanced = request.body?.serviceCheckout;
     const items = Array.isArray(request.body?.items) ? request.body.items : [];
-    if (items.length === 0 || items.length > 100) {
+    if (!advanced && (items.length === 0 || items.length > 100)) {
       return response
         .status(400)
         .json({ message: "Add at least one item to the sale." });
@@ -1244,10 +1249,10 @@ workspaceRouter.post("/sales", async (request, response) => {
         .json({ message: "Check each sale item, quantity and price." });
     }
 
-    const amountPaid = rpcItems.reduce(
-      (total, item) => total + item.quantity * item.unit_price,
+    const saleTotal = Number(rpcItems.reduce(
+      (total, item) => total + Number((item.quantity * item.unit_price).toFixed(2)),
       0,
-    );
+    ).toFixed(2));
     const customerId = cleanText(request.body?.customerId, 80) || null;
     const paymentMethod = cleanText(request.body?.paymentMethod, 40);
     const cashierName =
@@ -1256,12 +1261,31 @@ workspaceRouter.post("/sales", async (request, response) => {
           request.user.email?.split("@")[0],
         120,
       ) || "Workspace user";
-    if (!paymentMethod)
+    if (!advanced && !paymentMethod)
       return response.status(400).json({ message: "Choose a payment method." });
+
+    const amountPaid = !advanced && request.body?.amountPaid != null
+      ? numberValue(request.body.amountPaid)
+      : saleTotal;
+    if (!advanced && (amountPaid === null || (amountPaid < saleTotal && !customerId) ||
+      (amountPaid > saleTotal && paymentMethod.toLowerCase() !== "cash") || amountPaid > 9999999999.99 ||
+      Number(amountPaid.toFixed(2)) !== amountPaid)) {
+      return response.status(400).json({ message: "Check the payment amount. Select a customer if there is a balance, and use cash for change." });
+    }
 
     let saleId;
     let receiptNumber = cleanText(request.body?.receiptNumber, 32);
-    for (let attempt = 0; attempt < 4; attempt += 1) {
+    if (advanced) {
+      const { data, error } = await request.supabase.rpc("complete_service_checkout", {
+        p_business_id: context.business.id,
+        p_request_id: request.body.requestId,
+        p_cashier_name: cashierName,
+        p_checkout: advanced,
+      });
+      if (error) throw error;
+      saleId = data;
+    }
+    for (let attempt = 0; !advanced && attempt < 4; attempt += 1) {
       if (!receiptNumber || attempt > 0) {
         receiptNumber = `R-${String(Math.floor(Math.random() * 10000)).padStart(4, "0")}`;
       }
@@ -1331,6 +1355,45 @@ workspaceRouter.post("/sales", async (request, response) => {
     );
   }
 });
+
+workspaceRouter.patch("/sales/:id/invoice-terms", async (request, response) => {
+  try {
+    const context = await getActiveBusiness(request, response);
+    if (!context) return;
+    const { dueDate, notes } = request.body ?? {};
+    const { data, error } = await request.supabase.rpc("update_invoice_terms", {
+      p_business_id: context.business.id,
+      p_sale_id: request.params.id,
+      p_due_date: dueDate || null,
+      p_notes: notes ?? "",
+    });
+    if (error) throw error;
+    return response.json(data);
+  } catch (error) {
+    return respondWithDatabaseError(response, error, error?.message || "The invoice terms could not be saved.");
+  }
+});
+
+workspaceRouter.patch("/sales/:id/service-checkout", async (request, response) => {
+  try {
+    const context = await getActiveBusiness(request, response);
+    if (!context) return;
+    const { requestId, payment, method, complete } = request.body ?? {};
+    const { data, error } = await request.supabase.rpc("update_service_checkout", {
+      p_business_id: context.business.id,
+      p_sale_id: request.params.id,
+      p_request_id: requestId,
+      p_payment: payment,
+      p_method: method,
+      p_complete: complete,
+    });
+    if (error) throw error;
+    return response.json(data);
+  } catch (error) {
+    return respondWithDatabaseError(response, error, error?.message || "The service update failed.");
+  }
+});
+
 
 workspaceRouter.delete("/sales/:id", async (request, response) => {
   try {

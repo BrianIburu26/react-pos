@@ -1,9 +1,11 @@
-import { ShoppingBag } from "lucide-react";
+import { Banknote, ShoppingBag } from "lucide-react";
 import { formatCurrency } from "../../../format-currency.js";
 
 function SalesCart({
   cart,
   total,
+  cashReceived,
+  onCashReceivedChange,
   paymentMethod,
   onPaymentMethodChange,
   customers,
@@ -18,6 +20,10 @@ function SalesCart({
     (quantity, item) => quantity + (Number(item.quantity) || 0),
     0,
   );
+
+  const isCash = paymentMethod === "cash";
+  const balance = cashReceived !== "" ? Math.max(0, Number(total.toFixed(2)) - Number(cashReceived)) : 0;
+  const change = isCash && cashReceived !== "" ? Math.max(0, Number(cashReceived) - Number(total.toFixed(2))) : 0;
 
   return (
     <div>
@@ -96,10 +102,41 @@ function SalesCart({
         </select>
       </label>
 
+      {(
+        <label className="sales-payment-field sales-cash-field">
+          <span><Banknote size={16} aria-hidden="true" /> {isCash ? "Cash received" : "Amount paid"}</span>
+          <span className="sales-cash-input">
+            <span aria-hidden="true">{currencySymbol}</span>
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder={total.toFixed(2)}
+            value={cashReceived}
+            onChange={(event) => onCashReceivedChange(event.target.value)}
+          />
+          </span>
+          <small>Leave blank for full payment.</small>
+        </label>
+      )}
+
       <div className="sales-cart-total">
         <span>Total due</span>
         <strong>{formatCurrency(total, currencySymbol)}</strong>
       </div>
+
+      {balance > 0 && (
+        <div className="sales-cart-total">
+          <span>Balance due</span><strong>{formatCurrency(balance, currencySymbol)}</strong>
+        </div>
+      )}
+
+      {change > 0 && (
+        <div className="sales-cash-change" role="status">
+          <span><Banknote size={17} aria-hidden="true" /> Change due</span>
+          <strong>{formatCurrency(change, currencySymbol)}</strong>
+        </div>
+      )}
 
       <button
         className="sales-complete-button"

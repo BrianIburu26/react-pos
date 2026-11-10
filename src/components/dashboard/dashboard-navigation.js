@@ -25,6 +25,7 @@ const dashboardNavigation = [
     children: [
       { id: "sales-checkout", label: "Checkout", path: "/sales" },
       { id: "sales-history", label: "Sales history", path: "/sales/history" },
+      { id: "invoices", label: "Invoices & Balances", path: "/sales/invoices" },
     ],
   },
   {

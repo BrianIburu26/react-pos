@@ -1,3 +1,6 @@
+import { ArrowUpRight, Boxes, Wrench } from "lucide-react";
+import { useState } from "react";
+import AdvancedServiceCheckout from "./advanced-service-checkout";
 import SalesHeader from "./sales-components/sales-header";
 import SalesLayout from "./sales-components/sales-layout";
 import SalesCart from "./sales-components/sales-cart";
@@ -17,10 +20,14 @@ function Sales() {
   );
   const availableProducts = canSellProducts ? products : [];
   const availableServices = canSellServices ? services : [];
+  const [checkoutPage, setCheckoutPage] = useState("products");
+  const showServices = canSellServices && (!canSellProducts || checkoutPage === "services");
 
   const {
     cart,
     cartTotal,
+    cashReceived,
+    setCashReceived,
     lineItems,
     paymentMethod,
     setPaymentMethod,
@@ -36,45 +43,76 @@ function Sales() {
     handleCloseReceipt,
   } = useSalesFunction({
     products: availableProducts,
-    services: availableServices,
+    services: [],
+    canSellServices: false,
     customers,
     canSellProducts,
-    canSellServices,
     onRecordSale: recordSale,
   });
 
   return (
     <section className="dashboard-panel sales-checkout-panel">
       <SalesHeader />
+      {canSellProducts && canSellServices && (
+        <nav className="checkout-pages" aria-label="Checkout type">
+          <button type="button" aria-pressed={!showServices} onClick={() => setCheckoutPage("products")}>
+            <span className="checkout-page-icon"><Boxes size={21} aria-hidden="true" /></span>
+            <span><strong>Products</strong><small>Items, cart and payment</small></span>
+            <ArrowUpRight className="checkout-page-arrow" size={17} aria-hidden="true" />
+          </button>
+          <button type="button" aria-pressed={showServices} onClick={() => setCheckoutPage("services")}>
+            <span className="checkout-page-icon"><Wrench size={21} aria-hidden="true" /></span>
+            <span><strong>Services</strong><small>Jobs, parts and profit</small></span>
+            <ArrowUpRight className="checkout-page-arrow" size={17} aria-hidden="true" />
+          </button>
+        </nav>
+      )}
 
-      <div className="sales-pos-layout">
-        <SalesLayout
-          products={availableProducts}
-          services={availableServices}
-          canSellProducts={canSellProducts}
-          canSellServices={canSellServices}
-          lineItems={lineItems}
-          onAddLine={handleAddLine}
-          onChangeLine={handleChangeLine}
-          onRemoveLine={handleRemoveLine}
-        />
-
-        <aside className="sales-cart-panel">
-          <SalesCart
-            cart={cart}
-            total={cartTotal}
-            paymentMethod={paymentMethod}
-            onPaymentMethodChange={setPaymentMethod}
+      {canSellServices && (
+        <section hidden={!showServices} aria-label="Services checkout">
+          <AdvancedServiceCheckout
+            services={availableServices}
+            products={products}
             customers={customers}
-            selectedCustomerId={selectedCustomerId}
-            onCustomerChange={setSelectedCustomerId}
-            onCompleteSale={handleCompleteSale}
-            checkoutError={checkoutError}
-            isCompletingSale={isCompletingSale}
-            currencySymbol={businessSettings.currencySymbol}
+            recordSale={recordSale}
+            currency={businessSettings.currencySymbol}
           />
-        </aside>
-      </div>
+        </section>
+      )}
+
+      {canSellProducts && (
+        <section hidden={showServices} aria-label="Products checkout">
+          <div className="sales-pos-layout">
+            <SalesLayout
+              products={availableProducts}
+              canSellProducts={canSellProducts}
+              canSellServices={false}
+              lineItems={lineItems}
+              onAddLine={handleAddLine}
+              onChangeLine={handleChangeLine}
+              onRemoveLine={handleRemoveLine}
+            />
+
+            <aside className="sales-cart-panel">
+              <SalesCart
+                cart={cart}
+                total={cartTotal}
+                cashReceived={cashReceived}
+                onCashReceivedChange={setCashReceived}
+                paymentMethod={paymentMethod}
+                onPaymentMethodChange={setPaymentMethod}
+                customers={customers}
+                selectedCustomerId={selectedCustomerId}
+                onCustomerChange={setSelectedCustomerId}
+                onCompleteSale={handleCompleteSale}
+                checkoutError={checkoutError}
+                isCompletingSale={isCompletingSale}
+                currencySymbol={businessSettings.currencySymbol}
+              />
+            </aside>
+          </div>
+        </section>
+      )}
 
       {completedSale && (
         <SalesReceipt sale={completedSale} onClose={handleCloseReceipt} />

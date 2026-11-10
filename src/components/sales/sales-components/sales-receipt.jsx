@@ -24,6 +24,9 @@ function SalesReceipt({ sale, onClose }) {
     timeStyle: "short",
   });
   const receiptWidth = businessSettings.receiptWidth || "80mm";
+  const serviceCheckout = sale.serviceCheckout;
+  const balance = Number(sale.installmentBalance ?? serviceCheckout?.balance ?? Math.max(0, sale.total - (sale.amountPaid ?? sale.total)));
+  const change = Number(sale.changeDue ?? 0);
   const itemCount = sale.items.reduce(
     (total, item) => total + Number(item.quantity || 0),
     0,
@@ -55,7 +58,7 @@ function SalesReceipt({ sale, onClose }) {
               <ReceiptText size={19} aria-hidden="true" />
             </span>
             <div>
-              <strong>Sale complete</strong>
+              <strong>{sale.installment ? "Payment receipt" : serviceCheckout ? "Service checkout saved" : "Sale complete"}</strong>
               <span>Receipt {sale.receiptNumber}</span>
             </div>
           </div>
@@ -106,7 +109,7 @@ function SalesReceipt({ sale, onClose }) {
             <span className="receipt-brand-mark">
               <Store size={21} strokeWidth={2} aria-hidden="true" />
             </span>
-            <p className="receipt-eyebrow">OFFICIAL SALES RECEIPT</p>
+            <p className="receipt-eyebrow">{sale.installment ? "INSTALLMENT PAYMENT RECEIPT" : "OFFICIAL SALES RECEIPT"}</p>
             <h2 id="receipt-title">
               {businessSettings.businessName || "Counter POS"}
             </h2>
@@ -130,6 +133,7 @@ function SalesReceipt({ sale, onClose }) {
               <span>Payment method</span>
               <strong>{formatPaymentMethod(sale.paymentMethod)}</strong>
             </p>
+            {sale.installment && <p><span>Payment reference</span><strong>{sale.paymentReference}</strong></p>}
             {businessSettings.includeContact && businessSettings.businessPhone && (
               <p>
                 <span>Phone</span>
@@ -144,7 +148,7 @@ function SalesReceipt({ sale, onClose }) {
             )}
           </div>
 
-          <section className="receipt-items" aria-label="Purchased items">
+          {!sale.installment && <section className="receipt-items" aria-label="Purchased items">
             <div className="receipt-items-heading">
               <span>Item</span>
               <span>Amount</span>
@@ -174,17 +178,35 @@ function SalesReceipt({ sale, onClose }) {
                 {itemCount} {itemCount === 1 ? "item" : "items"}
               </strong>
             </div>
-          </section>
+          </section>}
+
+          {(serviceCheckout || balance > 0 || sale.installment) && (
+            <div className="receipt-meta">
+              {serviceCheckout && <p><span>Service status</span><strong>{(serviceCheckout.status ?? serviceCheckout.request.status) === "ongoing" ? "Ongoing" : "Completed"}</strong></p>}
+              <p><span>Amount paid</span><strong>{formatCurrency(sale.installment ? sale.total : sale.amountPaid, businessSettings.currencySymbol)}</strong></p>
+              <p><span>Balance due</span><strong>{formatCurrency(balance, businessSettings.currencySymbol)}</strong></p>
+              {change > 0 && (
+                <p><span>Cash change</span><strong>{formatCurrency(change, businessSettings.currencySymbol)}</strong></p>
+              )}
+            </div>
+          )}
+
+          {!serviceCheckout && !sale.installment && change > 0 && (
+            <div className="receipt-meta">
+              <p><span>Cash received</span><strong>{formatCurrency(sale.amountPaid, businessSettings.currencySymbol)}</strong></p>
+              <p><span>Cash change</span><strong>{formatCurrency(change, businessSettings.currencySymbol)}</strong></p>
+            </div>
+          )}
 
           <div className="receipt-total">
-            <span>Total paid</span>
+            <span>{sale.installment ? "Payment applied" : serviceCheckout || balance > 0 ? "Sale total" : "Total paid"}</span>
             <strong>{formatCurrency(sale.total, businessSettings.currencySymbol)}</strong>
           </div>
 
           <footer className="receipt-footer">
             <span className="receipt-paid-badge">
-              <Check size={14} strokeWidth={3} aria-hidden="true" />
-              PAID
+              {balance === 0 && <Check size={14} strokeWidth={3} aria-hidden="true" />}
+              {balance > 0 ? "BALANCE DUE" : "PAID"}
             </span>
             <p>We appreciate your business.</p>
           </footer>

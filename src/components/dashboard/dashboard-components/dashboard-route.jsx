@@ -43,6 +43,8 @@ function DashboardRoute({ activePage, username }) {
     return <Sales />;
   }
 
+  if (activePage.id === "invoices") return <SalesHistory key="invoices" invoicesOnly />;
+
   if (activePage.id === "sales-history") {
     return <SalesHistory />;
   }
