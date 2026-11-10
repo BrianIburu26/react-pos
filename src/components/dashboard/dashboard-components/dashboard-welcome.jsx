@@ -22,7 +22,7 @@ function DashboardWelcome({
       <div>
         <p className="dashboard-eyebrow">YOUR BUSINESS AT A GLANCE</p>
         <h1>
-          {greeting}, {username} <span aria-hidden="true">👋</span>
+          {greeting}, {username}
         </h1>
         <p>Sales, stock and customers in one place.</p>
       </div>
