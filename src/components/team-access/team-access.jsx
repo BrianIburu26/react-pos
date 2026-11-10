@@ -1,3 +1,4 @@
+import CashierPermissions from "./cashier-permissions";
 import { useCallback, useEffect, useState } from "react";
 import { getTeamMembers, inviteTeamMember, removeTeamMember, updateTeamMemberRole } from "../../api/team.js";
 import TeamAccessHeader from "./team-access-components/team-access-header";
@@ -30,7 +31,10 @@ function TeamAccess() {
     }
   }, []);
 
-  useEffect(() => { void loadMembers(); }, [loadMembers]);
+  useEffect(() => {
+    const timer = window.setTimeout(loadMembers, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadMembers]);
 
   function openInviteDialog() {
     setFormError("");
@@ -95,6 +99,7 @@ function TeamAccess() {
       )}
 
       <TeamAccessStats members={members} />
+      <CashierPermissions members={members} />
 
       <section
         className="team-members-section"

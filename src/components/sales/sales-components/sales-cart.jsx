@@ -4,6 +4,8 @@ import { formatCurrency } from "../../../format-currency.js";
 function SalesCart({
   cart,
   total,
+  discount,
+  onDiscountChange,
   cashReceived,
   onCashReceivedChange,
   paymentMethod,
@@ -117,6 +119,12 @@ function SalesCart({
           />
           </span>
           <small>Leave blank for full payment.</small>
+        </label>
+      )}
+
+      {onDiscountChange && (
+        <label className="sales-payment-field">Discount
+          <input type="number" min="0" step="0.01" value={discount} onChange={(event) => onDiscountChange(event.target.value)} />
         </label>
       )}
 

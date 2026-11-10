@@ -369,3 +369,16 @@
   background: var(--pos-surface-soft);
 }
 .invoice-payment-event small { display: block; color: var(--pos-muted); }
+
+.sale-return-dialog { width: min(34rem, calc(100% - 1.5rem)); }
+.sale-return-heading { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .75rem; }
+.sale-return-heading p { margin: 0; color: var(--pos-muted); font-size: .7rem; font-weight: 750; overflow-wrap: anywhere; }
+.sale-return-heading h3 { margin: .15rem 0 0; font-size: 1.3rem; font-weight: 750; }
+.sale-return-icon { display: grid; width: 2.65rem; height: 2.65rem; place-items: center; border-radius: .7rem; background: color-mix(in srgb, var(--pos-teal) 14%, var(--pos-surface)); color: var(--pos-teal-dark); }
+.sale-return-line { display: grid; grid-template-columns: minmax(0, 1fr) minmax(6rem, 8rem); align-items: center; gap: .6rem; padding: .75rem; border: 1px solid var(--pos-border); border-radius: .65rem; background: var(--pos-surface-soft); }
+.sale-return-line small { display: block; color: var(--pos-muted); }
+.sale-return-line .sale-restock-choice { grid-column: 1 / -1; padding-top: .45rem; border-top: 1px solid var(--pos-border); }
+.sale-return-dialog textarea { width: 100%; min-height: 4rem; padding: .5rem; border: 1px solid var(--pos-border); border-radius: .45rem; background: var(--pos-input); color: var(--pos-ink); resize: vertical; }
+.sale-return-note { margin: .15rem 0; padding: .65rem; border-radius: .5rem; background: var(--pos-surface-soft); color: var(--pos-muted); font-size: .8rem; }
+.sale-return-dialog .sale-return-submit { justify-self: end; background: #17665f; color: #fff; }
+.sale-return-dialog .sale-return-submit:hover:not(:disabled) { background: #104d48; color: #fff; }

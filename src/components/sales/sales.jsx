@@ -9,7 +9,7 @@ import SalesReceipt from "./sales-components/sales-receipt";
 import usePosData from "../../contexts/use-pos-data";
 
 function Sales() {
-  const { products, services, customers, recordSale, businessSettings } =
+  const { products, services, customers, recordSale, businessSettings, workspaceBusiness } =
     usePosData();
 
   const canSellProducts = ["products", "both"].includes(
@@ -26,6 +26,8 @@ function Sales() {
   const {
     cart,
     cartTotal,
+    discount,
+    setDiscount,
     cashReceived,
     setCashReceived,
     lineItems,
@@ -97,6 +99,8 @@ function Sales() {
               <SalesCart
                 cart={cart}
                 total={cartTotal}
+                discount={discount}
+                onDiscountChange={workspaceBusiness?.posActions?.includes("discount") ? setDiscount : undefined}
                 cashReceived={cashReceived}
                 onCashReceivedChange={setCashReceived}
                 paymentMethod={paymentMethod}

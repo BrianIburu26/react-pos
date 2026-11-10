@@ -2,7 +2,7 @@ import { ListFilter, Wallet } from "lucide-react";
 import { formatCurrency } from "../../format-currency.js";
 import { useMemo, useState } from "react";
 import usePosData from "../../contexts/use-pos-data";
-import SalesDeleteDialog from "./sales-components/sales-delete-dialog";
+import SaleReturnDialog from "./sales-components/sale-return-dialog";
 import SalesHistoryEmptyState from "./sales-components/sales-history-empty-state";
 import SalesHistoryHeader from "./sales-components/sales-history-header";
 import SalesHistorySummary from "./sales-components/sales-history-summary";
@@ -11,12 +11,12 @@ import SalesReceipt from "./sales-components/sales-receipt";
 import DataExchangeTools from "../data-exchange/data-exchange-tools";
 
 function SalesHistory({ invoicesOnly = false }) {
-  const { sales, businessSettings, deleteSale, updateServiceCheckout, updateInvoiceTerms } = usePosData();
+  const { sales, businessSettings, recordRefund, workspaceBusiness, updateServiceCheckout, updateInvoiceTerms } = usePosData();
   const [balanceFilter, setBalanceFilter] = useState("all");
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Nairobi" }).format(new Date());
   const [searchTerm, setSearchTerm] = useState("");
   const [saleToView, setSaleToView] = useState(null);
-  const [saleToDelete, setSaleToDelete] = useState(null);
+  const [returnAction, setReturnAction] = useState(null);
 
   const filteredSales = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
@@ -47,16 +47,9 @@ function SalesHistory({ invoicesOnly = false }) {
   }, [balanceFilter, invoicesOnly, sales, searchTerm, today]);
 
   const totalSales = sales.reduce(
-    (sum, sale) => sum + Number(sale.total || 0),
+    (sum, sale) => sum + Number(sale.total || 0) - (sale.refunds ?? []).reduce((total, refund) => total + Number(refund.amount), 0),
     0,
   );
-
-  async function handleConfirmDelete() {
-    if (!saleToDelete) return;
-    const removed = await deleteSale(saleToDelete);
-    if (!removed) return;
-    setSaleToDelete(null);
-  }
 
   return (
     <section className="dashboard-panel sales-history-panel">
@@ -106,7 +99,8 @@ function SalesHistory({ invoicesOnly = false }) {
           sales={filteredSales}
           currencySymbol={businessSettings.currencySymbol}
           onViewReceipt={setSaleToView}
-          onDeleteSale={invoicesOnly ? undefined : setSaleToDelete}
+          onReturn={!invoicesOnly && workspaceBusiness?.posActions?.includes("refund") ? (sale) => setReturnAction({ sale, voidSale: false }) : undefined}
+          onVoid={!invoicesOnly && workspaceBusiness?.posActions?.includes("void") ? (sale) => setReturnAction({ sale, voidSale: true }) : undefined}
           onUpdateService={updateServiceCheckout}
           onUpdateTerms={invoicesOnly ? updateInvoiceTerms : undefined}
           today={today}
@@ -120,11 +114,13 @@ function SalesHistory({ invoicesOnly = false }) {
           onClose={() => setSaleToView(null)}
         />
       )}
-      {saleToDelete && (
-        <SalesDeleteDialog
-          sale={saleToDelete}
-          onCancel={() => setSaleToDelete(null)}
-          onConfirm={handleConfirmDelete}
+      {returnAction && (
+        <SaleReturnDialog
+          sale={returnAction.sale}
+          voidSale={returnAction.voidSale}
+          currencySymbol={businessSettings.currencySymbol}
+          onSave={recordRefund}
+          onClose={() => setReturnAction(null)}
         />
       )}
     </section>

@@ -136,10 +136,17 @@ begin
     'item_id', service_id, 'quantity', 1, 'unit_price', charge, 'description', p_checkout->>'description'
   ));
 
-  saved_sale := public.complete_sale(
-    p_business_id, replace(p_request_id::text, '-', ''), p_cashier_name,
-    p_checkout->>'paymentMethod', least(paid, total_charge), lines, 0, null, (p_checkout->>'customerId')::uuid
-  );
+  if to_regprocedure('public.complete_sale_internal(uuid,text,text,text,numeric,jsonb,numeric,text,uuid)') is not null then
+    saved_sale := public.complete_sale_internal(
+      p_business_id, replace(p_request_id::text, '-', ''), p_cashier_name,
+      p_checkout->>'paymentMethod', least(paid, total_charge), lines, 0, null, (p_checkout->>'customerId')::uuid
+    );
+  else
+    saved_sale := public.complete_sale(
+      p_business_id, replace(p_request_id::text, '-', ''), p_cashier_name,
+      p_checkout->>'paymentMethod', least(paid, total_charge), lines, 0, null, (p_checkout->>'customerId')::uuid
+    );
+  end if;
 
   select coalesce(sum(round(quantity * unit_cost_snapshot, 2)), 0)
     into inventory_cost from public.sale_items

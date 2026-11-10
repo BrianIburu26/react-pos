@@ -34,3 +34,11 @@ export function updateTeamMemberRole(userId, role) {
 export function removeTeamMember(userId) {
   return requestTeamApi(`/members/${encodeURIComponent(userId)}`, { method: "DELETE" });
 }
+
+export function getCashierActions(userId) {
+  return requestTeamApi(`/members/${encodeURIComponent(userId)}/actions`);
+}
+
+export function saveCashierActions(userId, actions) {
+  return requestTeamApi(`/members/${encodeURIComponent(userId)}/actions`, { method: "PUT", body: { actions } });
+}

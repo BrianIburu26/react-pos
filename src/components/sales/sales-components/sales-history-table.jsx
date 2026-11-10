@@ -279,7 +279,7 @@ function InvoiceTabs({ sale, currencySymbol, today, onViewReceipt, onUpdateServi
   );
 }
 
-function SalesHistoryTable({ sales, currencySymbol = "KSh", onViewReceipt, onDeleteSale, onUpdateService, onUpdateTerms, today }) {
+function SalesHistoryTable({ sales, currencySymbol = "KSh", onViewReceipt, onReturn, onVoid, onUpdateService, onUpdateTerms, today }) {
   return (
     <div className="sales-history-table-wrap">
       <table className="sales-history-table">
@@ -302,6 +302,18 @@ function SalesHistoryTable({ sales, currencySymbol = "KSh", onViewReceipt, onDel
               <td>{formatSaleDate(sale)}</td>
               <td>
                 <strong>{sale.receiptNumber}</strong>
+                {sale.refunds?.length > 0 && (
+                  <details>
+                    <summary>{sale.refunds.some((refund) => refund.request.void) ? "Voided" : "Returns"}</summary>
+                    {sale.refunds.map((refund) => (
+                      <div key={refund.id}>
+                        <strong>{formatCurrency(refund.amount, currencySymbol)} · {formatPaymentMethod(refund.request.method)}</strong>
+                        <p>{refund.request.reason}</p>
+                        {refund.items.map((item) => <div key={item.lineId}>{item.quantity} × {item.name}{item.restocked ? " · Restocked" : ""}</div>)}
+                      </div>
+                    ))}
+                  </details>
+                )}
                 {sale.serviceCheckout && (
                   <ServiceCostHistory sale={sale} currencySymbol={currencySymbol} />
                 )}
@@ -336,15 +348,16 @@ function SalesHistoryTable({ sales, currencySymbol = "KSh", onViewReceipt, onDel
                     <Eye size={15} aria-hidden="true" />
                     View
                   </button>
-                  {onDeleteSale && <button
-                    className="sales-history-delete-button"
-                    type="button"
-                    aria-label={"Delete sale " + sale.receiptNumber}
-                    onClick={() => onDeleteSale(sale)}
-                  >
-                    <Trash2 size={15} aria-hidden="true" />
-                    Delete
-                  </button>}
+                  {onReturn && sale.amountPaid >= sale.total && !sale.refunds?.some((refund) => refund.request.void) &&
+                    sale.items.some((item) => item.quantity > (sale.refunds ?? []).flatMap((refund) => refund.items)
+                      .filter((line) => line.lineId === item.id).reduce((sum, line) => sum + Number(line.quantity), 0)) && (
+                    <button className="sales-history-view-button" type="button" onClick={() => onReturn(sale)}>Return items</button>
+                  )}
+                  {onVoid && sale.amountPaid >= sale.total && !sale.refunds?.length && (
+                    <button className="sales-history-delete-button" type="button" onClick={() => onVoid(sale)}>
+                      <Trash2 size={15} aria-hidden="true" /> Void
+                    </button>
+                  )}
                 </div>
               </td>
             </tr>

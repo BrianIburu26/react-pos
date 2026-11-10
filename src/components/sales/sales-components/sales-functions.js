@@ -144,11 +144,13 @@ function useSalesFunction({
     ];
   });
 
-  const cartTotal = cart.reduce(
+  const cartSubtotal = cart.reduce(
     (total, item) => total + item.quantity * item.sellPrice,
     0,
   );
 
+  const [discount, setDiscount] = useState("");
+  const cartTotal = Math.max(0, Number((cartSubtotal - Number(discount)).toFixed(2)));
   const [cashReceived, setCashReceived] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cash");
   const [selectedCustomerId, setSelectedCustomerId] = useState("");
@@ -265,9 +267,14 @@ function useSalesFunction({
     const selectedCustomer = customers.find(
       (customer) => String(customer.id) === selectedCustomerId,
     );
-    const total = Number(
-      saleItems.reduce((sum, item) => sum + item.lineTotal, 0).toFixed(2),
-    );
+    const subtotal = Number(saleItems.reduce((sum, item) => sum + item.lineTotal, 0).toFixed(2));
+    const discountAmount = Number(discount);
+    if (!Number.isFinite(discountAmount) || discountAmount < 0 || discountAmount > subtotal ||
+      Number(discountAmount.toFixed(2)) !== discountAmount) {
+      setCheckoutError("Enter a valid discount within the cart subtotal.");
+      return;
+    }
+    const total = Number((subtotal - discountAmount).toFixed(2));
 
     const tendered = cashReceived !== "" ? Number(cashReceived) : total;
     if (!Number.isFinite(tendered) || tendered < 0 || (tendered < total && !selectedCustomer) || (tendered > total && paymentMethod !== "cash") || tendered > 9999999999.99 || Number(tendered.toFixed(2)) !== tendered) {
@@ -277,6 +284,7 @@ function useSalesFunction({
 
     const sale = {
       amountPaid: tendered,
+      discount: discountAmount,
       receiptNumber: makeReceiptNumber(),
       items: saleItems,
       total,
@@ -302,6 +310,7 @@ function useSalesFunction({
       setLineItems([createEmptyLine()]);
       setSelectedCustomerId("");
       setCashReceived("");
+      setDiscount("");
     } finally {
       setIsCompletingSale(false);
     }
@@ -314,6 +323,8 @@ function useSalesFunction({
   return {
     cart,
     cartTotal,
+    discount,
+    setDiscount,
     cashReceived,
     setCashReceived,
     lineItems,

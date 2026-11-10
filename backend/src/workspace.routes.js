@@ -78,8 +78,10 @@ function toSale(sale, saleItems, customerNames) {
     receiptNumber: sale.receipt_number,
     items,
     total: Number(sale.total),
+    discount: Number(sale.discount ?? 0),
     serviceCheckout: sale.service_checkout ?? null,
     invoicePayments: sale.invoice_payments ?? null,
+    refunds: sale.refunds ?? [],
     invoiceDueDate: sale.invoice_due_date ?? null,
     invoiceNotes: sale.invoice_notes ?? null,
     cost: sale.service_checkout?.totalCost ?? items.reduce((sum, item) => sum + item.costPrice * item.quantity, 0),
@@ -304,9 +306,13 @@ workspaceRouter.get("/", async (request, response) => {
     }
 
     const { business } = context;
-    const data = await loadWorkspaceData(request.supabase, business);
+    const [data, actions] = await Promise.all([
+      loadWorkspaceData(request.supabase, business),
+      request.supabase.rpc("my_pos_actions", { p_business_id: business.id }),
+    ]);
     return response.json({
       ...status,
+      business: { ...status.business, posActions: actions.data ?? [] },
       role: context.role,
       settings: {
         businessName: business.name,
@@ -1249,7 +1255,7 @@ workspaceRouter.post("/sales", async (request, response) => {
         .json({ message: "Check each sale item, quantity and price." });
     }
 
-    const saleTotal = Number(rpcItems.reduce(
+    const subtotal = Number(rpcItems.reduce(
       (total, item) => total + Number((item.quantity * item.unit_price).toFixed(2)),
       0,
     ).toFixed(2));
@@ -1264,6 +1270,11 @@ workspaceRouter.post("/sales", async (request, response) => {
     if (!advanced && !paymentMethod)
       return response.status(400).json({ message: "Choose a payment method." });
 
+    const discount = advanced ? 0 : numberValue(request.body?.discount ?? 0);
+    if (discount === null || discount > subtotal || Number(discount.toFixed(2)) !== discount) {
+      return response.status(400).json({ message: "Enter a valid discount within the cart subtotal." });
+    }
+    const saleTotal = Number((subtotal - discount).toFixed(2));
     const amountPaid = !advanced && request.body?.amountPaid != null
       ? numberValue(request.body.amountPaid)
       : saleTotal;
@@ -1296,7 +1307,7 @@ workspaceRouter.post("/sales", async (request, response) => {
         p_payment_method: paymentMethod,
         p_amount_paid: amountPaid,
         p_items: rpcItems,
-        p_discount: 0,
+        p_discount: discount,
         p_mpesa_code: null,
         p_customer_id: customerId,
       });
@@ -1395,26 +1406,24 @@ workspaceRouter.patch("/sales/:id/service-checkout", async (request, response) =
 });
 
 
-workspaceRouter.delete("/sales/:id", async (request, response) => {
+workspaceRouter.post("/sales/:id/refunds", async (request, response) => {
   try {
     const context = await getActiveBusiness(request, response);
     if (!context) return;
-    const { data, error } = await request.supabase.rpc("delete_sale", {
+    const { requestId, lines, method, reason, voidSale } = request.body ?? {};
+    const { data, error } = await request.supabase.rpc("record_sale_refund", {
       p_business_id: context.business.id,
       p_sale_id: request.params.id,
+      p_request_id: requestId,
+      p_lines: lines,
+      p_method: method,
+      p_reason: reason,
+      p_void: voidSale,
     });
     if (error) throw error;
-    if (!data)
-      return response
-        .status(404)
-        .json({ message: "This sale could not be found." });
-    return response.json({ deleted: true });
+    return response.json({ refunds: data });
   } catch (error) {
-    return respondWithDatabaseError(
-      response,
-      error,
-      "We could not delete this sale.",
-    );
+    return respondWithDatabaseError(response, error, error?.message || "The return could not be recorded.");
   }
 });
 

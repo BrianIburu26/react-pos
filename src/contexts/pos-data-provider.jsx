@@ -311,22 +311,20 @@ export function PosDataProvider({ children }) {
     return result;
   }
 
-  async function deleteSale(sale) {
-    const result = await runDataRequest(`/sales/${encodeURIComponent(sale.id)}`, { method: "DELETE" }, "We could not delete this sale.");
-    if (!result) return false;
-    setSales((current) => current.filter((item) => item.id !== sale.id));
-    const returnedQuantities = (sale.items ?? []).reduce((quantities, item) => {
-      if (item.type === "product" && item.productId) {
-        const key = String(item.productId);
-        quantities[key] = (quantities[key] ?? 0) + Number(item.quantity || 0);
-      }
-      return quantities;
-    }, {});
-    setProducts((current) => current.map((product) => {
-      const quantity = returnedQuantities[String(product.id)] ?? 0;
-      return quantity ? { ...product, stock: Number(product.stock || 0) + quantity } : product;
-    }));
-    return true;
+  async function recordRefund(saleId, refund) {
+    const result = await runDataRequest(
+      `/sales/${encodeURIComponent(saleId)}/refunds`,
+      { method: "POST", body: refund },
+      "We could not record the return.",
+    );
+    if (!result) return null;
+    setSales((current) => current.map((sale) => sale.id === saleId ? { ...sale, refunds: result.refunds } : sale));
+    if (refund.lines.some((line) => line.restock)) {
+      void requestWorkspaceApi("").then((workspace) => {
+        if (workspace.data?.products) setProducts((current) => current === products ? workspace.data.products : current);
+      }).catch(() => setDataError("The return was saved. Inventory could not be refreshed."));
+    }
+    return result.refunds;
   }
 
   async function updateBusinessSettings(changes) {
@@ -356,7 +354,7 @@ export function PosDataProvider({ children }) {
     customers, addCustomer, updateCustomer, removeCustomer,
     expenses, addExpense, updateExpense, removeExpense,
     importWorkspaceRecords,
-    sales, recordSale, updateInvoiceTerms, updateServiceCheckout, deleteSale,
+    sales, recordSale, updateInvoiceTerms, updateServiceCheckout, recordRefund,
     businessSettings, updateBusinessSettings,
     quickAccess, setQuickAccess,
     workspaceStatus, workspaceBusiness, isWorkspaceLoading, refreshWorkspace,

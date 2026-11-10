@@ -233,4 +233,28 @@ teamRouter.delete("/members/:userId", teamMutationLimit, async (request, respons
   }
 });
 
+teamRouter.route("/members/:id/actions")
+  .get(handleCashierActions)
+  .put(teamMutationLimit, handleCashierActions);
+
+async function handleCashierActions(request, response) {
+  try {
+    const { business } = await requireTeamManager(request);
+    const actions = request.method === "PUT" ? request.body?.actions : null;
+    if (request.method === "PUT" && (!Array.isArray(actions) ||
+      actions.some((action) => !["refund", "discount", "stock", "void"].includes(action)))) {
+      return response.status(400).json({ message: "Choose valid cashier permissions." });
+    }
+    const { data, error } = await request.supabase.rpc("manage_cashier_actions", {
+      p_business_id: business.id,
+      p_user_id: request.params.id,
+      p_actions: actions,
+    });
+    if (error) return response.status(error.code === "42501" ? 403 : 400).json({ message: error.message });
+    return response.json({ actions: data });
+  } catch (error) {
+    return response.status(error.status || 500).json({ message: error.status ? error.message : "Could not load cashier permissions." });
+  }
+}
+
 export default teamRouter;
