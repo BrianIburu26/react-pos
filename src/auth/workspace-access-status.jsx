@@ -1,6 +1,7 @@
 import { AlertTriangle, Clock3, LogOut, RefreshCw, Store } from "lucide-react";
 import { useState } from "react";
-import "./workspace-access-status.css";
+import Button from "../components/shared/button.jsx";
+import StatusCard from "../components/shared/status-card.jsx";
 
 function WorkspaceAccessStatus({ status, business, errorMessage, onRetry, onSignOut }) {
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -15,13 +16,13 @@ function WorkspaceAccessStatus({ status, business, errorMessage, onRetry, onSign
   }
 
   return (
-    <main className="workspace-access-page">
-      <section className="workspace-access-card" aria-live="polite">
-        <span className={`workspace-access-icon ${isRejected || isUnavailable ? "attention" : ""}`}>
+    <div className="tw:grid tw:min-h-dvh tw:place-items-center tw:bg-brayo-page tw:p-6">
+      <StatusCard className="tw:max-w-lg" aria-live="polite">
+        <span className={"tw:mx-auto tw:mb-5 tw:grid tw:size-14 tw:place-items-center tw:rounded-2xl " + (isRejected || isUnavailable ? "tw:bg-amber-100 tw:text-amber-800" : "tw:bg-brayo-primary tw:text-white")}>
           {isPending ? <Clock3 size={25} /> : isRejected || isUnavailable ? <AlertTriangle size={25} /> : <Store size={25} />}
         </span>
-        <p className="workspace-access-eyebrow">COUNTER POS WORKSPACE</p>
-        <h1>
+        <p className="tw:mt-0 tw:mb-2 tw:text-xs tw:font-bold tw:tracking-widest tw:text-brayo-muted">COUNTER POS WORKSPACE</p>
+        <h1 className="tw:m-0 tw:text-2xl tw:font-bold tw:sm:text-3xl">
           {isPending
             ? "Your application is under review"
             : isRejected
@@ -30,7 +31,7 @@ function WorkspaceAccessStatus({ status, business, errorMessage, onRetry, onSign
                 ? "We can’t check your workspace"
                 : "Set up your business workspace"}
         </h1>
-        <p className="workspace-access-copy">
+        <p className="tw:mt-3 tw:mb-0 tw:wrap-anywhere tw:text-sm tw:leading-relaxed tw:text-brayo-muted">
           {isPending
             ? `${business?.name ?? "Your business"} is waiting for administrator approval. You’ll be able to use the POS once it is approved.`
             : isRejected
@@ -39,19 +40,19 @@ function WorkspaceAccessStatus({ status, business, errorMessage, onRetry, onSign
                 ? errorMessage || "Check that the backend is running, then try again."
                 : "Finish the business setup form before opening the dashboard."}
         </p>
-        <div className="workspace-access-actions">
+        <div className="tw:mt-6 tw:flex tw:flex-col tw:justify-center tw:gap-2 tw:sm:flex-row">
           {isUnavailable && (
-            <button type="button" onClick={onRetry}>
+            <Button variant="primary" onClick={onRetry}>
               <RefreshCw size={16} aria-hidden="true" /> Try again
-            </button>
+            </Button>
           )}
-          <button className="workspace-access-signout" type="button" onClick={handleSignOut} disabled={isSigningOut}>
+          <Button onClick={handleSignOut} disabled={isSigningOut}>
             <LogOut size={16} aria-hidden="true" />
             {isSigningOut ? "Signing out…" : "Sign out"}
-          </button>
+          </Button>
         </div>
-      </section>
-    </main>
+      </StatusCard>
+    </div>
   );
 }
 

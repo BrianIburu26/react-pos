@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Clock3, ShieldAlert } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "./auth-context.js";
-import "./idle-session-timeout.css";
+import Button from "../components/shared/button.jsx";
 
 const IDLE_TIMEOUT_MS = 2 * 60 * 1000;
 const WARNING_SECONDS = 30;
@@ -119,7 +119,7 @@ function IdleSessionTimeout() {
 
   return (
     <aside
-      className={`idle-session-notice ${signOutFailed ? "is-error" : ""}`}
+      className={"tw:fixed tw:inset-x-3 tw:bottom-3 tw:z-[1100] tw:grid tw:grid-cols-[auto_minmax(0,1fr)] tw:items-start tw:gap-3 tw:overflow-hidden tw:rounded-xl tw:border tw:border-solid tw:bg-brayo-surface tw:p-4 tw:text-brayo-ink tw:shadow-xl tw:sm:start-auto tw:sm:w-[min(36rem,calc(100vw-2rem))] " + (signOutFailed ? "tw:border-red-500" : "tw:border-brayo-border")}
       role={signOutFailed ? "alert" : "status"}
       aria-live={signOutFailed ? "assertive" : "polite"}
     >
@@ -129,27 +129,27 @@ function IdleSessionTimeout() {
         <Clock3 size={19} aria-hidden="true" />
       )}
 
-      <div className="idle-session-copy">
+      <div className="tw:min-w-0">
         <strong>{signOutFailed ? "Automatic sign-out failed" : "Session ending soon"}</strong>
-        <p>
+        <p className="tw:mt-1 tw:mb-0 tw:text-sm tw:leading-relaxed tw:text-brayo-muted">
           {signOutFailed
             ? "Check your connection. Select Stay signed in or sign out manually."
             : "You will be signed out after two minutes without activity."}
         </p>
         {isWarning && (
-          <span className="idle-session-countdown" aria-live="off">
+          <span className="tw:mt-2 tw:block tw:text-sm tw:font-semibold tw:tabular-nums" aria-live="off">
             Signing out in <time>{formatCountdown(secondsRemaining)}</time>
           </span>
         )}
       </div>
 
-      <button type="button" onClick={staySignedIn}>
+      <Button className="tw:col-span-full tw:w-full tw:sm:w-auto tw:sm:justify-self-end" onClick={staySignedIn}>
         Stay signed in
-      </button>
+      </Button>
 
       {isWarning && (
         <span
-          className="idle-session-progress"
+          className="tw:absolute tw:bottom-0 tw:start-0 tw:h-1 tw:bg-brayo-primary"
           aria-hidden="true"
           style={{ width: `${progress}%` }}
         />

@@ -8,7 +8,6 @@
 
 .inventory-header-actions,
 .customer-heading-actions,
-.expenses-header-actions,
 .services-header-actions,
 .sales-history-header-actions {
   display: flex;
@@ -20,7 +19,6 @@
 
 .inventory-header-actions > .data-exchange-tools,
 .customer-heading-actions > .data-exchange-tools,
-.expenses-header-actions > .data-exchange-tools,
 .services-header-actions > .data-exchange-tools,
 .sales-history-header-actions > .data-exchange-tools {
   flex: 0 1 auto;
@@ -401,7 +399,6 @@
   .data-exchange-tools { justify-content: flex-start; }
   .inventory-header-actions,
   .customer-heading-actions,
-  .expenses-header-actions,
   .services-header-actions,
   .sales-history-header-actions {
     flex-wrap: wrap;
@@ -409,7 +406,6 @@
   }
   .inventory-header-actions,
   .customer-heading-actions,
-  .expenses-header-actions,
   .services-header-actions { width: 100%; }
   .sales-history-header-actions { align-items: stretch; flex-direction: column; }
   .data-import-backdrop { padding: 10px; }

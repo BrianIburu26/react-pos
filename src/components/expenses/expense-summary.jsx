@@ -8,14 +8,14 @@ function ExpenseSummary({ expenses, currencySymbol = "KSh" }) {
   );
 
   return (
-    <article className="dashboard-summary-card expenses-summary-card">
-      <div className="summary-card-text">
-        <p>Total expenses</p>
-        <strong>{formatCurrency(totalExpenses, currencySymbol)}</strong>
-        <small>{expenses.length} expenses recorded</small>
+    <article className="tw:my-4 tw:flex tw:min-w-0 tw:items-center tw:justify-between tw:gap-4 tw:rounded-xl tw:border tw:border-solid tw:border-brayo-border tw:bg-brayo-surface tw:p-4 tw:sm:p-5">
+      <div className="tw:grid tw:min-w-0 tw:gap-1">
+        <p className="tw:m-0 tw:text-sm tw:font-semibold tw:text-brayo-muted">Total expenses</p>
+        <strong className="tw:wrap-anywhere tw:text-2xl tw:font-bold tw:tabular-nums tw:text-brayo-ink">{formatCurrency(totalExpenses, currencySymbol)}</strong>
+        <small className="tw:text-sm tw:text-brayo-muted">{expenses.length} expenses recorded</small>
       </div>
 
-      <span className="expenses-summary-icon">
+      <span className="tw:grid tw:size-11 tw:shrink-0 tw:place-items-center tw:rounded-xl tw:bg-brayo-primary tw:text-white">
         <Wallet size={22} aria-hidden="true" />
       </span>
     </article>

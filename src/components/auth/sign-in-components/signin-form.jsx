@@ -8,6 +8,7 @@ function SignInForm({
   onPasswordChange,
   onTogglePassword,
   onSubmit,
+  isSigningIn,
   onForgotPassword,
   onCreateAccount,
 }) {
@@ -49,8 +50,8 @@ function SignInForm({
           business details for review.
         </p>
 
-        <button className="signin-submit" type="submit">
-          Sign in <span aria-hidden="true">→</span>
+        <button className="signin-submit" type="submit" disabled={isSigningIn}>
+          {isSigningIn ? "Signing in…" : <>Sign in <span aria-hidden="true">→</span></>}
         </button>
       </form>
 

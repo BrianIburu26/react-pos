@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertCircle, Eye, EyeOff, KeyRound, LoaderCircle, Store } from "lucide-react";
 import { useAuth } from "../../auth/auth-context.js";
-import "./invitation-accept.css";
+import Button from "../shared/button.jsx";
+import StatusCard from "../shared/status-card.jsx";
 
 function readInvitationParams() {
   const query = new URLSearchParams(window.location.search);
@@ -29,11 +30,14 @@ function InvitationAccept() {
   const navigate = useNavigate();
   const { refreshSession } = useAuth();
   const [invitation] = useState(readInvitationParams);
-  const [status, setStatus] = useState("checking");
+  const invalidInvitation = Boolean(invitation.error || (!invitation.tokenHash && !(invitation.accessToken && invitation.refreshToken)));
+  const [status, setStatus] = useState(invalidInvitation ? "error" : "checking");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(
+    invalidInvitation ? "This invitation link is incomplete or has expired. Ask your workspace owner to send a new one." : "",
+  );
   const [isSaving, setIsSaving] = useState(false);
   const acceptanceRequest = useRef(null);
 
@@ -41,11 +45,7 @@ function InvitationAccept() {
     let isCurrent = true;
     window.history.replaceState(null, "", window.location.pathname);
 
-    if (invitation.error || (!invitation.tokenHash && !(invitation.accessToken && invitation.refreshToken))) {
-      setMessage("This invitation link is incomplete or has expired. Ask your workspace owner to send a new one.");
-      setStatus("error");
-      return () => { isCurrent = false; };
-    }
+    if (invalidInvitation) return;
 
     if (!acceptanceRequest.current) {
       const body = invitation.tokenHash
@@ -74,7 +74,7 @@ function InvitationAccept() {
       });
 
     return () => { isCurrent = false; };
-  }, [invitation]);
+  }, [invalidInvitation, invitation]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -108,19 +108,19 @@ function InvitationAccept() {
   }
 
   return (
-    <main className="invite-page">
-      <section className="invite-card" aria-labelledby="invite-title">
-        <div className="invite-brand">
-          <span className="invite-brand-mark"><Store size={21} aria-hidden="true" /></span>
+    <div className="tw:grid tw:min-h-dvh tw:place-items-center tw:bg-brayo-page tw:px-4 tw:py-8">
+      <StatusCard className="tw:max-w-lg" aria-labelledby="invite-title">
+        <div className="tw:mb-6 tw:flex tw:items-center tw:gap-3 tw:text-left tw:font-semibold">
+          <span className="tw:grid tw:size-11 tw:place-items-center tw:rounded-xl tw:bg-brayo-primary tw:text-white"><Store size={21} aria-hidden="true" /></span>
           <span>Counter <strong>POS</strong></span>
         </div>
 
-        <div className="invite-heading">
-          <p className="invite-eyebrow">TEAM INVITATION</p>
-          <h1 id="invite-title">
+        <div className="tw:mb-6 tw:text-left">
+          <p className="tw:mt-0 tw:mb-2 tw:text-xs tw:font-bold tw:tracking-widest tw:text-brayo-muted">TEAM INVITATION</p>
+          <h1 id="invite-title" className="tw:my-2 tw:text-2xl tw:font-bold">
             {status === "checking" ? "Checking your invitation" : status === "ready" ? "Set up your access" : "Invitation unavailable"}
           </h1>
-          <p>
+          <p className="tw:m-0 tw:text-sm tw:leading-relaxed tw:text-brayo-muted">
             {status === "checking"
               ? "We’re confirming your secure invite link. This will only take a moment."
               : status === "ready"
@@ -130,18 +130,19 @@ function InvitationAccept() {
         </div>
 
         {status === "checking" && (
-          <div className="invite-status-card" role="status">
-            <LoaderCircle className="invite-spinner" size={22} aria-hidden="true" />
+          <div className="tw:flex tw:items-center tw:gap-3 tw:rounded-lg tw:border tw:border-solid tw:border-brayo-border tw:bg-brayo-page tw:p-4 tw:text-sm tw:text-brayo-muted" role="status">
+            <LoaderCircle className="tw:shrink-0 tw:motion-safe:animate-spin" size={22} aria-hidden="true" />
             <span>Verifying invitation…</span>
           </div>
         )}
 
         {status === "ready" && (
-          <form className="invite-form" onSubmit={handleSubmit}>
-            <label htmlFor="invite-password">Create password</label>
-            <div className="invite-password-field">
+          <form className="tw:grid tw:gap-2.5 tw:text-left" onSubmit={handleSubmit}>
+            <label className="tw:text-sm tw:font-semibold" htmlFor="invite-password">Create password</label>
+            <div className="tw:grid tw:grid-cols-[auto_minmax(0,1fr)_auto] tw:items-center tw:gap-2 tw:rounded-lg tw:border tw:border-solid tw:border-brayo-border tw:bg-brayo-page tw:px-3 tw:text-brayo-muted tw:focus-within:border-brayo-primary">
               <KeyRound size={18} aria-hidden="true" />
               <input
+                className="tw:min-h-11 tw:w-full tw:min-w-0 tw:border-0 tw:bg-transparent tw:text-base tw:text-brayo-ink tw:focus:outline-none"
                 id="invite-password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
@@ -149,15 +150,16 @@ function InvitationAccept() {
                 onChange={(event) => setPassword(event.target.value)}
                 required
               />
-              <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((visible) => !visible)}>
+              <button className="tw:grid tw:size-9 tw:cursor-pointer tw:place-items-center tw:rounded-md tw:border-0 tw:bg-transparent tw:text-brayo-ink tw:focus-visible:outline-2" type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((visible) => !visible)}>
                 {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
               </button>
             </div>
 
-            <label htmlFor="invite-confirm-password">Confirm password</label>
-            <div className="invite-password-field">
+            <label className="tw:text-sm tw:font-semibold" htmlFor="invite-confirm-password">Confirm password</label>
+            <div className="tw:grid tw:grid-cols-[auto_minmax(0,1fr)_auto] tw:items-center tw:gap-2 tw:rounded-lg tw:border tw:border-solid tw:border-brayo-border tw:bg-brayo-page tw:px-3 tw:text-brayo-muted tw:focus-within:border-brayo-primary">
               <KeyRound size={18} aria-hidden="true" />
               <input
+                className="tw:min-h-11 tw:w-full tw:min-w-0 tw:border-0 tw:bg-transparent tw:text-base tw:text-brayo-ink tw:focus:outline-none"
                 id="invite-confirm-password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
@@ -165,36 +167,36 @@ function InvitationAccept() {
                 onChange={(event) => setConfirmPassword(event.target.value)}
                 required
               />
-              <span className="invite-password-spacer" aria-hidden="true" />
+              <span className="tw:w-9" aria-hidden="true" />
             </div>
 
-            <ul className="invite-password-rules" aria-label="Password requirements">
+            <ul className="tw:my-2 tw:grid tw:list-none tw:gap-1 tw:p-0 tw:text-sm tw:text-brayo-muted" aria-label="Password requirements">
               {passwordRules.map((rule) => (
-                <li className={rule.test(password) ? "is-met" : ""} key={rule.label}>
+                <li className={rule.test(password) ? "tw:flex tw:gap-2 tw:font-semibold tw:text-brayo-ink" : "tw:flex tw:gap-2"} key={rule.label}>
                   <span aria-hidden="true">{rule.test(password) ? "✓" : "·"}</span>{rule.label}
                 </li>
               ))}
             </ul>
 
-            {message && <p className="invite-message is-error" role="alert"><AlertCircle size={17} />{message}</p>}
-            <button className="invite-submit" type="submit" disabled={isSaving}>
+            {message && <p className="tw:flex tw:items-start tw:gap-2 tw:rounded-lg tw:bg-red-100 tw:p-3 tw:text-left tw:text-sm tw:text-red-900 tw:[&_svg]:shrink-0" role="alert"><AlertCircle size={17} />{message}</p>}
+            <Button variant="primary" type="submit" disabled={isSaving}>
               {isSaving ? "Saving password…" : "Save password and continue"}
-            </button>
+            </Button>
           </form>
         )}
 
         {status === "error" && (
           <>
-            <div className="invite-message is-error" role="alert"><AlertCircle size={18} />{message}</div>
-            <button className="invite-return-button" type="button" onClick={() => navigate("/login", { replace: true })}>
+            <div className="tw:flex tw:items-start tw:gap-2 tw:rounded-lg tw:bg-red-100 tw:p-3 tw:text-left tw:text-sm tw:text-red-900 tw:[&_svg]:shrink-0" role="alert"><AlertCircle size={18} />{message}</div>
+            <Button className="tw:mt-3 tw:w-full" onClick={() => navigate("/login", { replace: true })}>
               Return to sign in
-            </button>
+            </Button>
           </>
         )}
 
-        <p className="invite-footer">Secure access for your Counter POS workspace</p>
-      </section>
-    </main>
+        <p className="tw:mt-6 tw:mb-0 tw:text-xs tw:text-brayo-muted">Secure access for your Counter POS workspace</p>
+      </StatusCard>
+    </div>
   );
 }
 

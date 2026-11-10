@@ -18,7 +18,7 @@ function SettingsSecurityCard({ onNotice }) {
           <p>Change the email address or password you use to sign in.</p>
           <span className="settings-status">{user?.email || "Signed-in account"}</span>
         </div>
-        <button className="settings-security-open" type="button" onClick={() => setIsOpen(true)}>
+        <button className="settings-security-open tw:min-h-10 tw:max-[600px]:w-full tw:max-[600px]:min-h-11" type="button" onClick={() => setIsOpen(true)}>
           Manage security
         </button>
       </section>

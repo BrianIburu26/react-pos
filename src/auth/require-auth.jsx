@@ -1,11 +1,11 @@
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "./auth-context.js";
 import usePosData from "../contexts/use-pos-data.js";
 import LoadingScreen from "../components/shared/loading-screen.jsx";
 import WorkspaceAccessStatus from "./workspace-access-status.jsx";
 
-function RequireAuth({ children }) {
-  const { user, isLoading: isAuthLoading, signOut } = useAuth();
+function RequireAuth({ children, onSignOut }) {
+  const { user, isLoading: isAuthLoading } = useAuth();
   const {
     workspaceStatus,
     workspaceBusiness,
@@ -14,7 +14,6 @@ function RequireAuth({ children }) {
     refreshWorkspace,
   } = usePosData();
   const location = useLocation();
-  const navigate = useNavigate();
   const isAdminRoute = location.pathname === "/admin";
 
   if (isAuthLoading || (user && isWorkspaceLoading)) {
@@ -36,18 +35,13 @@ function RequireAuth({ children }) {
   }
 
   if (!isAdminRoute && workspaceStatus !== "approved") {
-    async function handleSignOut() {
-      await signOut();
-      navigate("/login", { replace: true });
-    }
-
     return (
       <WorkspaceAccessStatus
         status={workspaceStatus}
         business={workspaceBusiness}
         errorMessage={dataError}
         onRetry={() => void refreshWorkspace()}
-        onSignOut={handleSignOut}
+        onSignOut={onSignOut}
       />
     );
   }

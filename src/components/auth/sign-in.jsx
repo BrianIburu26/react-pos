@@ -14,6 +14,7 @@ function SignIn({
   onCreateAccount,
   onForgotPassword,
   onSignIn,
+  isSigningIn = false,
 }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -86,6 +87,7 @@ function SignIn({
           onPasswordChange={setPassword}
           onTogglePassword={() => setShowPassword((visible) => !visible)}
           onSubmit={handleSubmit}
+          isSigningIn={isSigningIn}
           onForgotPassword={handleForgotPassword}
           onCreateAccount={handleCreateAccount}
         />

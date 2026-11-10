@@ -66,16 +66,17 @@ function Expense() {
   }
 
   return (
-    <section className="dashboard-panel expenses-panel">
-      <div className="dashboard-panel-heading expenses-heading">
+    <section className="tw:min-w-0 tw:rounded-2xl tw:border tw:border-solid tw:border-brayo-border tw:bg-brayo-surface tw:p-4 tw:sm:p-6">
+      <div className="tw:grid tw:items-end tw:gap-4 tw:lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
         <div>
-          <h2>Expenses</h2>
-          <p>Track and review your business costs.</p>
+          <h2 className="tw:m-0 tw:text-xl tw:font-bold tw:text-brayo-ink">Expenses</h2>
+          <p className="tw:mt-1 tw:mb-0 tw:text-sm tw:text-brayo-muted">Track and review your business costs.</p>
         </div>
 
-        <label className="expenses-search">
+        <label className="tw:grid tw:min-w-0 tw:gap-1.5 tw:text-sm tw:font-semibold tw:text-brayo-ink">
           <span>Search expenses</span>
           <input
+            className="tw:min-h-11 tw:w-full tw:min-w-0 tw:rounded-lg tw:border tw:border-solid tw:border-brayo-border tw:bg-brayo-page tw:px-3 tw:text-base tw:font-normal tw:text-brayo-ink"
             type="search"
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
@@ -83,7 +84,7 @@ function Expense() {
           />
         </label>
 
-        <div className="expenses-header-actions">
+        <div className="tw:flex tw:min-w-0 tw:flex-wrap tw:items-center tw:gap-2">
           <DataExchangeTools
             entity="expenses"
             records={expenses}
@@ -93,7 +94,7 @@ function Expense() {
             compact
           />
           <button
-            className="inventory-add-button"
+            className="tw:min-h-11 tw:w-full tw:cursor-pointer tw:rounded-lg tw:border-0 tw:bg-brayo-primary tw:px-4 tw:font-semibold tw:text-white tw:hover:brightness-90 tw:sm:w-auto"
             type="button"
             onClick={() => {
               setExpenseToEdit(null);
