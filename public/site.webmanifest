@@ -2,13 +2,18 @@
   "id": "/",
   "name": "Counter POS",
   "short_name": "Counter POS",
-  "description": "Manage sales, stock, customers, services and expenses with Counter POS, a point of sale workspace for small businesses in Kenya.",
+  "description": "Run product and service checkout, manage invoices and track stock with Counter POS.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#f3f7f8",
   "theme_color": "#073544",
+  "shortcuts": [
+    { "name": "Checkout", "url": "/sales" },
+    { "name": "Invoices & Balances", "url": "/sales/invoices" },
+    { "name": "Stock movements", "url": "/inventory/movements" }
+  ],
   "icons": [
     {
       "src": "/pwa-icon-192.png",
