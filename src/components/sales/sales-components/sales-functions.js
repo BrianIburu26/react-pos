@@ -1,3 +1,4 @@
+import { useDraftField } from "../offline-checkout.js";
 import { useState } from "react";
 
 function useSalesFunction({
@@ -7,9 +8,10 @@ function useSalesFunction({
   canSellProducts = true,
   canSellServices = true,
   onRecordSale,
+  draftScope,
 }) {
   const defaultType = canSellProducts ? "product" : "service";
-  const [lineItems, setLineItems] = useState(() => [createEmptyLine()]);
+  const [lineItems, setLineItems] = useDraftField(draftScope, "lines", () => [createEmptyLine()]);
 
   function createEmptyLine() {
     return {
@@ -149,11 +151,12 @@ function useSalesFunction({
     0,
   );
 
-  const [discount, setDiscount] = useState("");
+  const [discount, setDiscount] = useDraftField(draftScope, "discount", "");
   const cartTotal = Math.max(0, Number((cartSubtotal - Number(discount)).toFixed(2)));
-  const [cashReceived, setCashReceived] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("cash");
-  const [selectedCustomerId, setSelectedCustomerId] = useState("");
+  const [cashReceived, setCashReceived] = useDraftField(draftScope, "cashReceived", "");
+  const [paymentMethod, setPaymentMethod] = useDraftField(draftScope, "paymentMethod", "cash");
+  const [mpesaCode, setMpesaCode] = useDraftField(draftScope, "mpesaCode", "");
+  const [selectedCustomerId, setSelectedCustomerId] = useDraftField(draftScope, "selectedCustomerId", "");
   const [completedSale, setCompletedSale] = useState(null);
   const [checkoutError, setCheckoutError] = useState("");
   const [isCompletingSale, setIsCompletingSale] = useState(false);
@@ -282,7 +285,14 @@ function useSalesFunction({
       return;
     }
 
+    const paymentCode = paymentMethod === "mpesa" ? mpesaCode.trim().toUpperCase() : "";
+    if (paymentCode && !/^[A-Z0-9]{1,32}$/.test(paymentCode)) {
+      setCheckoutError("Enter an M-Pesa transaction code using letters and numbers only.");
+      return;
+    }
+
     const sale = {
+      mpesaCode: paymentCode || null,
       amountPaid: tendered,
       discount: discountAmount,
       receiptNumber: makeReceiptNumber(),
@@ -306,11 +316,15 @@ function useSalesFunction({
       const savedSale = await onRecordSale(sale);
       if (!savedSale) return;
 
-      setCompletedSale(savedSale);
+      if (savedSale.queued) setCheckoutError("Cash received. Sale pending sync.");
+      else setCompletedSale(savedSale);
       setLineItems([createEmptyLine()]);
       setSelectedCustomerId("");
       setCashReceived("");
+      setMpesaCode("");
       setDiscount("");
+    } catch (error) {
+      setCheckoutError(error.message);
     } finally {
       setIsCompletingSale(false);
     }
@@ -330,6 +344,8 @@ function useSalesFunction({
     lineItems,
     paymentMethod,
     setPaymentMethod,
+    mpesaCode,
+    setMpesaCode,
     selectedCustomerId,
     setSelectedCustomerId,
     completedSale,

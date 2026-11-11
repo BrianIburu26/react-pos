@@ -279,7 +279,50 @@ function InvoiceTabs({ sale, currencySymbol, today, onViewReceipt, onUpdateServi
   );
 }
 
+function InvoiceList({ sales, currencySymbol, onViewReceipt, onUpdateService, onUpdateTerms, today }) {
+  return (
+    <ul className="invoice-ledger" aria-label="Customer invoices">
+      {sales.map((sale) => {
+        const balance = Math.max(0, sale.total - sale.amountPaid);
+        const due = sale.invoiceDueDate;
+        const status = balance <= 0 ? "paid" : due && due < today ? "overdue" : due === today ? "today" : "open";
+        const label = { paid: "Paid", overdue: "Overdue", today: "Due today", open: "Open balance" }[status];
+        return (
+          <li className="invoice-ledger-row" key={sale.id}>
+            <div className="invoice-ledger-identity">
+              <span className="invoice-ledger-icon"><ReceiptText size={19} aria-hidden="true" /></span>
+              <div>
+                <strong>{sale.customerName || "Walk-in customer"}</strong>
+                <small>{sale.receiptNumber} · {formatSaleDate(sale)}</small>
+              </div>
+            </div>
+            <div className="invoice-ledger-status">
+              <span data-status={status}>{label}</span>
+              <small>{due ? "Due " + due : "No due date"}</small>
+            </div>
+            <dl className="invoice-ledger-money">
+              <div><dt>Invoice total</dt><dd>{formatCurrency(sale.total, currencySymbol)}</dd></div>
+              <div><dt>Balance due</dt><dd>{formatCurrency(balance, currencySymbol)}</dd></div>
+            </dl>
+            <div className="invoice-ledger-actions">
+              <InvoiceTabs sale={sale} currencySymbol={currencySymbol} today={today}
+                onViewReceipt={onViewReceipt} onUpdateService={onUpdateService} onUpdateTerms={onUpdateTerms} />
+              <button className="sales-history-view-button" type="button" onClick={() => onViewReceipt(sale)}>Receipt</button>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+
 function SalesHistoryTable({ sales, currencySymbol = "KSh", onViewReceipt, onReturn, onVoid, onUpdateService, onUpdateTerms, today }) {
+  if (onUpdateTerms) {
+    return <InvoiceList sales={sales} currencySymbol={currencySymbol} today={today}
+      onViewReceipt={onViewReceipt} onUpdateService={onUpdateService} onUpdateTerms={onUpdateTerms} />;
+  }
+
   return (
     <div className="sales-history-table-wrap">
       <table className="sales-history-table">
@@ -299,7 +342,7 @@ function SalesHistoryTable({ sales, currencySymbol = "KSh", onViewReceipt, onRet
             <tr
               key={sale.receiptNumber + "-" + (sale.completedAt || sale.date)}
             >
-              <td>{formatSaleDate(sale)}</td>
+              <td data-label="Date">{formatSaleDate(sale)}</td>
               <td>
                 <strong>{sale.receiptNumber}</strong>
                 {sale.refunds?.length > 0 && (
@@ -317,15 +360,12 @@ function SalesHistoryTable({ sales, currencySymbol = "KSh", onViewReceipt, onRet
                 {sale.serviceCheckout && (
                   <ServiceCostHistory sale={sale} currencySymbol={currencySymbol} />
                 )}
-                {onUpdateTerms ? (
-                  <InvoiceTabs sale={sale} currencySymbol={currencySymbol} today={today}
-                    onViewReceipt={onViewReceipt} onUpdateService={onUpdateService} onUpdateTerms={onUpdateTerms} />
-                ) : (sale.serviceCheckout || sale.amountPaid < sale.total || sale.invoicePayments?.length > 0) && (
+                {(sale.serviceCheckout || sale.amountPaid < sale.total || sale.invoicePayments?.length > 0) && (
                   <InvoicePayments sale={sale} currencySymbol={currencySymbol} onViewReceipt={onViewReceipt} onUpdateService={onUpdateService} />
                 )}
               </td>
-              <td>{sale.customerName || "Walk-in customer"}</td>
-              <td>{sale.items.length}</td>
+              <td data-label="Customer">{sale.customerName || "Walk-in customer"}</td>
+              <td data-label="Items">{sale.items.length}</td>
               <td>
                 {formatPaymentMethod(sale.paymentMethod)}
                 {!sale.serviceCheckout && Number(sale.changeDue) > 0 && (

@@ -86,6 +86,7 @@ function toSale(sale, saleItems, customerNames) {
     invoiceNotes: sale.invoice_notes ?? null,
     cost: sale.service_checkout?.totalCost ?? items.reduce((sum, item) => sum + item.costPrice * item.quantity, 0),
     paymentMethod: sale.payment_method,
+    mpesaCode: sale.mpesa_code ?? null,
     customerId: sale.customer_id,
     customerName: customerNames.get(sale.customer_id) ?? "Walk-in customer",
     date: new Intl.DateTimeFormat("en-CA", {
@@ -1307,6 +1308,11 @@ workspaceRouter.post("/sales", async (request, response) => {
       return response.status(400).json({ message: "Check the payment amount. Select a customer if there is a balance, and use cash for change." });
     }
 
+    const mpesaCode = paymentMethod.toLowerCase() === "mpesa" ? cleanText(request.body?.mpesaCode, 33).toUpperCase() : "";
+    if (!advanced && mpesaCode && !/^[A-Z0-9]{1,32}$/.test(mpesaCode)) {
+      return response.status(400).json({ message: "Enter an M-Pesa transaction code using letters and numbers only." });
+    }
+
     let saleId;
     let receiptNumber = cleanText(request.body?.receiptNumber, 32);
     if (advanced) {
@@ -1348,7 +1354,7 @@ workspaceRouter.post("/sales", async (request, response) => {
         p_amount_paid: amountPaid,
         p_items: rpcItems,
         p_discount: discount,
-        p_mpesa_code: null,
+        p_mpesa_code: mpesaCode || null,
         p_customer_id: customerId,
       });
       if (!error) {

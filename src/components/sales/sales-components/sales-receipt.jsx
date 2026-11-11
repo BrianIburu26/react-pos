@@ -133,6 +133,12 @@ function SalesReceipt({ sale, onClose }) {
               <span>Payment method</span>
               <strong>{formatPaymentMethod(sale.paymentMethod)}</strong>
             </p>
+            {!sale.installment && sale.mpesaCode && (
+              <p><span>M-Pesa code</span><strong>{sale.mpesaCode}</strong></p>
+            )}
+            {!sale.installment && Number(sale.discount) > 0 && (
+              <p><span>Discount</span><strong>{formatCurrency(sale.discount, businessSettings.currencySymbol)}</strong></p>
+            )}
             {sale.installment && <p><span>Payment reference</span><strong>{sale.paymentReference}</strong></p>}
             {businessSettings.includeContact && businessSettings.businessPhone && (
               <p>

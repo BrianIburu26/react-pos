@@ -258,9 +258,11 @@ export function PosDataProvider({ children }) {
   }
 
   async function recordSale(sale) {
-    const result = await runDataRequest("/sales", { method: "POST", body: sale }, "We could not complete this sale.");
+    const options = { method: "POST", body: sale };
+    const result = sale.offline ? await requestWorkspaceApi("/sales", options)
+      : await runDataRequest("/sales", options, "We could not complete this sale.");
     if (!result) return null;
-    if (sale.serviceCheckout) {
+    if (sale.serviceCheckout || sale.offline) {
       setSales((current) => [result.sale, ...current.filter((item) => item.id !== result.sale.id)]);
       if (result.sale.items.some((item) => item.type === "product")) {
         // Read stock from the server because the saved sale may be a retry.

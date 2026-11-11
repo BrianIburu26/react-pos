@@ -1,18 +1,20 @@
+import { useDraftField } from "./offline-checkout.js";
 import { useState } from "react";
 import { Banknote, Plus, Trash2, Wrench } from "lucide-react";
 import "./advanced-service-checkout.css";
 import SalesReceipt from "./sales-components/sales-receipt";
 import { formatCurrency } from "../../format-currency.js";
 
-function AdvancedServiceCheckout({ services, products, customers, recordSale, currency }) {
-  const [serviceId, setServiceId] = useState("");
-  const [description, setDescription] = useState("");
-  const [charge, setCharge] = useState("");
-  const [paid, setPaid] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("cash");
-  const [customerId, setCustomerId] = useState("");
-  const [status, setStatus] = useState("completed");
-  const [entries, setEntries] = useState([]);
+function AdvancedServiceCheckout({ services, products, customers, recordSale, currency, draftScope, offline = false }) {
+  const [serviceId, setServiceId] = useDraftField(draftScope, "serviceId", "");
+  const [description, setDescription] = useDraftField(draftScope, "description", "");
+  const [charge, setCharge] = useDraftField(draftScope, "charge", "");
+  const [paid, setPaid] = useDraftField(draftScope, "paid", "");
+  const [paymentMethod, setPaymentMethod] = useDraftField(draftScope, "paymentMethod", "cash");
+  const [mpesaCode, setMpesaCode] = useDraftField(draftScope, "mpesaCode", "");
+  const [customerId, setCustomerId] = useDraftField(draftScope, "customerId", "");
+  const [status, setStatus] = useDraftField(draftScope, "status", "completed");
+  const [entries, setEntries] = useDraftField(draftScope, "entries", []);
   const [attempt, setAttempt] = useState(null);
   const [pending, setPending] = useState(false);
   const [completedSale, setCompletedSale] = useState(null);
@@ -44,6 +46,7 @@ function AdvancedServiceCheckout({ services, products, customers, recordSale, cu
     const serviceCheckout = {
       serviceId, description: description.trim(), charge: Number(charge),
       amountPaid: Number(paid), paymentMethod, customerId: customerId || null, status,
+      ...(paymentMethod === "mpesa" && mpesaCode.trim() ? { mpesaCode: mpesaCode.trim().toUpperCase() } : {}),
       parts: entries.filter((entry) => entry.kind === "inventory").map(({ productId, quantity }) => ({
         productId, quantity: Number(quantity),
       })),
@@ -67,20 +70,25 @@ function AdvancedServiceCheckout({ services, products, customers, recordSale, cu
     setPending(true);
     setMessage("");
     try {
-      const sale = await recordSale(payload);
+      const sale = await recordSale(payload, Number(total.toFixed(2)));
       if (!sale) {
         setMessage("Checkout could not be confirmed. Retry to check the same transaction.");
         return;
       }
-      setCompletedSale(sale);
+      if (sale.queued) setMessage("Cash received. Sale pending sync.");
+      else setCompletedSale(sale);
       setAttempt(null);
       setEntries([]);
       setServiceId("");
       setDescription("");
       setCharge("");
       setPaid("");
+      setMpesaCode("");
       setCustomerId("");
       setStatus("completed");
+    } catch (error) {
+      setAttempt(null);
+      setMessage(error.message);
     } finally {
       setPending(false);
     }
@@ -173,6 +181,14 @@ function AdvancedServiceCheckout({ services, products, customers, recordSale, cu
                   <option value="cash">Cash</option><option value="mpesa">M-Pesa</option><option value="card">Card</option>
                 </select>
               </label>
+              {paymentMethod === "mpesa" && (
+                <label className="sales-payment-field checkout-mpesa-field">
+                  M-Pesa transaction code
+                  <input value={mpesaCode} onChange={(event) => setMpesaCode(event.target.value.toUpperCase())}
+                    autoCapitalize="characters" spellCheck={false} maxLength={32} pattern="[A-Za-z0-9]+" placeholder="Enter confirmation code" />
+                  <small>Optional. Find it in the M-Pesa confirmation message.</small>
+                </label>
+              )}
               <label className="sales-payment-field sales-cash-field">
                 <span>
                   {paymentMethod === "cash" && <Banknote size={16} aria-hidden="true" />}
@@ -208,7 +224,7 @@ function AdvancedServiceCheckout({ services, products, customers, recordSale, cu
               </div>
             )}
             <button className="sales-complete-button" type="submit" disabled={pending}>
-              {pending ? "Saving service…" : attempt ? "Retry checkout" : "Save service checkout"}
+              {pending ? "Saving service…" : attempt ? "Retry checkout" : offline ? "Queue cash sale" : "Save service checkout"}
             </button>
             {attempt && !pending && <button type="button" onClick={() => {
               setAttempt(null);

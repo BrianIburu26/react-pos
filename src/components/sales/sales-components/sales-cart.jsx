@@ -1,8 +1,9 @@
-import { Banknote, ShoppingBag } from "lucide-react";
+import { Banknote, ChevronDown, ShoppingBag, Tag } from "lucide-react";
 import { formatCurrency } from "../../../format-currency.js";
 
 function SalesCart({
   cart,
+  offline = false,
   total,
   discount,
   onDiscountChange,
@@ -10,6 +11,8 @@ function SalesCart({
   onCashReceivedChange,
   paymentMethod,
   onPaymentMethodChange,
+  mpesaCode,
+  onMpesaCodeChange,
   customers,
   selectedCustomerId,
   onCustomerChange,
@@ -28,7 +31,7 @@ function SalesCart({
   const change = isCash && cashReceived !== "" ? Math.max(0, Number(cashReceived) - Number(total.toFixed(2))) : 0;
 
   return (
-    <div>
+    <div className="product-cart-content">
       <div className="sales-cart-heading">
         <div>
           <p>ORDER SUMMARY</p>
@@ -44,8 +47,7 @@ function SalesCart({
           <span className="sales-cart-empty-icon">
             <ShoppingBag size={20} aria-hidden="true" />
           </span>
-          <strong>Your sale is empty</strong>
-          <p>Choose a product or service in Line items to get started.</p>
+          <div><strong>Your sale is empty</strong><p>Choose a product to get started.</p></div>
         </div>
       ) : (
         <ul
@@ -75,58 +77,70 @@ function SalesCart({
         </ul>
       )}
 
-      <label className="sales-payment-field" htmlFor="sale-customer">
-        Customer
-        <select
-          id="sale-customer"
-          value={selectedCustomerId}
-          onChange={(event) => onCustomerChange(event.target.value)}
-        >
-          <option value="">Walk-in customer</option>
-          {customers.map((customer) => (
-            <option key={customer.id} value={customer.id}>
-              {customer.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <section className="product-payment-card" aria-labelledby="product-payment-title">
+        <div className="product-payment-heading">
+          <Banknote size={18} aria-hidden="true" />
+          <h4 id="product-payment-title">Payment details</h4>
+        </div>
+        <div className="product-payment-fields">
+          <label className="sales-payment-field">
+            Customer
+            <select value={selectedCustomerId} onChange={(event) => onCustomerChange(event.target.value)}>
+              <option value="">Walk-in customer</option>
+              {customers.map((customer) => (
+                <option key={customer.id} value={customer.id}>{customer.name}</option>
+              ))}
+            </select>
+          </label>
 
-      <label className="sales-payment-field" htmlFor="payment-method">
-        Payment method
-        <select
-          id="payment-method"
-          value={paymentMethod}
-          onChange={(event) => onPaymentMethodChange(event.target.value)}
-        >
-          <option value="cash">Cash</option>
-          <option value="mpesa">M-Pesa</option>
-          <option value="card">Card</option>
-        </select>
-      </label>
+          <label className="sales-payment-field">
+            Payment method
+            <select value={paymentMethod} onChange={(event) => onPaymentMethodChange(event.target.value)}>
+              <option value="cash">Cash</option>
+              <option value="mpesa">M-Pesa</option>
+              <option value="card">Card</option>
+            </select>
+          </label>
 
-      {(
-        <label className="sales-payment-field sales-cash-field">
-          <span><Banknote size={16} aria-hidden="true" /> {isCash ? "Cash received" : "Amount paid"}</span>
-          <span className="sales-cash-input">
-            <span aria-hidden="true">{currencySymbol}</span>
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            placeholder={total.toFixed(2)}
-            value={cashReceived}
-            onChange={(event) => onCashReceivedChange(event.target.value)}
-          />
-          </span>
-          <small>Leave blank for full payment.</small>
-        </label>
-      )}
+          <label className="sales-payment-field sales-cash-field">
+            {isCash ? "Cash received" : "Amount paid"}
+            <span className="sales-cash-input">
+              <span aria-hidden="true">{currencySymbol}</span>
+              <input type="number" min="0" step="0.01" placeholder={total.toFixed(2)}
+                value={cashReceived} onChange={(event) => onCashReceivedChange(event.target.value)} />
+            </span>
+            <small>Leave blank for full payment.</small>
+          </label>
 
-      {onDiscountChange && (
-        <label className="sales-payment-field">Discount
-          <input type="number" min="0" step="0.01" value={discount} onChange={(event) => onDiscountChange(event.target.value)} />
-        </label>
-      )}
+          {paymentMethod === "mpesa" && (
+            <label className="sales-payment-field checkout-mpesa-field">
+              M-Pesa transaction code
+              <input value={mpesaCode} onChange={(event) => onMpesaCodeChange(event.target.value.toUpperCase())}
+                autoCapitalize="characters" spellCheck={false} maxLength={32} placeholder="Confirmation code" />
+              <small>Optional. From the M-Pesa confirmation.</small>
+            </label>
+          )}
+        </div>
+
+        {onDiscountChange && (
+          <details className="product-discount-details">
+            <summary>
+              <Tag size={16} aria-hidden="true" />
+              <span>{Number(discount) > 0 ? "Discount applied" : "Add discount"}</span>
+              {Number(discount) > 0 && <strong>−{formatCurrency(Number(discount), currencySymbol)}</strong>}
+              <ChevronDown size={16} aria-hidden="true" />
+            </summary>
+            <label className="sales-payment-field">
+              Discount amount
+              <span className="sales-cash-input">
+                <span aria-hidden="true">{currencySymbol}</span>
+                <input type="number" min="0" step="0.01" placeholder="0.00" value={discount}
+                  onChange={(event) => onDiscountChange(event.target.value)} />
+              </span>
+            </label>
+          </details>
+        )}
+      </section>
 
       <div className="sales-cart-total">
         <span>Total due</span>
@@ -152,7 +166,7 @@ function SalesCart({
         onClick={onCompleteSale}
         disabled={cart.length === 0 || isCompletingSale}
       >
-        {isCompletingSale ? "Saving sale…" : "Complete sale"}
+        {isCompletingSale ? "Saving sale…" : offline ? "Queue cash sale" : "Complete sale"}
       </button>
 
       {checkoutError && (

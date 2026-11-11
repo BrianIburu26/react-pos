@@ -31,6 +31,7 @@ declare
   parts jsonb := coalesce(p_checkout->'parts', '[]'::jsonb);
   retail jsonb := coalesce(p_checkout->'products', '[]'::jsonb);
   retail_lines jsonb;
+  mpesa_code text;
   total_charge numeric;
   cost_row record;
   additional_cost numeric := 0;
@@ -63,6 +64,12 @@ begin
   end if;
   if coalesce(p_checkout->>'paymentMethod', '') not in ('cash', 'mpesa', 'card') then
     raise exception 'Choose Cash, M-Pesa or Card';
+  end if;
+  if p_checkout->>'paymentMethod' = 'mpesa' then
+    mpesa_code := nullif(upper(btrim(p_checkout->>'mpesaCode')), '');
+    if mpesa_code is not null and mpesa_code !~ '^[A-Z0-9]{1,32}$' then
+      raise exception 'Enter an M-Pesa transaction code using letters and numbers only';
+    end if;
   end if;
   if paid is null or paid not between 0 and 9999999999.99 or paid <> round(paid, 2) then
     raise exception 'Enter a valid payment with up to two decimal places';
@@ -146,12 +153,12 @@ begin
   if to_regprocedure('public.complete_sale_internal(uuid,text,text,text,numeric,jsonb,numeric,text,uuid)') is not null then
     saved_sale := public.complete_sale_internal(
       p_business_id, replace(p_request_id::text, '-', ''), p_cashier_name,
-      p_checkout->>'paymentMethod', least(paid, total_charge), lines, 0, null, (p_checkout->>'customerId')::uuid
+      p_checkout->>'paymentMethod', least(paid, total_charge), lines, 0, mpesa_code, (p_checkout->>'customerId')::uuid
     );
   else
     saved_sale := public.complete_sale(
       p_business_id, replace(p_request_id::text, '-', ''), p_cashier_name,
-      p_checkout->>'paymentMethod', least(paid, total_charge), lines, 0, null, (p_checkout->>'customerId')::uuid
+      p_checkout->>'paymentMethod', least(paid, total_charge), lines, 0, mpesa_code, (p_checkout->>'customerId')::uuid
     );
   end if;
 

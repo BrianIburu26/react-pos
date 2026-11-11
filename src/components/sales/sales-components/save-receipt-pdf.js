@@ -49,6 +49,8 @@ export function saveReceiptPdf(sale, businessSettings = {}) {
   if (!serviceCheckout && (balance > 0 || sale.installment)) {
     metaRows.push(["Amount paid", formatMoney(sale.installment ? sale.total : sale.amountPaid)], ["Balance due", formatMoney(balance)]);
   }
+  if (!sale.installment && sale.mpesaCode) metaRows.push(["M-Pesa code", sale.mpesaCode]);
+  if (!sale.installment && Number(sale.discount) > 0) metaRows.push(["Discount", formatMoney(sale.discount)]);
   if (sale.installment) metaRows.push(["Payment reference", sale.paymentReference]);
   if (!serviceCheckout && change > 0) {
     metaRows.push(["Cash received", formatMoney(sale.amountPaid)], ["Cash change", formatMoney(change)]);

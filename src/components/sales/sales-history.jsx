@@ -52,11 +52,13 @@ function SalesHistory({ invoicesOnly = false }) {
   );
 
   return (
-    <section className="dashboard-panel sales-history-panel">
+    <section className={invoicesOnly ? "dashboard-panel sales-history-panel invoice-overview" : "dashboard-panel sales-history-panel"}>
       {invoicesOnly && (
         <div className="invoice-balance-heading">
           <div>
+            <small className="invoice-overview-eyebrow">CUSTOMER ACCOUNTS</small>
             <h2>Invoices &amp; Balances</h2>
+            <p>Track outstanding balances and follow up on payments.</p>
             <div className="invoice-outstanding"><span className="invoice-wallet"><Wallet size={19} aria-hidden="true" /></span><span><small>Total outstanding</small><strong>{formatCurrency(
               sales.reduce((sum, sale) => sum + (sale.customerId ? Math.max(0, sale.total - sale.amountPaid) : 0), 0),
               businessSettings.currencySymbol,
@@ -74,6 +76,7 @@ function SalesHistory({ invoicesOnly = false }) {
         </div>
       )}
       <SalesHistoryHeader
+        invoicesOnly={invoicesOnly}
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         exchangeTools={
@@ -93,7 +96,7 @@ function SalesHistory({ invoicesOnly = false }) {
       />}
 
       {filteredSales.length === 0 ? (
-        invoicesOnly ? <p>No matching invoices.</p> : <SalesHistoryEmptyState searchTerm={searchTerm} />
+        invoicesOnly ? <p className="invoice-ledger-empty">No invoices match this search or filter.</p> : <SalesHistoryEmptyState searchTerm={searchTerm} />
       ) : (
         <SalesHistoryTable
           sales={filteredSales}
