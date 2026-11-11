@@ -22,7 +22,8 @@ function SidebarNavigation({ activeItem, onNavigate, isPlatformAdmin, isAdminRou
     return {
       ...item,
       children: item.children.filter(
-        (child) => !child.requiresServices || offersServices,
+        (child) => (!child.requiresServices || offersServices) &&
+          (!child.requiresWorkspaceManager || canManageTeam),
       ),
     };
   });

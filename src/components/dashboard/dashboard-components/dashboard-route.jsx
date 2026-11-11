@@ -3,6 +3,7 @@ import { Navigate } from "react-router-dom";
 import DashboardHome from "./dashboard-home";
 import usePosData from "../../../contexts/use-pos-data";
 import Inventory from "../../inventory/inventory";
+import WhatsAppCatalogue from "../../inventory/whatsapp-catalogue.jsx";
 import InventoryCategories from "../../inventory/inventory-categories";
 import InventoryServices from "../../inventory/inventory-services";
 import Sales from "../../sales/sales";
@@ -16,7 +17,7 @@ import AdminPanel from "../../admin/admin-panel.jsx";
 import AdminDecisionHistory from "../../admin/admin-decision-history.jsx";
 
 function DashboardRoute({ activePage, username }) {
-  const { businessSettings } = usePosData();
+  const { businessSettings, workspaceBusiness, isWorkspaceLoading } = usePosData();
   const canOpenServices = ["services", "both"].includes(
     businessSettings.offering,
   );
@@ -28,6 +29,13 @@ function DashboardRoute({ activePage, username }) {
 
   if (activePage.id === "inventory-products") {
     return <Inventory />;
+  }
+
+  if (activePage.id === "whatsapp-catalogue") {
+    if (isWorkspaceLoading) return null;
+    return ["owner", "admin"].includes(workspaceBusiness?.role)
+      ? <WhatsAppCatalogue key={workspaceBusiness.id} />
+      : <Navigate to="/inventory" replace />;
   }
 
   if (activePage.id === "inventory-categories") {

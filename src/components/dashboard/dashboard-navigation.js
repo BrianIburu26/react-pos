@@ -39,6 +39,12 @@ const dashboardNavigation = [
         label: "Products & stock",
         path: "/inventory",
       },
+      {
+        id: "whatsapp-catalogue",
+        label: "WhatsApp Catalogue",
+        path: "/inventory/whatsapp-catalogue",
+        requiresWorkspaceManager: true,
+      },
       { id: "stock-movements", label: "Stock movements", path: "/inventory/movements" },
       {
         id: "inventory-services",
