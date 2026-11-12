@@ -25,7 +25,7 @@ function TeamMemberDialog({ error, onClose, onAddMember }) {
         <form className="team-member-form" onSubmit={handleSubmit}>
           <label>Full name<input autoFocus type="text" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Alex Mwangi" required /></label>
           <label>Email address<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="alex@example.com" required /></label>
-          <label>Workspace role<select value={role} onChange={(event) => setRole(event.target.value)}><option value="admin">Administrator</option><option value="cashier">Cashier</option></select></label>
+          <label>Workspace role<select value={role} onChange={(event) => setRole(event.target.value)}><option value="admin">Administrator</option><option value="supervisor">Supervisor</option><option value="cashier">Cashier</option></select></label>
           {error && <p className="team-form-error" role="alert">{error}</p>}
           <p className="team-dialog-preview-note">They’ll set their own password from the invitation email. Existing accounts can sign in with their current password.</p>
           <footer className="team-dialog-actions">

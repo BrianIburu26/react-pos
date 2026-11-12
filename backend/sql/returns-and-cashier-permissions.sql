@@ -17,7 +17,8 @@ returns boolean language sql stable security definer set search_path = '' as $$
       and (b.created_by = auth.uid() or exists (
         select 1 from public.business_members m
         where m.business_id = b.id and m.user_id = auth.uid()
-          and (m.role in ('owner', 'admin') or (m.role = 'cashier' and exists (
+          and (m.role in ('owner', 'admin') or (m.role = 'supervisor' and p_action = 'refund')
+            or (m.role = 'cashier' and exists (
             select 1 from public.cashier_action_permissions c
             where c.business_id = b.id and c.user_id = m.user_id and p_action = any(c.actions)
           )))
@@ -158,7 +159,8 @@ begin
   refund_amount := case when p_void then sale.total else least(refund_amount, sale.total - refunded) end;
   history := history || jsonb_build_array(jsonb_build_object(
     'id', p_request_id, 'request', request, 'items', snapshots, 'amount', refund_amount,
-    'at', now(), 'userId', auth.uid()
+    'at', now(), 'userId', auth.uid(),
+    'actorName', coalesce(nullif(auth.jwt()->'user_metadata'->>'full_name', ''), nullif(auth.jwt()->>'email', ''))
   ));
   update public.sales set refunds = history where business_id = p_business_id and id = p_sale_id;
   return history;

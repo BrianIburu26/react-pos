@@ -1,7 +1,8 @@
-import { ShieldCheck, ShoppingCart } from "lucide-react";
+import { ClipboardCheck, ShieldCheck, ShoppingCart } from "lucide-react";
 
 const roles = [
   { name: "Administrator", Icon: ShieldCheck, description: "Manage workspace members and day-to-day business operations." },
+  { name: "Supervisor", Icon: ClipboardCheck, description: "Run checkout, review shift activity, and record refunds." },
   { name: "Cashier", Icon: ShoppingCart, description: "Create checkouts and serve customers at the point of sale." },
 ];
 

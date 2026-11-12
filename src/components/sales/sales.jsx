@@ -1,8 +1,8 @@
+import { ArrowRight, ShoppingBag, X } from "lucide-react";
 import { formatCurrency } from "../../format-currency.js";
 import { useAuth } from "../../auth/auth-context.js";
 import { pendingSales, queueCashSale } from "./offline-checkout.js";
-import { ArrowUpRight, Boxes, Wrench } from "lucide-react";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import AdvancedServiceCheckout from "./advanced-service-checkout";
 import SalesHeader from "./sales-components/sales-header";
 import SalesLayout from "./sales-components/sales-layout";
@@ -11,14 +11,15 @@ import useSalesFunction from "./sales-components/sales-functions";
 import SalesReceipt from "./sales-components/sales-receipt";
 import usePosData from "../../contexts/use-pos-data";
 
-function Sales() {
+function Sales({ checkoutType }) {
   const { user } = useAuth();
   const { workspaceBusiness } = usePosData();
   const scope = user?.id && workspaceBusiness?.id ? "brayo:" + workspaceBusiness.id + ":" + user.id : "";
-  return <SalesCheckout key={scope} scope={scope} />;
+  return <SalesCheckout key={scope} scope={scope} checkoutType={checkoutType} />;
 }
 
-function SalesCheckout({ scope }) {
+function SalesCheckout({ scope, checkoutType }) {
+  const paymentDrawer = useRef(null);
   const { products, services, customers, recordSale, businessSettings, workspaceBusiness } =
     usePosData();
 
@@ -96,8 +97,7 @@ function SalesCheckout({ scope }) {
   );
   const availableProducts = canSellProducts ? products : [];
   const availableServices = canSellServices ? services : [];
-  const [checkoutPage, setCheckoutPage] = useState("products");
-  const showServices = canSellServices && (!canSellProducts || checkoutPage === "services");
+  const showServices = canSellServices && (!canSellProducts || checkoutType === "services");
 
   const {
     cart,
@@ -131,9 +131,13 @@ function SalesCheckout({ scope }) {
     draftScope: scope && scope + ":product",
   });
 
+  useEffect(() => {
+    if (completedSale || syncedReceipt || showServices) paymentDrawer.current?.close();
+  }, [completedSale, syncedReceipt, showServices]);
+
   return (
     <section className="dashboard-panel sales-checkout-panel">
-      <SalesHeader />
+      <SalesHeader services={showServices} />
       {(!online || queued.length > 0 || lastSyncedSale) && (
         <section className="checkout-offline-status" aria-label="Offline checkout">
           {!online && <p role="status"><strong>Offline</strong> · Drafts stay on this device. Fully paid cash sales can be queued.</p>}
@@ -156,21 +160,6 @@ function SalesCheckout({ scope }) {
           {lastSyncedSale && <button type="button" className="sales-history-view-button" onClick={() => setSyncedReceipt(lastSyncedSale)}>View synced receipt</button>}
         </section>
       )}
-      {canSellProducts && canSellServices && (
-        <nav className="checkout-pages" aria-label="Checkout type">
-          <button type="button" aria-pressed={!showServices} onClick={() => setCheckoutPage("products")}>
-            <span className="checkout-page-icon"><Boxes size={21} aria-hidden="true" /></span>
-            <span><strong>Products</strong><small>Items, cart and payment</small></span>
-            <ArrowUpRight className="checkout-page-arrow" size={17} aria-hidden="true" />
-          </button>
-          <button type="button" aria-pressed={showServices} onClick={() => setCheckoutPage("services")}>
-            <span className="checkout-page-icon"><Wrench size={21} aria-hidden="true" /></span>
-            <span><strong>Services</strong><small>Jobs, parts and profit</small></span>
-            <ArrowUpRight className="checkout-page-arrow" size={17} aria-hidden="true" />
-          </button>
-        </nav>
-      )}
-
       {canSellServices && (
         <section hidden={!showServices} aria-label="Services checkout">
           <AdvancedServiceCheckout
@@ -187,7 +176,7 @@ function SalesCheckout({ scope }) {
 
       {canSellProducts && (
         <section hidden={showServices} aria-label="Products checkout">
-          <div className="sales-pos-layout">
+          <div className="product-checkout-layout">
             <SalesLayout
               products={availableProducts}
               canSellProducts={canSellProducts}
@@ -198,7 +187,22 @@ function SalesCheckout({ scope }) {
               onRemoveLine={handleRemoveLine}
             />
 
-            <aside className="sales-cart-panel">
+            <div className="product-payment-launch">
+              <div>
+                <span><ShoppingBag size={17} aria-hidden="true" /> Current sale</span>
+                <strong>{formatCurrency(cartTotal, businessSettings.currencySymbol)}</strong>
+              </div>
+              <button className="sales-history-view-button" type="button" aria-haspopup="dialog"
+                onClick={() => paymentDrawer.current.showModal()}>
+                Review &amp; pay <ArrowRight size={17} aria-hidden="true" />
+              </button>
+            </div>
+            <dialog className="product-checkout-drawer" ref={paymentDrawer} aria-label="Product checkout payment">
+              <div className="product-drawer-toolbar">
+                <button className="sales-history-view-button" type="button" aria-label="Close payment drawer"
+                  onClick={() => paymentDrawer.current.close()}><X size={19} aria-hidden="true" /></button>
+              </div>
+              <div className="sales-cart-panel">
               <SalesCart
                 cart={cart}
                 offline={!online}
@@ -219,7 +223,8 @@ function SalesCheckout({ scope }) {
                 isCompletingSale={isCompletingSale}
                 currencySymbol={businessSettings.currencySymbol}
               />
-            </aside>
+              </div>
+            </dialog>
           </div>
         </section>
       )}

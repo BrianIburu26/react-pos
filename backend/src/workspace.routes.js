@@ -76,6 +76,8 @@ function toSale(sale, saleItems, customerNames) {
   return {
     id: sale.id,
     receiptNumber: sale.receipt_number,
+    cashierId: sale.cashier_id ?? null,
+    cashierName: sale.cashier_name ?? null,
     items,
     total: Number(sale.total),
     discount: Number(sale.discount ?? 0),

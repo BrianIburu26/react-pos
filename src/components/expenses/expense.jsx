@@ -1,3 +1,4 @@
+import InventoryPagination from "../inventory/inventory-pagination";
 import { useState } from "react";
 import ExpenseDeleteDialog from "./expense-delete-dialog";
 import ExpenseDialog from "./expense-dialog";
@@ -20,6 +21,8 @@ function Expense() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [expenseToDelete, setExpenseToDelete] = useState(null);
   const [expenseToEdit, setExpenseToEdit] = useState(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [searchTerm, setSearchTerm] = useState("");
   const [isImportOpen, setIsImportOpen] = useState(false);
 
@@ -32,6 +35,10 @@ function Expense() {
 
     return expenseText.toLowerCase().includes(searchText);
   });
+
+  const totalPages = Math.max(1, Math.ceil(filteredExpenses.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const pageExpenses = filteredExpenses.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   async function handleAddExpense(newExpense) {
     const savedExpense = await addExpense(newExpense);
@@ -79,7 +86,10 @@ function Expense() {
             className="tw:min-h-11 tw:w-full tw:min-w-0 tw:rounded-lg tw:border tw:border-solid tw:border-brayo-border tw:bg-brayo-page tw:px-3 tw:text-base tw:font-normal tw:text-brayo-ink"
             type="search"
             value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
+            onChange={(event) => {
+              setSearchTerm(event.target.value);
+              setPage(1);
+            }}
             placeholder="Search by category, description or payment method"
           />
         </label>
@@ -131,11 +141,26 @@ function Expense() {
       />
 
       <ExpenseTable
-        expenses={filteredExpenses}
+        expenses={pageExpenses}
         currencySymbol={businessSettings.currencySymbol}
         onRequestEdit={handleRequestEdit}
         onRequestDelete={setExpenseToDelete}
       />
+
+      {filteredExpenses.length > 0 && (
+        <InventoryPagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          itemsPerPage={pageSize}
+          totalProducts={filteredExpenses.length}
+          itemLabel="expenses"
+          onPageChange={setPage}
+          onItemsPerPageChange={(value) => {
+            setPageSize(value);
+            setPage(1);
+          }}
+        />
+      )}
 
       {expenseToDelete && (
         <ExpenseDeleteDialog

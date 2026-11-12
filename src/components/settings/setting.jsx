@@ -80,8 +80,24 @@ function SettingsForm({ businessSettings, updateBusinessSettings }) {
   );
 }
 
+function PersonalSettings() {
+  const [securityNotice, setSecurityNotice] = useState(null);
+  return (
+    <section className="dashboard-panel settings-panel">
+      <DashboardDataNotice
+        message={securityNotice?.message}
+        variant={securityNotice?.variant}
+        onDismiss={() => setSecurityNotice(null)}
+      />
+      <header className="settings-heading"><div><h1>My settings</h1></div></header>
+      <SettingsSecurityCard onNotice={setSecurityNotice} />
+    </section>
+  );
+}
+
 function Settings() {
-  const { businessSettings, updateBusinessSettings, isWorkspaceLoading } = usePosData();
+  const { businessSettings, updateBusinessSettings, isWorkspaceLoading, workspaceBusiness } = usePosData();
+  if (!["owner", "admin"].includes(workspaceBusiness?.role)) return <PersonalSettings />;
 
   return (
     <SettingsForm

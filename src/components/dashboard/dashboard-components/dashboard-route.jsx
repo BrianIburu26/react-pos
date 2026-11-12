@@ -7,6 +7,7 @@ import InventoryCategories from "../../inventory/inventory-categories";
 import InventoryServices from "../../inventory/inventory-services";
 import Sales from "../../sales/sales";
 import SalesHistory from "../../sales/sales-history";
+import ShiftCloseout from "../../sales/shift-closeout";
 import Customer from "../../customer/customer";
 import Expense from "../../expenses/expense";
 import Reports from "../../reports/reports";
@@ -42,8 +43,17 @@ function DashboardRoute({ activePage, username }) {
     );
   }
 
-  if (activePage.id === "sales-checkout") {
-    return <Sales />;
+  if (activePage.id === "checkout-products" || activePage.id === "checkout-services") {
+    const services = activePage.id === "checkout-services";
+    if (services && !canOpenServices) return <Navigate to="/sales" replace />;
+    if (!services && businessSettings.offering === "services") {
+      return <Navigate to="/sales/services" replace />;
+    }
+    return <Sales checkoutType={services ? "services" : "products"} />;
+  }
+
+  if (activePage.id === "shift-transactions" || activePage.id === "shift-reconciliation") {
+    return <ShiftCloseout view={activePage.id === "shift-transactions" ? "transactions" : "reconciliation"} />;
   }
 
   if (activePage.id === "invoices") return <SalesHistory key="invoices" invoicesOnly />;

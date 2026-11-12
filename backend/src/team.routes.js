@@ -6,7 +6,7 @@ import { requireAuth } from "./auth.middleware.js";
 import { clientRedirectUrl } from "./client-url.js";
 
 const teamRouter = Router();
-const allowedRoles = new Set(["admin", "cashier"]);
+const allowedRoles = new Set(["admin", "supervisor", "cashier"]);
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 teamRouter.use(requireAuth);
@@ -128,7 +128,7 @@ teamRouter.post("/members", teamMutationLimit, async (request, response) => {
   const email = typeof request.body?.email === "string" ? request.body.email.trim().toLowerCase() : "";
   const role = request.body?.role;
   if (name.length < 2 || !emailPattern.test(email) || !allowedRoles.has(role)) {
-    return response.status(400).json({ message: "Enter a name, valid email, and choose Administrator or Cashier." });
+    return response.status(400).json({ message: "Enter a name, valid email, and choose Administrator, Supervisor, or Cashier." });
   }
 
   let createdAuthUserId = null;
@@ -188,7 +188,7 @@ teamRouter.post("/members", teamMutationLimit, async (request, response) => {
 teamRouter.patch("/members/:userId", teamMutationLimit, async (request, response) => {
   const { userId } = request.params;
   const role = request.body?.role;
-  if (!allowedRoles.has(role)) return response.status(400).json({ message: "Choose Administrator or Cashier." });
+  if (!allowedRoles.has(role)) return response.status(400).json({ message: "Choose Administrator, Supervisor, or Cashier." });
 
   try {
     const { business } = await requireTeamManager(request);

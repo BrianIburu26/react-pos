@@ -23,9 +23,26 @@ const dashboardNavigation = [
     Icon: ShoppingCart,
     path: "/sales",
     children: [
-      { id: "sales-checkout", label: "Checkout", path: "/sales" },
+      {
+        id: "sales-checkout",
+        label: "Checkout",
+        path: "/sales",
+        children: [
+          { id: "checkout-products", label: "Products", path: "/sales", requiresProducts: true },
+          { id: "checkout-services", label: "Services", path: "/sales/services", requiresServices: true },
+        ],
+      },
       { id: "sales-history", label: "Sales history", path: "/sales/history" },
       { id: "invoices", label: "Invoices & Balances", path: "/sales/invoices" },
+      {
+        id: "shift-closeout",
+        label: "Shift Closeout",
+        path: "/sales/closeout",
+        children: [
+          { id: "shift-transactions", label: "Transactions", path: "/sales/closeout" },
+          { id: "shift-reconciliation", label: "Reconciliation", path: "/sales/closeout/reconciliation" },
+        ],
+      },
     ],
   },
   {
@@ -93,8 +110,10 @@ const dashboardNavigation = [
   },
 ];
 
-export const dashboardPages = dashboardNavigation.flatMap((item) =>
-  item.children?.length ? item.children : [item],
-);
+function getDashboardPages(items) {
+  return items.flatMap((item) => item.children?.length ? getDashboardPages(item.children) : [item]);
+}
+
+export const dashboardPages = getDashboardPages(dashboardNavigation);
 
 export default dashboardNavigation;

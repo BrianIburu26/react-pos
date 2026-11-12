@@ -1,11 +1,13 @@
 import { useDraftField } from "./offline-checkout.js";
-import { useState } from "react";
-import { Banknote, Plus, Trash2, Wrench } from "lucide-react";
+import { useRef, useState } from "react";
+import { ArrowRight, Banknote, Plus, Trash2, Wrench, X } from "lucide-react";
 import "./advanced-service-checkout.css";
 import SalesReceipt from "./sales-components/sales-receipt";
 import { formatCurrency } from "../../format-currency.js";
 
 function AdvancedServiceCheckout({ services, products, customers, recordSale, currency, draftScope, offline = false }) {
+  const paymentDrawer = useRef(null);
+  const jobFields = useRef(null);
   const [serviceId, setServiceId] = useDraftField(draftScope, "serviceId", "");
   const [description, setDescription] = useDraftField(draftScope, "description", "");
   const [charge, setCharge] = useDraftField(draftScope, "charge", "");
@@ -38,6 +40,20 @@ function AdvancedServiceCheckout({ services, products, customers, recordSale, cu
 
   function updateEntry(id, patch) {
     setEntries((current) => current.map((entry) => entry.id === id ? { ...entry, ...patch } : entry));
+  }
+
+  function openPaymentDrawer() {
+    const invalidField = jobFields.current.querySelector(":invalid");
+    if (invalidField) {
+      invalidField.reportValidity();
+      return;
+    }
+    if (!attempt && !description.trim()) {
+      setMessage("Enter a service description before continuing.");
+      return;
+    }
+    setMessage("");
+    paymentDrawer.current.showModal();
   }
 
   async function submit(event) {
@@ -75,6 +91,7 @@ function AdvancedServiceCheckout({ services, products, customers, recordSale, cu
         setMessage("Checkout could not be confirmed. Retry to check the same transaction.");
         return;
       }
+      paymentDrawer.current.close();
       if (sale.queued) setMessage("Cash received. Sale pending sync.");
       else setCompletedSale(sale);
       setAttempt(null);
@@ -96,13 +113,13 @@ function AdvancedServiceCheckout({ services, products, customers, recordSale, cu
 
   return (
     <>
-      <form className="sales-pos-layout service-checkout" onSubmit={submit}>
+      <div className="product-checkout-layout service-checkout">
         <section className="sales-line-items">
           <header className="sales-line-items-heading">
             <span className="sales-line-items-icon"><Wrench size={20} aria-hidden="true" /></span>
             <h3>Job details</h3>
           </header>
-          <fieldset className="service-fields" disabled={Boolean(attempt)}>
+          <fieldset ref={jobFields} className="service-fields" disabled={Boolean(attempt)}>
               <label>Service
                 <select value={serviceId} required onChange={(event) => {
                   const service = services.find((item) => item.id === event.target.value);
@@ -165,7 +182,22 @@ function AdvancedServiceCheckout({ services, products, customers, recordSale, cu
               ])}><Plus size={17} aria-hidden="true" /> Add product to sell</button>
           </fieldset>
         </section>
-        <aside className="sales-cart-panel service-payment">
+        <div className="product-payment-launch">
+          <div>
+            <span><Wrench size={17} aria-hidden="true" /> Current service</span>
+            <strong>{money(total)}</strong>
+          </div>
+          <button className="sales-history-view-button" type="button" aria-haspopup="dialog" onClick={openPaymentDrawer}>
+            Review &amp; pay <ArrowRight size={17} aria-hidden="true" />
+          </button>
+        </div>
+        {message && !pending && <p className="sales-checkout-error" role="status">{message}</p>}
+        <dialog className="product-checkout-drawer" ref={paymentDrawer} aria-label="Service checkout payment">
+          <div className="product-drawer-toolbar">
+            <button className="sales-history-view-button" type="button" aria-label="Close payment drawer"
+              onClick={() => paymentDrawer.current.close()}><X size={19} aria-hidden="true" /></button>
+          </div>
+          <form className="sales-cart-panel service-payment" onSubmit={submit}>
           <div className="sales-cart-heading">
             <div><p>ORDER SUMMARY</p><h3>Current service</h3></div>
           </div>
@@ -231,8 +263,9 @@ function AdvancedServiceCheckout({ services, products, customers, recordSale, cu
               setMessage("Editing now. Retry the previous request before starting a different checkout if the sale may already have saved.");
             }}>Return to editing</button>}
             {message && <p className="sales-checkout-error" role="status">{message}</p>}
-        </aside>
-      </form>
+          </form>
+        </dialog>
+      </div>
       {completedSale && (
         <SalesReceipt sale={completedSale} onClose={() => setCompletedSale(null)} />
       )}

@@ -1,6 +1,6 @@
 import { ShieldCheck, Trash2 } from "lucide-react";
 
-const editableRoles = [{ value: "admin", label: "Administrator" }, { value: "cashier", label: "Cashier" }];
+const editableRoles = [{ value: "admin", label: "Administrator" }, { value: "supervisor", label: "Supervisor" }, { value: "cashier", label: "Cashier" }];
 
 function TeamMembersTable({ members, onRoleChange, onRemove }) {
   return (

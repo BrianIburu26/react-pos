@@ -9102,3 +9102,8 @@
   border-color: #cc8078;
   background: color-mix(in srgb, #cc8078 24%, var(--pos-surface));
 }
+
+.dashboard-nav-subgroup > .dashboard-nav-subitem { width:100%; }
+.dashboard-nav-subitem[aria-expanded] { display:flex; justify-content:space-between; align-items:center; gap:.4rem; }
+.dashboard-nav-subitem[aria-expanded="true"] > svg { transform:rotate(90deg); }
+.dashboard-nav-subgroup > .dashboard-nav-submenu { margin-block:.15rem .3rem; margin-inline-start:.75rem; }

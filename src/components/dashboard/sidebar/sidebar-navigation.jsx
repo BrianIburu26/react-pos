@@ -2,11 +2,54 @@ import { ChevronRight } from "lucide-react";
 import dashboardNavigation from "../dashboard-navigation";
 import usePosData from "../../../contexts/use-pos-data";
 
+function isActivePage(item, activeItem) {
+  return item.id === activeItem || Boolean(item.children?.some((child) => isActivePage(child, activeItem)));
+}
+
+function SidebarSubmenu({ items, activeItem, onNavigate }) {
+  return (
+    <div className="dashboard-nav-submenu">
+      {items.map((item) => {
+        const active = isActivePage(item, activeItem);
+        return (
+          <div className="dashboard-nav-subgroup" key={item.id}>
+            <button
+              className={"dashboard-nav-subitem" + (active ? " active" : "")}
+              type="button"
+              aria-current={activeItem === item.id ? "page" : undefined}
+              aria-expanded={item.children ? active : undefined}
+              onClick={() => onNavigate(item.path)}
+            >
+              {item.label}
+              {item.children && <ChevronRight size={14} aria-hidden="true" />}
+            </button>
+            {item.children && active && (
+              <SidebarSubmenu items={item.children} activeItem={activeItem} onNavigate={onNavigate} />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function SidebarNavigation({ activeItem, onNavigate, isPlatformAdmin, isAdminRoute }) {
   const { businessSettings, workspaceBusiness } = usePosData();
   const offersServices = ["services", "both"].includes(
     businessSettings.offering,
   );
+
+  const offersProducts = ["products", "both"].includes(businessSettings.offering);
+
+  function filterOfferings(item) {
+    if (!item.children) return item;
+    const children = item.children
+      .filter((child) => (!child.requiresServices || offersServices) &&
+        (!child.requiresProducts || offersProducts))
+      .map(filterOfferings);
+    const path = item.id === "sales-checkout" ? children[0]?.path ?? item.path : item.path;
+    return { ...item, path, children };
+  }
 
   const adminOnly = isPlatformAdmin || isAdminRoute;
   const canManageTeam = ["owner", "admin"].includes(workspaceBusiness?.role);
@@ -14,18 +57,7 @@ function SidebarNavigation({ activeItem, onNavigate, isPlatformAdmin, isAdminRou
     .filter((item) => adminOnly
       ? item.id === "platform-admin"
       : item.id !== "platform-admin" && (item.id !== "team-access" || canManageTeam))
-    .map((item) => {
-    if (item.id !== "inventory" || !item.children) {
-      return item;
-    }
-
-    return {
-      ...item,
-      children: item.children.filter(
-        (child) => !child.requiresServices || offersServices,
-      ),
-    };
-  });
+    .map(filterOfferings);
 
   return (
     <>
@@ -33,9 +65,7 @@ function SidebarNavigation({ activeItem, onNavigate, isPlatformAdmin, isAdminRou
 
       <nav className="dashboard-nav" aria-label="Main navigation">
         {visibleNavigation.map(({ id, label, Icon, path, children }) => {
-          const isActive =
-            activeItem === id ||
-            children?.some((child) => child.id === activeItem);
+          const isActive = isActivePage({ id, children }, activeItem);
 
           return (
             <div className="dashboard-nav-group" key={id}>
@@ -60,24 +90,7 @@ function SidebarNavigation({ activeItem, onNavigate, isPlatformAdmin, isAdminRou
               </button>
 
               {children && isActive && (
-                <div className="dashboard-nav-submenu">
-                  {children.map((child) => (
-                    <button
-                      className={
-                        "dashboard-nav-subitem" +
-                        (activeItem === child.id ? " active" : "")
-                      }
-                      key={child.id}
-                      type="button"
-                      aria-current={
-                        activeItem === child.id ? "page" : undefined
-                      }
-                      onClick={() => onNavigate(child.path)}
-                    >
-                      {child.label}
-                    </button>
-                  ))}
-                </div>
+                <SidebarSubmenu items={children} activeItem={activeItem} onNavigate={onNavigate} />
               )}
             </div>
           );

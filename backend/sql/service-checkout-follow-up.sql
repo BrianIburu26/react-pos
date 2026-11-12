@@ -46,7 +46,7 @@ begin
   select value into previous from jsonb_array_elements(payments)
     where value->>'id' = p_request_id::text;
   if found then
-    if previous - 'at' - 'userId' - 'change' - 'balance' is distinct from operation then
+    if previous - 'at' - 'userId' - 'actorName' - 'change' - 'balance' is distinct from operation then
       raise exception 'This request ID already belongs to a different update';
     end if;
     return jsonb_build_object('amountPaid', sale.amount_paid, 'invoicePayments', sale.invoice_payments, 'changeDue', sale.change_due, 'serviceCheckout', checkout);
@@ -67,7 +67,9 @@ begin
   next_paid := least(next_paid, sale.total);
 
   payments := payments || jsonb_build_array(operation ||
-    jsonb_build_object('at', now(), 'userId', auth.uid(), 'change', change_given, 'balance', sale.total - next_paid));
+    jsonb_build_object('at', now(), 'userId', auth.uid(),
+      'actorName', coalesce(nullif(auth.jwt()->'user_metadata'->>'full_name', ''), nullif(auth.jwt()->>'email', '')),
+      'change', change_given, 'balance', sale.total - next_paid));
   checkout := checkout || jsonb_build_object(
     'status', case when p_complete then 'completed' else coalesce(checkout->>'status', checkout->'request'->>'status') end,
     'balance', sale.total - next_paid,

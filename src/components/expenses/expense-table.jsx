@@ -71,11 +71,11 @@ function ExpenseTable({ expenses, currencySymbol = "KSh", onRequestEdit, onReque
               </tr>
             ) : (
               expenses.map((expense) => (
-                <tr key={expense.id}>
+                <tr key={expense.id} className="tw:even:bg-brayo-page/50 tw:hover:bg-brayo-page">
                   <td>{expense.date}</td>
-                  <td>{expense.category}</td>
-                  <td>{expense.description}</td>
-                  <td>{formatCurrency(expense.amount, currencySymbol)}</td>
+                  <td><span className="tw:inline-flex tw:rounded-md tw:bg-brayo-page tw:px-2 tw:py-1 tw:font-semibold">{expense.category}</span></td>
+                  <td className="tw:wrap-anywhere">{expense.description}</td>
+                  <td className="tw:whitespace-nowrap tw:font-semibold tw:tabular-nums">{formatCurrency(expense.amount, currencySymbol)}</td>
                   <td>{expense.paymentMethod}</td>
                   <td>
                     <div className="tw:flex tw:gap-2">

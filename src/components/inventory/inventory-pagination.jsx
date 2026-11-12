@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 function InventoryPagination({
@@ -5,9 +6,11 @@ function InventoryPagination({
   totalPages,
   itemsPerPage,
   totalProducts,
+  itemLabel = "products",
   onPageChange,
   onItemsPerPageChange,
 }) {
+  const pageSizeId = useId();
   const firstItem =
     totalProducts === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
   const lastItem = Math.min(currentPage * itemsPerPage, totalProducts);
@@ -15,10 +18,10 @@ function InventoryPagination({
   return (
     <div className="inventory-pagination">
       <div className="pagination-rows">
-        <label htmlFor="inventory-page-size">Rows</label>
+        <label htmlFor={pageSizeId}>Rows</label>
 
         <select
-          id="inventory-page-size"
+          id={pageSizeId}
           value={itemsPerPage}
           onChange={(event) => onItemsPerPageChange(Number(event.target.value))}
         >
@@ -35,7 +38,7 @@ function InventoryPagination({
         <strong>
           {firstItem}–{lastItem}
         </strong>{" "}
-        of <strong>{totalProducts}</strong> products
+        of <strong>{totalProducts}</strong> {itemLabel}
       </p>
 
       <div className="pagination-controls">

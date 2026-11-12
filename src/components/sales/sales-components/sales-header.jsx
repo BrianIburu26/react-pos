@@ -1,6 +1,6 @@
 import { ShoppingCart } from "lucide-react";
 
-function SalesHeader() {
+function SalesHeader({ services }) {
   return (
     <header className="sales-checkout-heading">
       <div>
@@ -8,7 +8,7 @@ function SalesHeader() {
           <ShoppingCart size={15} aria-hidden="true" />
           POINT OF SALE
         </p>
-        <h2>Checkout</h2>
+        <h2>{services ? "Service checkout" : "Product checkout"}</h2>
         <p>Build a sale, choose a customer and complete payment.</p>
       </div>
 
