@@ -1,5 +1,9 @@
+import { useId, useRef, useState } from "react";
 import {
   BellRing,
+  ChevronDown,
+  LogOut,
+  Settings,
   PanelLeftOpen,
   PanelLeftClose,
 } from "lucide-react";
@@ -15,7 +19,18 @@ function DashboardHeader({
   onThemeChange,
   isPlatformAdmin,
   onOpenProjectInbox,
+  onOpenSettings,
+  onSignOut,
 }) {
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountTrigger = useRef(null);
+  const accountMenuId = useId();
+
+  function closeAccountMenu() {
+    setAccountOpen(false);
+    accountTrigger.current?.focus();
+  }
+
   const firstName = username?.trim().split(/\s+/)[0] || "there";
   const initial = firstName.charAt(0).toUpperCase();
   const hour = new Date().getHours();
@@ -70,13 +85,53 @@ function DashboardHeader({
           </button>
         )}
 
-        <div className="dashboard-topbar-account tw:flex tw:items-center tw:gap-2 tw:rounded-xl tw:border tw:border-solid tw:border-brayo-border tw:bg-brayo-surface tw:px-2 tw:py-1.5">
-          <span className="tw:grid tw:size-8 tw:place-items-center tw:rounded-lg tw:bg-brayo-primary tw:text-xs tw:font-bold tw:text-white" aria-hidden="true">{initial}</span>
-          <span className="tw:hidden tw:min-w-0 tw:sm:grid">
-            <small className="tw:text-[11px] tw:font-medium tw:text-brayo-muted">{greeting}</small>
-            <strong className="tw:max-w-28 tw:truncate tw:text-sm tw:text-brayo-ink">{firstName}</strong>
-          </span>
-          {isPlatformAdmin && <span className="tw:hidden tw:rounded-full tw:bg-[color-mix(in_srgb,var(--pos-teal)_12%,var(--pos-surface))] tw:px-2 tw:py-0.5 tw:text-[10px] tw:font-bold tw:text-[var(--pos-teal-dark)] tw:lg:inline">Admin</span>}
+        <div
+          className="dashboard-account-control"
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setAccountOpen(false);
+          }}
+          onKeyDown={(event) => {
+            if (accountOpen && event.key === "Escape") {
+              event.stopPropagation();
+              closeAccountMenu();
+            }
+          }}
+        >
+          <button
+            ref={accountTrigger}
+            type="button"
+            aria-label="Account options"
+            aria-expanded={accountOpen}
+            aria-controls={accountMenuId}
+            onClick={() => setAccountOpen((open) => !open)}
+            className="dashboard-topbar-account tw:flex tw:items-center tw:gap-2 tw:rounded-xl tw:border tw:border-solid tw:border-brayo-border tw:bg-brayo-surface tw:px-2 tw:py-1.5">
+            <span className="tw:grid tw:size-8 tw:place-items-center tw:rounded-lg tw:bg-brayo-primary tw:text-xs tw:font-bold tw:text-white" aria-hidden="true">{initial}</span>
+            <span className="tw:hidden tw:min-w-0 tw:sm:grid">
+              <small className="tw:text-[11px] tw:font-medium tw:text-brayo-muted">{greeting}</small>
+              <strong className="tw:max-w-28 tw:truncate tw:text-sm tw:text-brayo-ink">{firstName}</strong>
+            </span>
+            {isPlatformAdmin && <span className="tw:hidden tw:rounded-full tw:bg-[color-mix(in_srgb,var(--pos-teal)_12%,var(--pos-surface))] tw:px-2 tw:py-0.5 tw:text-[10px] tw:font-bold tw:text-[var(--pos-teal-dark)] tw:lg:inline">Admin</span>}
+            <ChevronDown className="dashboard-account-chevron" size={15} aria-hidden="true" />
+          </button>
+          {accountOpen && (
+            <div id={accountMenuId} className="dashboard-account-dropdown" role="group" aria-label="Account actions">
+              <strong>{username || "Account"}</strong>
+              {onOpenSettings && (
+                <button type="button" onClick={() => {
+                  closeAccountMenu();
+                  onOpenSettings();
+                }}>
+                  <Settings size={17} aria-hidden="true" /> Settings
+                </button>
+              )}
+              <button className="dashboard-account-signout" type="button" onClick={() => {
+                closeAccountMenu();
+                void onSignOut();
+              }}>
+                <LogOut size={17} aria-hidden="true" /> Sign out
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </header>

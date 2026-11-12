@@ -1131,3 +1131,6 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+.landing-dashboard-screenshot { width: 100%; min-width: 0; margin: 0; transform: none; }
+.landing-dashboard-screenshot img { display: block; width: 100%; height: auto; }

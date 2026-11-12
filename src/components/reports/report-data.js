@@ -143,7 +143,7 @@ export function buildReportBuckets(fromDate, toDate, grouping, sales, expenses) 
 
     bucket.revenue += Number(sale.total || 0);
     bucket.cost += Number(sale.cost || 0);
-    bucket.orders += 1;
+    if (!sale.isRefund) bucket.orders += 1;
   }
 
   for (const expense of expenses) {

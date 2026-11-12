@@ -232,7 +232,10 @@ export async function downloadReportPdf({
   pdf.text("Prepared with Counter POS", margin + 19, 37);
 
   const summary = [
-    ["Revenue", pdfCurrency(report.salesTotal, currencySymbol), colors.teal],
+    ["Gross sales", pdfCurrency(report.grossSales, currencySymbol), colors.teal],
+    ["Refunds", pdfCurrency(report.refundTotal, currencySymbol), colors.red],
+    ["Net sales", pdfCurrency(report.salesTotal, currencySymbol), colors.teal],
+    ["Net sales cost", pdfCurrency(report.costTotal, currencySymbol), colors.ink],
     ["Net profit / loss", pdfCurrency(report.netTotal, currencySymbol), report.netTotal < 0 ? colors.red : colors.green],
     ["Expenses", pdfCurrency(report.expenseTotal, currencySymbol), colors.ink],
     ["Orders", String(report.orders), colors.ink],
@@ -261,7 +264,8 @@ export async function downloadReportPdf({
     pdf.text(value, x + 4, y + 15);
   });
 
-  let y = drawRevenueChart(pdf, report.buckets, chartMetric || "revenue", 102) + 7;
+  const chartStart = summaryStart + Math.ceil(summary.length / 3) * (cardHeight + 4) + 4;
+  let y = drawRevenueChart(pdf, report.buckets, chartMetric || "revenue", chartStart) + 7;
   y = drawSectionTitle(pdf, "Period breakdown", "Sales and expense results for each selected interval.", y);
   const breakdownColumns = [
     { title: "Period", x: 0, width: 49 },

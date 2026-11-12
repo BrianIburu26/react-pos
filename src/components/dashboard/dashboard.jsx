@@ -99,6 +99,8 @@ function Dashboard({ theme, onThemeChange, user, username, onSignOut }) {
           }
           isPlatformAdmin={isPlatformAdmin}
           onOpenProjectInbox={() => navigate("/admin")}
+          onOpenSettings={isPlatformAdmin ? undefined : () => handleNavigate("/settings")}
+          onSignOut={handleLogout}
         />
 
         <DashboardDataNotice

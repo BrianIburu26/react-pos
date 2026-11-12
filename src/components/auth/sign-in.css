@@ -1763,3 +1763,27 @@
 .signin-toast-timer span {
   animation-duration: var(--signin-toast-duration, 5s);
 }
+
+.signin-dashboard-screenshot {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #ffffff33;
+  border-radius: 1rem;
+  box-shadow: 0 20px 52px #071b2d66;
+}
+
+@media (max-width: 840px) {
+  .signin-page { display: block; min-height: 100svh; overflow: visible; }
+  .signin-form-panel {
+    min-height: 100svh;
+    padding: 1.25rem clamp(1rem, 5vw, 3rem) max(1.1rem, env(safe-area-inset-bottom));
+  }
+  .signin-content { min-width: 0; padding-block: clamp(1.7rem, 7vw, 3rem); }
+  .signin-showcase { display: none; }
+  .signin-page .signin-form :is(input, select, textarea) { font-size: 16px; }
+  .signin-page .signin-brand-row { gap: .55rem; }
+  .signin-page .signin-brand { min-width: 0; overflow-wrap: anywhere; }
+}

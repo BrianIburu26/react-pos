@@ -1,3 +1,4 @@
+import { getSaleRefundEntries } from "../../sale-refund-reporting.js";
 import {
   ChartNoAxesCombined,
   Package,
@@ -102,11 +103,17 @@ export function getDashboardMetrics({
     (expense) => expense.date >= range.startKey && expense.date <= range.endKey,
   );
 
-  const salesTotal = filteredSales.reduce(
+  const refunds = getSaleRefundEntries(sales).filter(
+    (entry) => entry.date >= range.startKey && entry.date <= range.endKey,
+  );
+  const activity = [...filteredSales, ...refunds];
+  const grossSales = filteredSales.reduce(
     (total, sale) => total + Number(sale.total || 0),
     0,
   );
-  const costTotal = filteredSales.reduce(
+  const refundTotal = -refunds.reduce((sum, refund) => sum + refund.total, 0);
+  const salesTotal = grossSales - refundTotal;
+  const costTotal = activity.reduce(
     (total, sale) => total + Number(sale.cost || 0),
     0,
   );
@@ -120,7 +127,7 @@ export function getDashboardMetrics({
 
   const cards = [
     {
-      label: "Total sales",
+      label: "Net sales",
       value: formatCurrency(salesTotal, currencySymbol),
       note: range.label,
       Icon: ChartNoAxesCombined,
@@ -136,7 +143,7 @@ export function getDashboardMetrics({
     {
       label: "Average sale",
       value: formatCurrency(
-        filteredSales.length ? salesTotal / filteredSales.length : 0,
+        filteredSales.length ? grossSales / filteredSales.length : 0,
         currencySymbol,
       ),
       note: "Per transaction",
@@ -156,8 +163,10 @@ export function getDashboardMetrics({
   const profitStatus =
     netProfit > 0 ? "profit" : netProfit < 0 ? "loss" : "neutral";
   const profitItems = [
-    { label: "Sales revenue", value: formatCurrency(salesTotal, currencySymbol) },
-    { label: "Product cost", value: formatCurrency(costTotal, currencySymbol) },
+    { label: "Gross sales", value: formatCurrency(grossSales, currencySymbol) },
+    { label: "Refunds", value: formatCurrency(refundTotal, currencySymbol) },
+    { label: "Net sales", value: formatCurrency(salesTotal, currencySymbol) },
+    { label: "Net sales cost", value: formatCurrency(costTotal, currencySymbol) },
     { label: "Expenses", value: formatCurrency(expenseTotal, currencySymbol) },
     {
       label: "Net profit / loss",
@@ -179,7 +188,7 @@ export function getDashboardMetrics({
     const bucketEnd = addDays(range.startDate, lastOffset);
     const bucketStartKey = getDateKey(bucketStart);
     const bucketEndKey = getDateKey(bucketEnd);
-    const total = filteredSales
+    const total = activity
       .filter(
         (sale) => sale.date >= bucketStartKey && sale.date <= bucketEndKey,
       )
@@ -221,5 +230,5 @@ export function getDashboardMetrics({
     amount,
   }));
 
-  return { cards, profitItems, trend, payments, salesTotal, filteredSales };
+  return { cards, profitItems, trend, payments, salesTotal, grossSales, filteredSales };
 }

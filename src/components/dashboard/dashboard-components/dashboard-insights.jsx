@@ -10,20 +10,21 @@ function DashboardInsights({
   rangeLabel,
   currencySymbol = "KSh",
 }) {
-  const maxSales = Math.max(1, ...trend.map((day) => day.total));
+  const hasActivity = sales.length > 0 || trend.some((day) => day.total !== 0);
+  const maxSales = Math.max(1, ...trend.map((day) => Math.abs(day.total)));
 
   return (
     <section className="dashboard-insights-grid">
       <article className="dashboard-panel">
         <div className="dashboard-panel-heading">
           <div>
-            <h2>Sales activity</h2>
-            <p>Sales across the selected date range</p>
+            <h2>Net sales activity</h2>
+            <p>Sales after refunds</p>
           </div>
           <span className="dashboard-panel-badge">{rangeLabel}</span>
         </div>
 
-        {sales.length === 0 ? (
+        {!hasActivity ? (
           <div className="dashboard-empty-state">
             <span className="dashboard-empty-icon">
               <ChartNoAxesCombined size={23} aria-hidden="true" />
@@ -38,15 +39,16 @@ function DashboardInsights({
           <div
             className="dashboard-activity-chart"
             role="img"
-            aria-label={"Sales across " + rangeLabel}
+            aria-label={"Net sales across " + rangeLabel}
           >
             {trend.map((day) => (
               <div className="dashboard-activity-column" key={day.dateKey}>
                 <div className="dashboard-activity-bar-track">
                   <span
                     className="dashboard-activity-bar"
+                    data-negative={day.total < 0}
                     style={{
-                      height: Math.max(4, (day.total / maxSales) * 100) + "%",
+                      height: Math.max(4, (Math.abs(day.total) / maxSales) * 100) + "%",
                     }}
                     title={day.label + ": " + formatCurrency(day.total, currencySymbol)}
                   />
@@ -61,7 +63,7 @@ function DashboardInsights({
       <article className="dashboard-panel">
         <div className="dashboard-panel-heading">
           <div>
-            <h2>Payment methods</h2>
+            <h2>Gross sales by payment method</h2>
             <p>Sales by payment type for this range</p>
           </div>
         </div>

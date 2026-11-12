@@ -1,25 +1,32 @@
+import { ChartNoAxesCombined } from "lucide-react";
+
 function DashboardProfit({ items, rangeLabel }) {
   const netItem = items.find((item) => item.net);
-  const profitStatus = netItem ? netItem.status : "neutral";
 
   return (
-    <section className={"dashboard-profit-card is-" + profitStatus}>
-      <div className="dashboard-profit-heading">
-        <p>BUSINESS PERFORMANCE</p>
-        <h2>Profit &amp; loss</h2>
-        <span>Summary for {rangeLabel.toLowerCase()}</span>
-      </div>
-
-      <div className="dashboard-profit-values">
-        {items.map(({ label, value, net, status }) => (
-          <div
-            className={"profit-value" + (net ? " net " + status : "")}
-            key={label}
-          >
-            <span>{label}</span>
-            <strong>{value}</strong>
-          </div>
-        ))}
+    <section className="dashboard-panel dashboard-performance" aria-labelledby="dashboard-performance-title">
+      <header className="dashboard-performance-heading">
+        <span className="dashboard-performance-icon"><ChartNoAxesCombined size={21} aria-hidden="true" /></span>
+        <div>
+          <h2 id="dashboard-performance-title">Profit &amp; loss</h2>
+          <p>{rangeLabel}</p>
+        </div>
+      </header>
+      <div className="dashboard-performance-body">
+        <dl className="dashboard-performance-totals">
+          {items.filter((item) => !item.net).map(({ label, value }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {netItem && (
+          <dl className="dashboard-performance-result" data-status={netItem.status}>
+            <dt>{netItem.label}</dt>
+            <dd>{netItem.value}</dd>
+          </dl>
+        )}
       </div>
     </section>
   );

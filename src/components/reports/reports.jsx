@@ -51,15 +51,27 @@ const fromDate =
 
   const summaryCards = [
     {
-      label: "Revenue",
+      label: "Gross sales",
+      value: formatReportCurrency(report.grossSales, businessSettings.currencySymbol),
+      note: "Before refunds",
+      tone: "teal",
+    },
+    {
+      label: "Refunds",
+      value: formatReportCurrency(report.refundTotal, businessSettings.currencySymbol),
+      note: "Recorded in this period",
+      tone: "gold",
+    },
+    {
+      label: "Net sales",
       value: formatReportCurrency(report.salesTotal, businessSettings.currencySymbol),
-      note: "Sales in this period",
+      note: "After refunds",
       tone: "teal",
     },
     {
       label: "Net profit / loss",
       value: formatReportCurrency(report.netTotal, businessSettings.currencySymbol),
-      note: "After product costs and expenses",
+      note: "After net sales costs and expenses",
       tone: report.netTotal < 0 ? "loss" : "green",
     },
     {
@@ -108,7 +120,10 @@ const fromDate =
         { metric: "Business", value: businessSettings.businessName },
         { metric: "From", value: fromDate },
         { metric: "To", value: toDate },
-        { metric: "Revenue", value: report.salesTotal },
+        { metric: "Gross sales", value: report.grossSales },
+        { metric: "Refunds", value: report.refundTotal },
+        { metric: "Net sales", value: report.salesTotal },
+        { metric: "Net sales cost", value: report.costTotal },
         { metric: "Net profit / loss", value: report.netTotal },
         { metric: "Expenses", value: report.expenseTotal },
         { metric: "Orders", value: report.orders },

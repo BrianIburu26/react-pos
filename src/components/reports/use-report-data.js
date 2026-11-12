@@ -1,3 +1,4 @@
+import { getSaleRefundEntries } from "../../sale-refund-reporting.js";
 import { useMemo } from "react";
 import { buildReportBuckets, formatReportHourRange } from "./report-data";
 
@@ -18,11 +19,17 @@ function useReportData({ sales: allSales, expenses: allExpenses, products, fromD
       (expense) => expense.date >= fromDate && expense.date <= toDate,
     );
 
-    const salesTotal = sales.reduce(
+    const refunds = getSaleRefundEntries(allSales).filter(
+      (entry) => entry.date >= fromDate && entry.date <= toDate,
+    );
+    const activity = [...sales, ...refunds];
+    const grossSales = sales.reduce(
       (total, sale) => total + Number(sale.total || 0),
       0,
     );
-    const costTotal = sales.reduce(
+    const refundTotal = -refunds.reduce((sum, refund) => sum + refund.total, 0);
+    const salesTotal = grossSales - refundTotal;
+    const costTotal = activity.reduce(
       (total, sale) => total + Number(sale.cost || 0),
       0,
     );
@@ -62,7 +69,7 @@ function useReportData({ sales: allSales, expenses: allExpenses, products, fromD
       fromDate,
       toDate,
       grouping,
-      sales,
+      activity,
       expenses,
     );
 
@@ -89,10 +96,12 @@ function useReportData({ sales: allSales, expenses: allExpenses, products, fromD
       sales,
       expenses,
       salesTotal,
+      grossSales,
+      refundTotal,
       costTotal,
       expenseTotal,
       netTotal,
-      averageSale: sales.length ? salesTotal / sales.length : 0,
+      averageSale: sales.length ? grossSales / sales.length : 0,
       orders: sales.length,
       unpaidBalance: 0,
       payments: Object.entries(payments)

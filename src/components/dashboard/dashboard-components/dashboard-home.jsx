@@ -84,7 +84,7 @@ function DashboardHome({ username }) {
         sales={metrics.filteredSales}
         trend={metrics.trend}
         payments={metrics.payments}
-        totalSales={metrics.salesTotal}
+        totalSales={metrics.grossSales}
         rangeLabel={selectedRange.label}
         currencySymbol={businessSettings.currencySymbol}
       />

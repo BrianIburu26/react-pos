@@ -49,12 +49,12 @@ function ReportsOverview({
       <div className="reports-content-grid reports-support-grid reports-overview-details">
         <ReportOverviewAccordion
           title="Payment methods"
-          description="How customers paid in this period."
+          description="Original sales by payment method."
           meta={report.payments.length + " methods"}
         >
           <ReportPaymentMethods
             payments={report.payments}
-            totalSales={report.salesTotal}
+            totalSales={report.grossSales}
             currencySymbol={currencySymbol}
           />
         </ReportOverviewAccordion>
