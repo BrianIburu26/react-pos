@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
-import { catalogueCsv, previewCatalogue, productIdPattern } from "./catalogue-feed.js";
 import { requireAuth } from "./auth.middleware.js";
 import {
   businessStatusResponse,
@@ -294,42 +293,6 @@ async function getActiveBusiness(request, response) {
 }
 
 workspaceRouter.use(requireAuth);
-
-workspaceRouter.post("/whatsapp-catalogue/preview", async (request, response) => {
-  try {
-    const context = await getActiveBusiness(request, response);
-    if (!context) return;
-    if (!["owner", "admin"].includes(context.role)) {
-      return response.status(403).json({ message: "Only workspace owners and admins can prepare a catalogue." });
-    }
-    if (!["KSh", "KES"].includes(context.business.currency_symbol)) {
-      return response.status(422).json({ message: "The pilot supports workspaces using Kenyan shillings." });
-    }
-
-    const selections = request.body?.products;
-    if (
-      !Array.isArray(selections) || selections.length < 1 || selections.length > 5 ||
-      selections.some((item) => typeof item?.id !== "string" || !productIdPattern.test(item.id)) ||
-      new Set(selections.map(({ id }) => id)).size !== selections.length
-    ) {
-      return response.status(400).json({ message: "Choose one to five distinct products." });
-    }
-
-    const { data, error } = await request.supabase
-      .from("items")
-      .select("id, name, price, stock_quantity")
-      .eq("business_id", context.business.id)
-      .eq("item_type", "product")
-      .eq("is_active", true)
-      .in("id", selections.map(({ id }) => id));
-    if (error) throw error;
-
-    const results = previewCatalogue(data ?? [], selections);
-    return response.json({ results, csv: catalogueCsv(results) });
-  } catch {
-    return response.status(500).json({ message: "The catalogue preview could not be generated." });
-  }
-});
 
 workspaceRouter.get("/", async (request, response) => {
   try {
