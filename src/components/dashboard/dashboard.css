@@ -9107,3 +9107,30 @@
 .dashboard-nav-subitem[aria-expanded] { display:flex; justify-content:space-between; align-items:center; gap:.4rem; }
 .dashboard-nav-subitem[aria-expanded="true"] > svg { transform:rotate(90deg); }
 .dashboard-nav-subgroup > .dashboard-nav-submenu { margin-block:.15rem .3rem; margin-inline-start:.75rem; }
+
+.dashboard-notification-trigger {
+  position: relative;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid var(--pos-border);
+  border-radius: .75rem;
+  background: var(--pos-surface);
+  color: var(--pos-ink);
+}
+.dashboard-notification-count {
+  position: absolute;
+  inset-block-start: -.3rem;
+  inset-inline-end: -.3rem;
+  min-width: 1.15rem;
+  padding: .1rem .25rem;
+  border-radius: 1rem;
+  background: #544182;
+  color: #fff;
+  font-size: .68rem;
+  font-weight: 750;
+}
+.dashboard-notification-panel { width: min(16rem, calc(100vw - 6rem)); }
+.dashboard-notification-panel p { margin: .25rem .55rem; font-size: .85rem; }
+.dashboard-notification-panel a { justify-self: start; margin: .25rem; }

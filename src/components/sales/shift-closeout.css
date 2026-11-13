@@ -83,3 +83,6 @@
 .shift-statement-heading { justify-content:space-between; }
 .shift-statement-actions button { min-height:42px; }
 .shift-statement-actions button:disabled { opacity:.55; cursor:not-allowed; }
+
+.shift-closeout .closeout-review-filter { display:flex; align-items:center; gap:.5rem; }
+.shift-closeout .closeout-review-filter input { width:1rem; min-height:0; accent-color:#145f8a; }

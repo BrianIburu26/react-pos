@@ -1,8 +1,9 @@
-async function requestWorkspaceApi(path, { method = "GET", body } = {}) {
+async function requestWorkspaceApi(path, { method = "GET", body, signal } = {}) {
   let response;
   try {
     response = await fetch(`/api/workspace${path}`, {
       method,
+      signal,
       credentials: "include",
       headers: body === undefined ? undefined : { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),

@@ -1,3 +1,4 @@
+import CloseoutHistory from "../../sales/closeout-history";
 import StockMovements from "../../inventory/stock-movements";
 import { Navigate } from "react-router-dom";
 import DashboardHome from "./dashboard-home";
@@ -17,7 +18,7 @@ import AdminPanel from "../../admin/admin-panel.jsx";
 import AdminDecisionHistory from "../../admin/admin-decision-history.jsx";
 
 function DashboardRoute({ activePage, username }) {
-  const { businessSettings } = usePosData();
+  const { businessSettings, workspaceBusiness } = usePosData();
   const canOpenServices = ["services", "both"].includes(
     businessSettings.offering,
   );
@@ -50,6 +51,12 @@ function DashboardRoute({ activePage, username }) {
       return <Navigate to="/sales/services" replace />;
     }
     return <Sales checkoutType={services ? "services" : "products"} />;
+  }
+
+  if (activePage.id === "shift-history") {
+    return ["owner", "admin"].includes(workspaceBusiness?.role)
+      ? <CloseoutHistory key={workspaceBusiness.id} />
+      : <Navigate to="/sales/closeout" replace />;
   }
 
   if (activePage.id === "shift-transactions" || activePage.id === "shift-reconciliation") {

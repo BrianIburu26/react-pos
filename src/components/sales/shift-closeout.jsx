@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Banknote, ClipboardCheck, Download, Smartphone } from "lucide-react";
 import { formatCurrency } from "../../format-currency.js";
@@ -15,14 +16,16 @@ const moneyInCents = (value) => Math.round(Number(value) * 100);
 
 function ShiftCloseout({ view }) {
   const { workspaceBusiness } = usePosData();
-  return <ShiftCloseoutForm key={workspaceBusiness?.id} workspaceId={workspaceBusiness?.id} view={view} />;
+  const [params] = useSearchParams();
+  const requestedDay = params.get("day") ?? "";
+  return <ShiftCloseoutForm key={workspaceBusiness?.id + ":" + requestedDay} requestedDay={requestedDay} canVerify={workspaceBusiness?.role === "owner"} workspaceId={workspaceBusiness?.id} view={view} />;
 }
 
-function ShiftCloseoutForm({ workspaceId, view }) {
+function ShiftCloseoutForm({ workspaceId, view, requestedDay, canVerify }) {
   const { businessSettings } = usePosData();
   const [now, setNow] = useState(Date.now);
   const today = shiftClock.format(now).slice(0, 10);
-  const [day, setDay] = useState(today);
+  const [day, setDay] = useState(() => /^\d{4}-\d{2}-\d{2}$/.test(requestedDay) && requestedDay <= today ? requestedDay : today);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
@@ -35,6 +38,9 @@ function ShiftCloseoutForm({ workspaceId, view }) {
   const [exportError, setExportError] = useState("");
   const [exporting, setExporting] = useState(false);
   const [result, setResult] = useState(null);
+  const [review, setReview] = useState(null);
+  const [verifying, setVerifying] = useState(false);
+  const [verifyError, setVerifyError] = useState("");
   const [saving, setSaving] = useState(false);
   useEffect(() => {
     if (!workspaceId) return;
@@ -57,6 +63,30 @@ function ShiftCloseoutForm({ workspaceId, view }) {
 
   const current = result?.day === day ? result : null;
   const saved = current?.data?.saved;
+  useEffect(() => {
+    if (!canVerify || !saved) return;
+    let active = true;
+    requestWorkspaceApi("/shift-closeout/review").then(
+      (data) => { if (active) setReview({ day, data }); },
+      (error) => { if (active) setReview({ day, error: error.message }); },
+    );
+    return () => { active = false; };
+  }, [canVerify, day, saved]);
+
+  async function verifyCloseout() {
+    setVerifying(true);
+    setVerifyError("");
+    try {
+      const { verifiedAt } = await requestWorkspaceApi("/shift-closeout/review", { method: "POST", body: { day } });
+      setReview({ day, data: { verified: { [day]: verifiedAt } } });
+      window.dispatchEvent(new Event("closeout-verified"));
+    } catch (error) {
+      setVerifyError(error.message);
+    } finally {
+      setVerifying(false);
+    }
+  }
+
   const entries = current?.data?.activity?.entries ?? [];
   const openedAt = current?.data?.activity?.openedAt ?? null;
   const ended = day < today;
@@ -118,7 +148,7 @@ function ShiftCloseoutForm({ workspaceId, view }) {
       </header>
       <div className="shift-closeout-range">
         <label>Business date
-          <input type="date" value={day} max={today} disabled={saving} required onChange={(event) => {
+          <input type="date" value={day} max={today} disabled={saving || verifying} required onChange={(event) => {
             const date = event.target.value;
             if (!date || date > today) return;
             setDay(date);
@@ -127,6 +157,7 @@ function ShiftCloseoutForm({ workspaceId, view }) {
             setOpening("0");
             setNote("");
             setMessage("");
+            setVerifyError("");
           }} />
         </label>
         <div className="shift-window-summary">
@@ -190,6 +221,16 @@ function ShiftCloseoutForm({ workspaceId, view }) {
 
         {saved && <section className="shift-last-saved">
           <h3>Saved closeout</h3>
+          {review?.day === day && review.data?.verified?.[day] && (
+            <p>Verified by owner · {shiftClock.format(new Date(review.data.verified[day]))} EAT</p>
+          )}
+          {review?.day === day && review.data?.pending?.includes(day) && (
+            <button className="sales-history-view-button shift-save" type="button" disabled={verifying} onClick={verifyCloseout}>
+              {verifying ? "Verifying…" : "Verify closeout"}
+            </button>
+          )}
+          {review?.day === day && review.error && <p role="alert">{review.error}</p>}
+          {verifyError && <p role="alert">{verifyError}</p>}
           <p>{day} · East Africa Time</p>
           <p>Opening cash {money(saved.opening)} · Counted cash {money(saved.counted)} · M-Pesa statement {money(saved.statement)}</p>
           <p>Cash expected {money(saved.expectedCash)} · <Difference value={saved.cashDifference} money={money} /></p>

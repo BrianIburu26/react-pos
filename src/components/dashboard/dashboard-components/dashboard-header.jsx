@@ -1,5 +1,7 @@
+import { Link, useLocation } from "react-router-dom";
 import { useId, useRef, useState } from "react";
 import {
+  Bell,
   BellRing,
   ChevronDown,
   LogOut,
@@ -9,8 +11,56 @@ import {
 } from "lucide-react";
 import ThemeSwitcher from "../../shared/theme-switcher.jsx";
 
+function CloseoutNotifications({ notice }) {
+  const location = useLocation();
+  const [openAt, setOpenAt] = useState(null);
+  const trigger = useRef(null);
+  const panelId = useId();
+  const open = openAt === location.key;
+  const count = notice.count ?? 0;
+
+  return (
+    <div className="dashboard-account-control dashboard-notifications"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpenAt(null);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) {
+          event.stopPropagation();
+          setOpenAt(null);
+          trigger.current?.focus();
+        }
+      }}
+    >
+      <button ref={trigger} className="dashboard-notification-trigger" type="button"
+        aria-label={count ? `Notifications, ${count} closeouts awaiting verification` : "Notifications"}
+        aria-controls={panelId} aria-expanded={open}
+        onClick={() => setOpenAt(open ? null : location.key)}
+      >
+        <Bell size={19} aria-hidden="true" />
+        {count > 0 && <span className="dashboard-notification-count" aria-hidden="true">{count > 99 ? "99+" : count}</span>}
+      </button>
+      {open && (
+        <section id={panelId} className="dashboard-account-dropdown dashboard-notification-panel" aria-label="Notifications">
+          <strong>Notifications</strong>
+          <p role="status">{notice.unavailable ? "Could not load closeout messages. Retrying shortly." : notice.count == null ? "Checking for closeouts…" : count
+            ? `${count} team closeout${count === 1 ? "" : "s"} awaiting verification`
+            : "No closeout messages."}</p>
+          {count > 0 && (
+            <Link className="sales-history-view-button" to={"/sales/closeout/reconciliation?day=" + notice.latest}
+              onClick={() => setOpenAt(null)}>
+              Review latest closeout
+            </Link>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}
+
 function DashboardHeader({
   username,
+  closeoutNotice,
   isSidebarOpen,
   isSidebarCollapsed,
   onOpenSidebar,
@@ -73,6 +123,7 @@ function DashboardHeader({
 
       <div className="tw:col-span-2 tw:flex tw:items-center tw:justify-end tw:gap-2">
         <ThemeSwitcher theme={theme} onThemeChange={onThemeChange} />
+        {closeoutNotice && <CloseoutNotifications notice={closeoutNotice} />}
 
         {isPlatformAdmin && (
           <button

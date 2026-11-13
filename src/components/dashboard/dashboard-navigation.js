@@ -41,6 +41,7 @@ const dashboardNavigation = [
         children: [
           { id: "shift-transactions", label: "Transactions", path: "/sales/closeout" },
           { id: "shift-reconciliation", label: "Reconciliation", path: "/sales/closeout/reconciliation" },
+          { id: "shift-history", label: "Closeout History", path: "/sales/closeout/history", requiresManager: true },
         ],
       },
     ],

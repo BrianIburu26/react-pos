@@ -1,3 +1,4 @@
+import requestWorkspaceApi from "../../api/workspace.js";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import DashboardHeader from "./dashboard-components/dashboard-header";
@@ -17,7 +18,44 @@ function Dashboard({ theme, onThemeChange, user, username, onSignOut }) {
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(
     location.pathname.startsWith("/admin"),
   );
-  const { dataError, dismissDataError } = usePosData();
+  const { dataError, dismissDataError, workspaceBusiness } = usePosData();
+  const [closeoutNotice, setCloseoutNotice] = useState(null);
+  const ownerWorkspace = workspaceBusiness?.role === "owner" ? workspaceBusiness.id : null;
+
+  useEffect(() => {
+    if (!ownerWorkspace) return;
+    let active = true;
+    let latestRequest = 0;
+    async function checkCloseouts() {
+      const request = ++latestRequest;
+      try {
+        const data = await requestWorkspaceApi("/shift-closeout/review", {
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!Number.isInteger(data?.count) || data.count < 0 ||
+          (data.count > 0 && !data.latest)) {
+          throw new Error("Invalid closeout notification response.");
+        }
+        if (active && request === latestRequest) {
+          setCloseoutNotice({ workspace: ownerWorkspace, ...data });
+        }
+      } catch {
+        if (active && request === latestRequest) {
+          setCloseoutNotice({ workspace: ownerWorkspace, unavailable: true });
+        }
+      }
+    }
+
+    void checkCloseouts();
+    const timer = window.setInterval(checkCloseouts, 15000);
+    window.addEventListener("closeout-verified", checkCloseouts);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("closeout-verified", checkCloseouts);
+    };
+  }, [ownerWorkspace]);
+
   const isAdminRoute = location.pathname.startsWith("/admin");
 
 
@@ -89,6 +127,9 @@ function Dashboard({ theme, onThemeChange, user, username, onSignOut }) {
       <main className="dashboard-main">
         <DashboardHeader
           username={username}
+          closeoutNotice={ownerWorkspace && !isPlatformAdmin
+            ? (closeoutNotice?.workspace === ownerWorkspace ? closeoutNotice : {})
+            : null}
           theme={theme}
           onThemeChange={onThemeChange}
           isSidebarOpen={isSidebarOpen}

@@ -45,7 +45,8 @@ function SidebarNavigation({ activeItem, onNavigate, isPlatformAdmin, isAdminRou
     if (!item.children) return item;
     const children = item.children
       .filter((child) => (!child.requiresServices || offersServices) &&
-        (!child.requiresProducts || offersProducts))
+        (!child.requiresProducts || offersProducts) &&
+        (!child.requiresManager || canManageTeam))
       .map(filterOfferings);
     const path = item.id === "sales-checkout" ? children[0]?.path ?? item.path : item.path;
     return { ...item, path, children };

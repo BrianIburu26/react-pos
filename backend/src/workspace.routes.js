@@ -665,6 +665,49 @@ workspaceRouter.patch("/settings", async (request, response) => {
 });
 
 // Keep this endpoint read-only; record changes use the dedicated validated routes.
+workspaceRouter.get("/shift-closeout/history", async (request, response) => {
+  try {
+    const context = await getActiveBusiness(request, response);
+    if (!context) return;
+    const { from, to, review } = request.query;
+    const { data, error } = await request.supabase.rpc("list_shift_closeouts", {
+      p_business_id: context.business.id,
+      p_from: typeof from === "string" ? from : null,
+      p_to: typeof to === "string" ? to : null,
+      p_needs_review: review === "true",
+    });
+    if (error) throw error;
+    return response.json({ closeouts: data });
+  } catch (error) {
+    return respondWithDatabaseError(response, error, error.message || "Could not load closeout history.");
+  }
+});
+
+
+workspaceRouter.route("/shift-closeout/review")
+  .get(handleOwnerCloseoutReview)
+  .post(handleOwnerCloseoutReview);
+
+async function handleOwnerCloseoutReview(request, response) {
+  try {
+    const context = await getActiveBusiness(request, response);
+    if (!context) return;
+    const day = request.method === "POST" ? request.body?.day : null;
+    if (request.method === "POST" && (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day))) {
+      return response.status(400).json({ message: "Choose a closeout date." });
+    }
+    const { data, error } = await request.supabase.rpc("owner_closeout_review", {
+      p_business_id: context.business.id,
+      p_day: day,
+    });
+    if (error) throw error;
+    return response.json(data);
+  } catch (error) {
+    return respondWithDatabaseError(response, error, "Could not review the closeout.");
+  }
+}
+
+
 workspaceRouter.route("/shift-closeout")
   .get(handleShiftCloseout)
   .post(handleShiftCloseout);
