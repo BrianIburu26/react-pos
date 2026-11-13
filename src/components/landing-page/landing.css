@@ -3,6 +3,8 @@
    ========================= */
 
 .landing-page {
+  --landing-gutter: clamp(12px, 2vw, 28px);
+  --landing-section-space: clamp(22px, 3.2vw, 48px);
   min-height: 100vh;
   overflow: clip;
   background: var(--pos-page);
@@ -16,7 +18,7 @@
 }
 
 .landing-container {
-  width: min(1180px, calc(100% - 48px));
+  width: min(1480px, calc(100% - var(--landing-gutter) * 2));
   margin-inline: auto;
 }
 
@@ -42,7 +44,7 @@
 
 .landing-header-inner {
   display: flex;
-  width: min(1180px, calc(100% - 48px));
+  width: min(1480px, calc(100% - var(--landing-gutter) * 2));
   min-height: 76px;
   align-items: center;
   gap: 34px;
@@ -211,7 +213,7 @@
 
 .landing-hero {
   position: relative;
-  padding: clamp(70px, 9vw, 116px) 0 clamp(76px, 10vw, 124px);
+  padding: var(--landing-section-space) 0;
   background:
     var(--pos-page);
 }
@@ -220,7 +222,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(420px, 0.96fr);
   align-items: center;
-  gap: clamp(48px, 7vw, 92px);
+  gap: clamp(20px, 3.5vw, 54px);
 }
 
 .landing-hero-copy {
@@ -546,7 +548,7 @@
    ========================= */
 
 .landing-features {
-  padding: clamp(64px, 8vw, 96px) 0;
+  padding: var(--landing-section-space) 0;
   background: var(--pos-surface-soft);
 }
 
@@ -623,7 +625,7 @@
    ========================= */
 
 .landing-how-it-works {
-  padding: clamp(72px, 9vw, 112px) 0;
+  padding: var(--landing-section-space) 0;
   background: var(--pos-page);
 }
 
@@ -631,7 +633,7 @@
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
   align-items: start;
-  gap: clamp(42px, 8vw, 110px);
+  gap: clamp(20px, 4vw, 56px);
 }
 
 .landing-steps-intro h2 {
@@ -682,7 +684,7 @@
    ========================= */
 
 .landing-privacy-section {
-  padding: 8px 0 clamp(64px, 8vw, 96px);
+  padding: 8px 0 var(--landing-section-space);
   background: var(--pos-page);
 }
 
@@ -795,7 +797,7 @@
 
   .landing-hero-grid {
     grid-template-columns: minmax(0, 1fr) minmax(360px, 0.9fr);
-    gap: 38px;
+    gap: 24px;
   }
 
   .landing-preview-screen {
@@ -876,12 +878,12 @@
   }
 
   .landing-hero {
-    padding-top: 64px;
+    padding-top: var(--landing-section-space);
   }
 
   .landing-hero-grid {
     grid-template-columns: 1fr;
-    gap: 48px;
+    gap: 26px;
   }
 
   .landing-hero-copy {
@@ -894,7 +896,7 @@
   }
 
   .landing-hero-visual {
-    width: min(100%, 620px);
+    width: 100%;
     margin-inline: auto;
   }
 
@@ -921,11 +923,6 @@
 }
 
 @media (max-width: 560px) {
-  .landing-container,
-  .landing-header-inner {
-    width: calc(100% - 32px);
-  }
-
   .landing-header-actions {
     gap: 8px;
   }
@@ -948,11 +945,11 @@
   }
 
   .landing-hero {
-    padding: 54px 0 68px;
+    padding: var(--landing-section-space) 0;
   }
 
   .landing-hero-grid {
-    gap: 38px;
+    gap: 24px;
   }
 
   .landing-hero-copy h1 {

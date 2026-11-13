@@ -665,6 +665,33 @@ workspaceRouter.patch("/settings", async (request, response) => {
 });
 
 // Keep this endpoint read-only; record changes use the dedicated validated routes.
+workspaceRouter.route("/shift-closeout")
+  .get(handleShiftCloseout)
+  .post(handleShiftCloseout);
+
+async function handleShiftCloseout(request, response) {
+  try {
+    const context = await getActiveBusiness(request, response);
+    if (!context) return;
+    const day = request.method === "GET" ? request.query.day : request.body?.day;
+    const counts = request.method === "POST" ? request.body?.counts : null;
+    if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day) ||
+      (request.method === "POST" && (!counts || typeof counts !== "object" || Array.isArray(counts)))) {
+      return response.status(400).json({ message: "Choose a business date and enter the closeout counts." });
+    }
+    const { data, error } = await request.supabase.rpc("workspace_shift_closeout", {
+      p_business_id: context.business.id,
+      p_day: day,
+      p_counts: counts,
+    });
+    if (error) throw error;
+    return response.json(data);
+  } catch (error) {
+    return respondWithDatabaseError(response, error, error.message || "Could not load the shift closeout.");
+  }
+}
+
+
 workspaceRouter.get("/stock-movements", async (request, response) => {
   try {
     const context = await getActiveBusiness(request, response);

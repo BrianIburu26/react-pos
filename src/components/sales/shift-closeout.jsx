@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Banknote, ClipboardCheck, Download, Smartphone } from "lucide-react";
 import { formatCurrency } from "../../format-currency.js";
 import usePosData from "../../contexts/use-pos-data";
-import { getBusinessDayWindow, getCloseoutEntries, getShiftOpening, summarizeCloseout } from "./shift-closeout-data.js";
+import requestWorkspaceApi from "../../api/workspace.js";
+import { summarizeCloseout } from "./shift-closeout-data.js";
 import { downloadShiftStatementCsv, downloadShiftStatementPdf } from "./shift-statement.js";
 import "./shift-closeout.css";
 
@@ -18,8 +19,7 @@ function ShiftCloseout({ view }) {
 }
 
 function ShiftCloseoutForm({ workspaceId, view }) {
-  const { sales, businessSettings } = usePosData();
-  const storageKey = workspaceId ? "counter-pos:closeout:" + workspaceId : null;
+  const { businessSettings } = usePosData();
   const [now, setNow] = useState(Date.now);
   const today = shiftClock.format(now).slice(0, 10);
   const [day, setDay] = useState(today);
@@ -34,19 +34,33 @@ function ShiftCloseoutForm({ workspaceId, view }) {
   const [message, setMessage] = useState("");
   const [exportError, setExportError] = useState("");
   const [exporting, setExporting] = useState(false);
-  const [saved, setSaved] = useState(() => {
-    try {
-      return storageKey ? JSON.parse(localStorage.getItem(storageKey)) : null;
-    } catch {
-      return null;
+  const [result, setResult] = useState(null);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    if (!workspaceId) return;
+    let active = true;
+    async function load() {
+      try {
+        const data = await requestWorkspaceApi("/shift-closeout?day=" + encodeURIComponent(day));
+        if (active) setResult({ day, data });
+      } catch (error) {
+        if (active) setResult({ day, error: error.message });
+      }
     }
-  });
-  const dayWindow = getBusinessDayWindow(day);
-  const cutoff = Math.min(dayWindow.end, now + 1);
-  const entries = getCloseoutEntries(sales, new Date(dayWindow.start).toISOString(), new Date(cutoff).toISOString());
-  const openedAt = getShiftOpening(sales, entries, dayWindow.start, cutoff);
-  const ended = now >= dayWindow.end;
-  const shiftStatus = openedAt === null ? "No activity" : ended ? "Awaiting count" : "Open";
+    void load();
+    const timer = day === today ? window.setInterval(load, 15000) : null;
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [day, today, workspaceId]);
+
+  const current = result?.day === day ? result : null;
+  const saved = current?.data?.saved;
+  const entries = current?.data?.activity?.entries ?? [];
+  const openedAt = current?.data?.activity?.openedAt ?? null;
+  const ended = day < today;
+  const shiftStatus = saved ? "Closed" : !current?.data ? "Unavailable" : openedAt === null ? "No activity" : ended ? "Awaiting count" : "Open";
   const { cash, mpesa } = summarizeCloseout(entries);
   const expectedCash = moneyInCents(opening) + cash.sales + cash.installments - cash.change - cash.refunds;
   const expectedMpesa = mpesa.sales + mpesa.installments - mpesa.refunds;
@@ -60,7 +74,7 @@ function ShiftCloseoutForm({ workspaceId, view }) {
     setExporting(true);
     const data = {
       entries, day, businessName: businessSettings.businessName,
-      currency: businessSettings.currencySymbol ?? "KSh", limited: sales.length >= 1000,
+      currency: businessSettings.currencySymbol ?? "KSh", limited: false,
     };
     try {
       if (format === "pdf") await downloadShiftStatementPdf(data);
@@ -72,24 +86,27 @@ function ShiftCloseoutForm({ workspaceId, view }) {
     }
   }
 
-  function save(event) {
+  async function save(event) {
     event.preventDefault();
-    if (openedAt === null || cashDifference === null || mpesaDifference === null || (needsNote && !note.trim())) {
-      setMessage("Check both payment totals and the difference note.");
-      return;
-    }
-    const closeout = {
-      start: shiftClock.format(openedAt), end: shiftClock.format(cutoff),
-      expectedCash, expectedMpesa, cashDifference, mpesaDifference,
-      note: note.trim(), entries,
-    };
+    if (saving || saved || !ended || openedAt === null ||
+      cashDifference === null || mpesaDifference === null || (needsNote && !note.trim())) return;
+    setSaving(true);
+    setMessage("");
     try {
-      if (!storageKey) throw new Error();
-      localStorage.setItem(storageKey, JSON.stringify(closeout));
-      setSaved(closeout);
-      setMessage("Trial closeout saved on this device.");
-    } catch {
-      setMessage("This device could not save the trial closeout.");
+      const data = await requestWorkspaceApi("/shift-closeout", {
+        method: "POST",
+        body: {
+          day,
+          counts: { opening: moneyInCents(opening), counted: moneyInCents(counted),
+            statement: moneyInCents(statement), note: note.trim() },
+        },
+      });
+      setResult({ day, data });
+      setMessage("Closeout saved for this workspace.");
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -97,11 +114,11 @@ function ShiftCloseoutForm({ workspaceId, view }) {
     <section className="dashboard-panel shift-closeout">
       <header className="shift-closeout-heading">
         <span><ClipboardCheck size={23} aria-hidden="true" /></span>
-        <div><h2>Shift Closeout</h2><p>Trial · Shared workspace drawer · East Africa Time</p></div>
+        <div><h2>Shift Closeout</h2><p>Shared workspace drawer · East Africa Time</p></div>
       </header>
       <div className="shift-closeout-range">
         <label>Business date
-          <input type="date" value={day} max={today} required onChange={(event) => {
+          <input type="date" value={day} max={today} disabled={saving} required onChange={(event) => {
             const date = event.target.value;
             if (!date || date > today) return;
             setDay(date);
@@ -114,11 +131,12 @@ function ShiftCloseoutForm({ workspaceId, view }) {
         </label>
         <div className="shift-window-summary">
           <span className="shift-state" data-state={shiftStatus}>{shiftStatus}</span>
-          <span>Opened <strong>{openedAt === null ? "After the first transaction" : shiftClock.format(openedAt).slice(11)}</strong></span>
+          <span>Opened <strong>{openedAt === null ? "After the first transaction" : shiftClock.format(new Date(openedAt)).slice(11)}</strong></span>
           <span>Cutoff <strong>Midnight EAT</strong></span>
         </div>
       </div>
-      {sales.length >= 1000 && <p role="status">The workspace loads up to 1,000 sales. Older transactions may be missing from this trial.</p>}
+      {!current && <p role="status">Loading shift activity…</p>}
+      {current?.error && <p role="alert">{current.error}</p>}
       <section className="shift-live-transactions" hidden={view !== "transactions"} aria-labelledby="shift-live-heading">
         <header className="shift-statement-heading">
           <h3 id="shift-live-heading">Transactions in this shift</h3>
@@ -132,10 +150,10 @@ function ShiftCloseoutForm({ workspaceId, view }) {
           </div>
         </header>
         {exportError && <p role="alert">{exportError}</p>}
-        <TransactionTable entries={entries} money={money} />
+        {current?.data && <TransactionTable entries={entries} money={money} />}
       </section>
       <div hidden={view !== "reconciliation"}>
-        <form onSubmit={save}>
+        {current?.data && !saved && <form onSubmit={save}>
           <div className="shift-closeout-channels">
             <section className="shift-cash">
               <h3><Banknote size={19} aria-hidden="true" /> Cash drawer</h3>
@@ -165,13 +183,15 @@ function ShiftCloseoutForm({ workspaceId, view }) {
           <label>{needsNote ? "Explain the difference" : "Shift note (optional)"}
             <textarea value={note} onChange={(event) => setNote(event.target.value)} required={needsNote} maxLength={500} rows={2} />
           </label>
-          <button className="sales-history-view-button shift-save" type="submit" disabled={openedAt === null}>Save trial closeout</button>
-          {message && <p role="status">{message}</p>}
-        </form>
+          <button className="sales-history-view-button shift-save" type="submit" disabled={saving || !ended || openedAt === null}>{saving ? "Saving…" : "Save closeout"}</button>
+          {!ended && <p>Reconciliation can be saved after midnight EAT.</p>}
+        </form>}
+        {message && <p role="status">{message}</p>}
 
         {saved && <section className="shift-last-saved">
-          <h3>Latest saved trial on this device</h3>
-          <p>{saved.start.replace("T", " ")} to {saved.end.replace("T", " ")}</p>
+          <h3>Saved closeout</h3>
+          <p>{day} · East Africa Time</p>
+          <p>Opening cash {money(saved.opening)} · Counted cash {money(saved.counted)} · M-Pesa statement {money(saved.statement)}</p>
           <p>Cash expected {money(saved.expectedCash)} · <Difference value={saved.cashDifference} money={money} /></p>
           <p>M-Pesa expected {money(saved.expectedMpesa)} · <Difference value={saved.mpesaDifference} money={money} /></p>
           {saved.note && <p>{saved.note}</p>}
