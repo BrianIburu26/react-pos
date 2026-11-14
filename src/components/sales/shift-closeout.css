@@ -86,3 +86,64 @@
 
 .shift-closeout .closeout-review-filter { display:flex; align-items:center; gap:.5rem; }
 .shift-closeout .closeout-review-filter input { width:1rem; min-height:0; accent-color:#145f8a; }
+
+.shift-closeout { color: var(--pos-ink); }
+.shift-closeout .shift-closeout-heading h2 { color: #fff; }
+.shift-state { display: inline-block; background: light-dark(#dff3fc,#24465e); color: light-dark(#174a69,#d4efff); }
+.shift-state:is([data-state="Awaiting count"], [data-state="Awaiting verification"]) {
+  background: light-dark(#f9ead3,#483728);
+  color: light-dark(#6b451b,#ffe2b4);
+}
+.shift-state[data-state="Verified"] { background: light-dark(#def0e8,#244239); color: light-dark(#245b45,#c6f2da); }
+.closeout-status-filter {
+  min-height: 42px;
+  width: min(100%, 19rem);
+  border: 1px solid var(--pos-border);
+  border-radius: .5rem;
+  padding-inline: .65rem;
+  color: var(--pos-ink);
+  background: var(--pos-input);
+}
+.shift-closeout .sales-history-table th { color: var(--pos-muted); background: var(--pos-surface-soft); }
+.shift-closeout .sales-history-table td { color: var(--pos-ink); }
+
+.shift-closeout :is(th, td, p, dd, h2, h3, summary) { overflow-wrap: anywhere; }
+.shift-closeout .sales-history-table-wrap { max-width: 100%; }
+.shift-closeout .sales-history-table :is(th, td) { white-space: normal; }
+.shift-window-summary > span { min-width: 0; overflow-wrap: anywhere; }
+
+.shift-closeout {
+  --shift-accent: light-dark(#145f8a, #a1d6fa);
+  --shift-tint: light-dark(#edf7fe, #1a354b);
+}
+.shift-closeout-heading { padding: clamp(.9rem, 3vw, 1.4rem); }
+.shift-closeout-heading h2 { font-size: clamp(1.2rem, 3vw, 1.55rem); }
+.shift-closeout-channels > section { background: var(--pos-surface); }
+.shift-closeout .shift-difference {
+  display: inline-block;
+  width: fit-content;
+  padding: .35rem .6rem;
+  border-radius: .45rem;
+  background: var(--shift-tint);
+}
+.shift-closeout .shift-difference[data-short="true"] {
+  background: light-dark(#fff0eb, #492d2c);
+}
+.shift-paged-table { min-width: 0; }
+.shift-paged-table tbody tr:nth-child(even) { background: var(--pos-surface-soft); }
+.shift-paged-table .inventory-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem 1rem;
+  margin-top: .65rem;
+  padding: .6rem .75rem;
+  border: 1px solid var(--pos-border);
+  border-radius: .65rem;
+  background: var(--shift-tint);
+}
+.shift-paged-table .pagination-rows { align-items: center; }
+.shift-paged-table .pagination-rows select { background: var(--pos-input); color: var(--pos-ink); }
+.shift-paged-table .pagination-controls button { color: var(--shift-accent); }
+.shift-paged-table .pagination-summary { color: var(--pos-ink); }

@@ -3,7 +3,7 @@
   "name": "Counter POS",
   "short_name": "Counter POS",
   "description": "Run product and service checkout, manage invoices and track stock with Counter POS.",
-  "start_url": "/",
+  "start_url": "/sales",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",

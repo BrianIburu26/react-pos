@@ -1,3 +1,4 @@
+import { isInstalledApp } from "./installed-app.js";
 import { useLocation, useNavigate } from "react-router-dom";
 import { getAdminAccess } from "../api/admin.js";
 import { useAuth } from "../auth/auth-context.js";
@@ -45,7 +46,7 @@ export default function useAuthActions(runAction) {
       !returnTo.startsWith("//") &&
       returnTo !== "/login"
         ? returnTo
-        : "/dashboard";
+        : isInstalledApp() ? "/sales" : "/dashboard";
 
     navigate(safeReturnTo, {
       replace: true,

@@ -1,3 +1,4 @@
+import CloseoutPages from "./closeout-pages";
 import { useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Banknote, ClipboardCheck, Download, Smartphone } from "lucide-react";
@@ -181,7 +182,7 @@ function ShiftCloseoutForm({ workspaceId, view, requestedDay, canVerify }) {
           </div>
         </header>
         {exportError && <p role="alert">{exportError}</p>}
-        {current?.data && <TransactionTable entries={entries} money={money} />}
+        {current?.data && <TransactionTable key={day} entries={entries} money={money} />}
       </section>
       <div hidden={view !== "reconciliation"}>
         {current?.data && !saved && <form onSubmit={save}>
@@ -251,22 +252,26 @@ function ShiftCloseoutForm({ workspaceId, view, requestedDay, canVerify }) {
 function TransactionTable({ entries, money }) {
   if (entries.length === 0) return <p>No cash or M-Pesa transactions in this shift.</p>;
   return (
-    <div className="sales-history-table-wrap">
-      <table className="sales-history-table">
-        <thead><tr>
-          <th scope="col">Receipt</th><th scope="col">Type</th><th scope="col">Method</th>
-          <th scope="col">Handled by</th><th scope="col">Time (EAT)</th><th scope="col">M-Pesa code</th>
-          <th scope="col">Net amount</th>
-        </tr></thead>
-        <tbody>{entries.map((entry, index) => (
-          <tr key={index}>
-            <td>{entry.receipt}</td><td>{entry.kind}</td><td>{entry.channel === "cash" ? "Cash" : "M-Pesa"}</td>
-            <td>{entry.actor ?? "Unrecorded"}</td><td>{shiftClock.format(new Date(entry.at))}</td>
-            <td>{entry.reference || "—"}</td><td>{money(entry.received - entry.change)}</td>
-          </tr>
-        ))}</tbody>
-      </table>
-    </div>
+    <CloseoutPages rows={entries} itemLabel="transactions">
+      {(pageEntries) => (
+        <div className="sales-history-table-wrap">
+          <table className="sales-history-table">
+            <thead><tr>
+              <th scope="col">Receipt</th><th scope="col">Type</th><th scope="col">Method</th>
+              <th scope="col">Handled by</th><th scope="col">Time (EAT)</th><th scope="col">M-Pesa code</th>
+              <th scope="col">Net amount</th>
+            </tr></thead>
+            <tbody>{pageEntries.map((entry, index) => (
+              <tr key={index}>
+                <td>{entry.receipt}</td><td>{entry.kind}</td><td>{entry.channel === "cash" ? "Cash" : "M-Pesa"}</td>
+                <td>{entry.actor ?? "Unrecorded"}</td><td>{shiftClock.format(new Date(entry.at))}</td>
+                <td>{entry.reference || "—"}</td><td>{money(entry.received - entry.change)}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+    </CloseoutPages>
   );
 }
 

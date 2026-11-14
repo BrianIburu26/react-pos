@@ -9134,3 +9134,82 @@
 .dashboard-notification-panel { width: min(16rem, calc(100vw - 6rem)); }
 .dashboard-notification-panel p { margin: .25rem .55rem; font-size: .85rem; }
 .dashboard-notification-panel a { justify-self: start; margin: .25rem; }
+
+.dashboard-notification-panel { background: color-mix(in srgb, var(--pos-surface) 97%, transparent); }
+.dashboard-notification-panel p { color: var(--pos-ink); }
+.dashboard-performance .dashboard-performance-totals dd { color: var(--pos-ink); }
+.dashboard-performance .dashboard-performance-result :is(dt, dd) { color: #fff; }
+
+.dashboard-notification-panel :is(p, a),
+.dashboard-performance :is(dt, dd) { overflow-wrap: anywhere; }
+
+.dashboard-layout.installed-pos {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.installed-pos .dashboard-main {
+  max-width: 78rem;
+  margin-inline: auto;
+  padding: 0 clamp(.75rem, 3vw, 2rem) calc(6rem + env(safe-area-inset-bottom));
+}
+.installed-pos .dashboard-topbar {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .45rem;
+}
+.installed-pos .dashboard-topbar-controls { display: none; }
+.installed-pos .dashboard-topbar > :last-child { grid-column: auto; }
+.installed-pos .dashboard-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 90;
+  width: min(18rem, 90vw);
+  height: 100dvh;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  visibility: hidden;
+  transform: translateX(-100%);
+}
+.installed-pos .dashboard-sidebar.is-open { visibility: visible; transform: none; }
+.installed-pos .dashboard-sidebar-backdrop {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 89;
+  background: #08162780;
+}
+.installed-pos-navigation {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 25;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .2rem;
+  padding: .35rem max(.5rem, env(safe-area-inset-right))
+    max(.4rem, env(safe-area-inset-bottom)) max(.5rem, env(safe-area-inset-left));
+  border-top: 1px solid var(--pos-border);
+  background: var(--pos-surface);
+  box-shadow: 0 -4px 18px #101e301a;
+}
+.installed-pos-navigation :is(a, button) {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .2rem;
+  min-height: 50px;
+  padding: .25rem;
+  border: 0;
+  border-radius: .55rem;
+  background: transparent;
+  color: var(--pos-muted);
+  font-size: .75rem;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+.installed-pos-navigation :is(a, button):hover { background: var(--pos-surface-soft); }
+.installed-pos-navigation :is([data-active="true"], [aria-expanded="true"]) {
+  background: light-dark(#e4f1fb, #24445c);
+  color: light-dark(#164e73, #dbf0ff);
+}
+.installed-pos-navigation :focus-visible { outline: 2px solid var(--pos-teal); outline-offset: -2px; }
+
+.installed-pos .dashboard-sidebar-close { display: grid; place-items: center; }

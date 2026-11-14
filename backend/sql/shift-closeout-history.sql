@@ -1,11 +1,11 @@
 begin;
 
-create or replace function public.list_shift_closeouts(
+create or replace function public.list_shift_closeouts_with_review(
   p_business_id uuid, p_from date, p_to date, p_needs_review boolean default false
 )
 returns table (
   "businessDate" date, "closedAt" timestamptz, "closedBy" text,
-  "cashDifference" numeric, "mpesaDifference" numeric
+  "cashDifference" numeric, "mpesaDifference" numeric, "reviewStatus" text, "verifiedAt" timestamptz
 )
 language plpgsql stable security definer set search_path = ''
 as $$
@@ -27,8 +27,17 @@ begin
     select c.business_date, c.closed_at,
       coalesce(nullif(u.raw_user_meta_data->>'full_name', ''), u.email, c.closed_by::text),
       (c.statement->>'cashDifference')::numeric,
-      (c.statement->>'mpesaDifference')::numeric
+      (c.statement->>'mpesaDifference')::numeric,
+      case when c.verified_at is not null then 'Verified'
+        when c.closed_by = b.created_by or exists (
+          select 1 from public.business_members owner_member
+          where owner_member.business_id = c.business_id and owner_member.user_id = c.closed_by
+            and owner_member.role = 'owner'
+        ) then 'Owner closeout'
+        else 'Awaiting verification' end,
+      c.verified_at
     from public.shift_closeouts c
+    join public.businesses b on b.id = c.business_id
     left join auth.users u on u.id = c.closed_by
     where c.business_id = p_business_id and c.business_date between p_from and p_to
       and (p_needs_review is not true or (c.statement->>'cashDifference')::numeric <> 0
@@ -37,8 +46,8 @@ begin
 end;
 $$;
 
-revoke all on function public.list_shift_closeouts(uuid,date,date,boolean) from public, anon, authenticated;
-grant execute on function public.list_shift_closeouts(uuid,date,date,boolean) to authenticated;
+revoke all on function public.list_shift_closeouts_with_review(uuid,date,date,boolean) from public, anon, authenticated;
+grant execute on function public.list_shift_closeouts_with_review(uuid,date,date,boolean) to authenticated;
 notify pgrst, 'reload schema';
 commit;
 

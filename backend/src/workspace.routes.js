@@ -670,7 +670,7 @@ workspaceRouter.get("/shift-closeout/history", async (request, response) => {
     const context = await getActiveBusiness(request, response);
     if (!context) return;
     const { from, to, review } = request.query;
-    const { data, error } = await request.supabase.rpc("list_shift_closeouts", {
+    const { data, error } = await request.supabase.rpc("list_shift_closeouts_with_review", {
       p_business_id: context.business.id,
       p_from: typeof from === "string" ? from : null,
       p_to: typeof to === "string" ? to : null,
