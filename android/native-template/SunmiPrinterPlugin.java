@@ -83,21 +83,14 @@ public class SunmiPrinterPlugin extends Plugin {
             return;
         }
         try {
-            printerService.updatePrinterState(new InnerResultCallback() {
-                @Override public void onRunResult(boolean success) throws RemoteException {
-                    JSObject result = new JSObject();
-                    result.put("connected", true);
-                    result.put("ready", success);
-                    result.put("status", success ? "ready" : "not_ready");
-                    call.resolve(result);
-                }
-                @Override public void onReturnString(String value) throws RemoteException {}
-                @Override public void onRaiseException(int code, String message) throws RemoteException {
-                    call.reject("Printer status error (" + code + "): " + message);
-                }
-                @Override public void onPrintResult(int code, String message) throws RemoteException {}
-            });
-        } catch (RemoteException error) {
+            int printerState = printerService.updatePrinterState();
+            JSObject result = new JSObject();
+            result.put("connected", true);
+            result.put("ready", printerState == 1);
+            result.put("printerState", printerState);
+            result.put("status", printerState == 1 ? "ready" : "not_ready");
+            call.resolve(result);
+        } catch (Exception error) {
             call.reject("Could not read printer status: " + error.getMessage());
         }
     }
