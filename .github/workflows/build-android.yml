@@ -1,0 +1,93 @@
+name: Build Counter POS Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/sunmi-receipt-printing
+    paths:
+      - "src/**"
+      - "public/**"
+      - "android/**"
+      - "package.json"
+      - "package-lock.json"
+      - "capacitor.config.ts"
+      - "vite.config.*"
+      - ".github/workflows/build-android.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build React POS
+        run: npm run build
+
+      - name: Generate native Android project
+        run: npx cap add android
+
+      - name: Install SUNMI native printer integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_DIR="android/app/src/main"
+          JAVA_DIR="$APP_DIR/java/com/counterpos/app"
+          mkdir -p "$JAVA_DIR"
+          cp android/native-template/SunmiPrinterPlugin.java "$JAVA_DIR/"
+          cp android/native-template/MainActivity.java "$JAVA_DIR/"
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest.read_text()
+          if "woyou.aidlservice.jiuiv5" not in content:
+              content = content.replace("</manifest>", '    <queries>\\n        <package android:name="woyou.aidlservice.jiuiv5" />\\n    </queries>\\n</manifest>')
+          manifest.write_text(content)
+          gradle = Path("android/app/build.gradle")
+          text = gradle.read_text()
+          dependency = '    implementation "com.sunmi:printerlibrary:1.0.24"'
+          if "com.sunmi:printerlibrary" not in text:
+              marker = "dependencies {"
+              if marker not in text:
+                  raise SystemExit("Could not find app dependencies block in build.gradle")
+              start = text.index(marker) + len(marker)
+              text = text[:start] + "\\n" + dependency + text[start:]
+          gradle.write_text(text)
+          PY
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: bash ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: counter-pos-sunmi-v2-pro-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
