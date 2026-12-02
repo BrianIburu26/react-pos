@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./receipt-print.css";
 import {
   Check,
   Download,
