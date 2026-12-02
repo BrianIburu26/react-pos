@@ -1131,3 +1131,232 @@
 
 .landing-dashboard-screenshot { width: 100%; min-width: 0; margin: 0; transform: none; }
 .landing-dashboard-screenshot img { display: block; width: 100%; height: auto; }
+
+
+/* Additional viewport safeguards for phones, tablets and narrow split-screen views. */
+.landing-page {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.landing-container,
+.landing-header-inner {
+  width: min(1480px, calc(100% - 2 * clamp(16px, 4vw, 32px)));
+}
+
+.landing-hero-grid > *,
+.landing-steps-layout > *,
+.landing-feature-card,
+.landing-privacy-card > * {
+  min-width: 0;
+}
+
+.landing-page :is(h1, h2, h3, p, a, small, strong) {
+  overflow-wrap: anywhere;
+}
+
+.landing-nav a,
+.landing-footer-links a {
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .landing-header-inner {
+    min-height: 64px;
+    gap: 10px;
+  }
+
+  .landing-mobile-menu-button {
+    display: grid !important;
+    flex: 0 0 40px;
+    order: 3;
+  }
+
+  .landing-nav {
+    display: none;
+  }
+
+  .landing-nav.is-open {
+    display: flex;
+  }
+
+  .landing-brand {
+    gap: 8px;
+    font-size: .94rem;
+  }
+
+  .landing-brand-icon {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 11px;
+  }
+
+  .landing-header-actions {
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .landing-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .landing-hero-copy h1 {
+    max-width: 13ch;
+    font-size: clamp(2.45rem, 9.8vw, 4.2rem);
+    line-height: 1.02;
+    letter-spacing: -.055em;
+  }
+
+  .landing-hero-visual {
+    max-width: 620px;
+  }
+
+  .landing-feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .landing-feature-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .landing-steps-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .landing-footer-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .landing-container,
+  .landing-header-inner {
+    width: calc(100% - 32px);
+  }
+
+  .landing-header-inner {
+    gap: 7px;
+  }
+
+  .landing-brand {
+    font-size: .88rem;
+  }
+
+  .landing-brand-icon {
+    width: 35px;
+    height: 35px;
+    flex-basis: 35px;
+  }
+
+  .landing-theme-button,
+  .landing-mobile-menu-button {
+    width: 36px;
+    height: 36px;
+  }
+
+  .landing-sign-in {
+    min-height: 36px;
+    padding-inline: 9px;
+    font-size: .74rem;
+  }
+
+  .landing-sign-in svg {
+    display: none;
+  }
+
+  .landing-hero-copy h1 {
+    max-width: 12ch;
+    font-size: clamp(2.25rem, 11.5vw, 3.25rem);
+  }
+
+  .landing-eyebrow {
+    font-size: .65rem;
+    letter-spacing: .13em;
+  }
+
+  .landing-hero-description {
+    margin-top: 16px;
+    font-size: .93rem;
+    line-height: 1.65;
+  }
+
+  .landing-feature-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .landing-feature-card:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  .landing-privacy-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .landing-privacy-link {
+    grid-column: 1;
+    white-space: normal;
+  }
+
+  .landing-footer-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .landing-footer-inner > p,
+  .landing-footer-links,
+  .landing-copyright {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .landing-footer-links {
+    gap: 12px 16px;
+  }
+
+  .landing-copyright {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 360px) {
+  .landing-container,
+  .landing-header-inner {
+    width: calc(100% - 24px);
+  }
+
+  .landing-brand {
+    gap: 6px;
+    font-size: .82rem;
+  }
+
+  .landing-brand-icon {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+
+  .landing-theme-button,
+  .landing-mobile-menu-button {
+    width: 33px;
+    height: 33px;
+  }
+
+  .landing-header-actions {
+    gap: 5px;
+  }
+
+  .landing-sign-in {
+    padding-inline: 7px;
+    font-size: .7rem;
+  }
+
+  .landing-hero-copy h1 {
+    font-size: 2.2rem;
+  }
+
+  .landing-preview-screen {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+}
