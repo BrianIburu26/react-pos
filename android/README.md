@@ -57,3 +57,6 @@ Open Counter POS in the Android app, complete a test sale, then tap Print. The a
 ## Important
 
 The source includes the native integration and web bridge, but an APK has not been built or tested in this environment. Final validation must be done on the physical V2 Pro. If the SUNMI service is unavailable, the app reports a connection error rather than claiming a successful print.
+
+
+Cloud build note: GitHub Actions builds this Android package from the feature branch; install the generated debug APK on the SUNMI V2 Pro for hardware validation.
