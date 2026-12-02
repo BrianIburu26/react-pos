@@ -377,3 +377,65 @@ body {
     border-color: var(--pos-border);
   }
 }
+
+
+/* Shared viewport and touch-layout safeguards for every route. */
+html {
+  min-width: 320px;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body,
+#root,
+.app-shell {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.app-shell :is(img, video, canvas, iframe) {
+  max-width: 100%;
+}
+
+.app-shell :is(input, select, textarea, button) {
+  font: inherit;
+}
+
+.app-shell :is(input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.app-shell :is(table) {
+  max-width: 100%;
+}
+
+@media (max-width: 600px) {
+  .app-shell {
+    min-height: 100svh;
+  }
+
+  .app-shell :is(input, select, textarea) {
+    font-size: 16px;
+  }
+
+  .app-shell :is(dialog, [role="dialog"]) {
+    max-width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+    overflow: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *,
+  .app-shell *::before,
+  .app-shell *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
