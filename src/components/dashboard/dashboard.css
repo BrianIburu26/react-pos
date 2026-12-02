@@ -9143,102 +9143,35 @@
 .dashboard-notification-panel :is(p, a),
 .dashboard-performance :is(dt, dd) { overflow-wrap: anywhere; }
 
-.dashboard-layout.installed-pos {
-  grid-template-columns: minmax(0, 1fr);
-  min-height: 100dvh;
-}
-.installed-pos .dashboard-main {
-  max-width: 78rem;
-  margin-inline: auto;
-  padding: 0 clamp(.75rem, 3vw, 2rem) calc(6rem + env(safe-area-inset-bottom));
-}
-.installed-pos .dashboard-topbar {
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: .45rem;
-}
-.installed-pos .dashboard-topbar-controls { display: none; }
-.installed-pos .dashboard-topbar > :last-child { grid-column: auto; }
-.installed-pos .dashboard-sidebar {
-  position: fixed;
-  inset: 0 auto 0 0;
-  z-index: 90;
-  width: min(18rem, 90vw);
-  height: 100dvh;
-  padding-bottom: max(1rem, env(safe-area-inset-bottom));
-  visibility: hidden;
-  transform: translateX(-100%);
-}
-.installed-pos .dashboard-sidebar.is-open { visibility: visible; transform: none; }
-.installed-pos .dashboard-sidebar-backdrop {
-  display: block;
-  position: fixed;
-  inset: 0;
-  z-index: 89;
-  background: #08162780;
-}
-.installed-pos-navigation {
-  position: fixed;
-  inset: auto 0 0;
-  z-index: 25;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: .2rem;
-  padding: .35rem max(.5rem, env(safe-area-inset-right))
-    max(.4rem, env(safe-area-inset-bottom)) max(.5rem, env(safe-area-inset-left));
-  border-top: 1px solid var(--pos-border);
-  background: var(--pos-surface);
-  box-shadow: 0 -4px 18px #101e301a;
-}
-.installed-pos-navigation :is(a, button) {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: .2rem;
-  min-height: 50px;
-  padding: .25rem;
-  border: 0;
-  border-radius: .55rem;
-  background: transparent;
-  color: var(--pos-muted);
-  font-size: .75rem;
-  font-weight: 650;
-  text-decoration: none;
-  cursor: pointer;
-}
-.installed-pos-navigation :is(a, button):hover { background: var(--pos-surface-soft); }
-.installed-pos-navigation :is([data-active="true"], [aria-expanded="true"]) {
-  background: light-dark(#e4f1fb, #24445c);
-  color: light-dark(#164e73, #dbf0ff);
-}
-.installed-pos-navigation :focus-visible { outline: 2px solid var(--pos-teal); outline-offset: -2px; }
-
-.installed-pos .dashboard-sidebar-close { display: grid; place-items: center; }
 
 
-/* Application-wide responsive hardening: apply to every dashboard route. */
-.dashboard-layout,
-.dashboard-layout * {
+/* ---------------------------------------------------------
+   Responsive refinement
+   Keep the same navigation and visual hierarchy in Chrome
+   and installed PWA. Prefer clean spacing over forced wraps.
+---------------------------------------------------------- */
+
+.dashboard-main {
+  min-width: 0;
+  width: 100%;
+}
+
+.dashboard-topbar > div:last-child {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.dashboard-main :is(.dashboard-panel, .dashboard-summary-card, .dashboard-profit-card, .inventory-panel, .customers-panel, .services-panel) {
   min-width: 0;
 }
 
-.dashboard-main,
-.dashboard-main > *,
-.dashboard-main :is(section, article, main, form) {
-  max-width: 100%;
-}
-
-.dashboard-main :is(input, select, textarea) {
-  max-width: 100%;
-}
-
-.dashboard-main :is(button, a) {
-  overflow-wrap: anywhere;
-}
-
-.dashboard-main :is([class*="table-wrap"], [class*="table-container"], [class*="table-scroll"], .inventory-table-wrap, .team-members-table-wrap) {
+.dashboard-main :is(.inventory-table-wrap, .customers-table-wrap, .reports-products-table-wrap, .team-members-table-wrap, .sales-history-table-wrap, [class$="-table-wrap"]) {
   max-width: 100%;
   overflow-x: auto;
-  overscroll-behavior-inline: contain;
+  overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -9246,116 +9179,328 @@
   max-width: 100%;
 }
 
-.dashboard-main :is(img, svg, canvas, video) {
-  max-width: 100%;
-}
-
-.dashboard-main :is(.dashboard-panel, .dashboard-summary-card, .settings-card, .reports-card, .inventory-panel, .customers-panel) {
+.dashboard-main :is(input, select, textarea) {
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1100px) {
+  .dashboard-layout {
+    grid-template-columns: 224px minmax(0, 1fr);
+  }
+
   .dashboard-main {
-    padding-inline: clamp(10px, 3vw, 18px);
-    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    padding-inline: 20px;
   }
 
-  .dashboard-main :is(.dashboard-summary-grid, .reports-summary-grid, .dashboard-insights-grid, .reports-content-grid, .reports-support-grid, .settings-fields-grid, .category-stat-grid, .service-stat-grid) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .dashboard-main :is(.dashboard-panel-heading, .inventory-header, .reports-toolbar) {
-    flex-wrap: wrap;
+  .dashboard-topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 12px;
   }
 
-  .dashboard-main :is(.dashboard-panel-heading > *, .inventory-header > *, .reports-toolbar > *) {
-    min-width: 0;
-    max-width: 100%;
+  .dashboard-topbar > div:last-child {
+    grid-column: auto;
   }
 
-  .dashboard-main :is(.dashboard-panel-heading input, .inventory-header input, .reports-toolbar input, .dashboard-search input) {
-    width: 100%;
-    min-width: 0;
+  .dashboard-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .dashboard-main :is(.settings-security-card, .settings-row, .dashboard-welcome, .dashboard-performance-body) {
-    min-width: 0;
-  }
-
-  .dashboard-main :is(.dashboard-dialog, .product-dialog, .customer-dialog, .service-dialog, .security-drawer) {
-    width: min(100%, calc(100vw - 24px));
-    max-width: calc(100vw - 24px);
+  .reports-content-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 900px) {
+  .dashboard-layout {
+    display: block;
+    min-height: 100dvh;
+  }
+
   .dashboard-main {
-    padding-inline: 10px;
+    padding: 0 20px calc(28px + env(safe-area-inset-bottom));
   }
 
-  .dashboard-main :is(.dashboard-summary-grid, .reports-summary-grid, .dashboard-insights-grid, .reports-content-grid, .reports-support-grid, .settings-fields-grid, .category-stat-grid, .service-stat-grid) {
+  .dashboard-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    min-height: 64px;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 12px;
+    background: var(--pos-page);
+  }
+
+  .dashboard-topbar-title {
+    font-size: .98rem;
+  }
+
+  .dashboard-topbar > div:last-child {
+    gap: 8px;
+  }
+
+  .dashboard-sidebar {
+    width: min(320px, 88vw);
+    padding: 18px 14px max(18px, env(safe-area-inset-bottom));
+    box-shadow: 18px 0 50px rgb(10 24 38 / 20%);
+  }
+
+  .dashboard-sidebar-backdrop {
+    background: rgb(7 19 32 / 52%);
+    backdrop-filter: blur(4px);
+  }
+
+  .dashboard-welcome {
+    margin-top: 18px;
+    border-radius: 20px;
+  }
+
+  .dashboard-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-insights-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .dashboard-main :is(.dashboard-panel, .inventory-panel, .customers-panel, .sales-checkout-panel, .sales-history-panel) {
-    padding: 12px;
-    border-radius: 13px;
-  }
-
-  .dashboard-main :is(.dashboard-panel-heading, .inventory-header, .reports-toolbar) {
-    align-items: stretch;
-  }
-
-  .dashboard-main :is(.dashboard-panel-heading button, .inventory-header button, .reports-toolbar button) {
-    max-width: 100%;
-  }
-
-  .dashboard-main :is(input, select, textarea) {
-    font-size: 16px;
-  }
-
-  .dashboard-main :is(.customer-form, .product-form, .settings-fields-grid) {
+  .sales-pos-layout {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .dashboard-main :is(.customer-form-actions, .sales-checkout-actions, .reports-download-actions) {
-    flex-wrap: wrap;
+  .sales-cart-panel {
+    position: static;
   }
 
-  .dashboard-main :is(.customer-form-actions button, .reports-download-actions button) {
-    flex: 1 1 100%;
-  }
-
-  .dashboard-main :is(.dashboard-summary-card strong, .dashboard-performance dd, .reports-summary-card strong) {
-    overflow-wrap: anywhere;
-  }
-
-  .dashboard-main :is(.dashboard-dialog, .product-dialog, .customer-dialog, .service-dialog) {
-    max-height: calc(100dvh - 20px);
-    overflow-y: auto;
+  .reports-content-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 600px) {
   .dashboard-main {
-    padding-inline: 8px;
+    padding-inline: 14px;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
   }
 
-  .dashboard-main :is(.sales-line-grid, .sales-checkout-panel .sales-line-grid) {
-    grid-template-columns: minmax(0, 1fr);
+  .dashboard-topbar {
+    min-height: 60px;
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    gap: 9px;
   }
 
-  .dashboard-main :is(.sales-line-grid > *, .sales-checkout-panel .sales-line-grid > *) {
-    grid-column: 1 / -1;
+  .dashboard-topbar-controls {
+    gap: 0;
   }
 
-  .dashboard-main :is(.dashboard-topbar, .dashboard-topbar-controls) {
+  .dashboard-mobile-menu {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+  }
+
+  .dashboard-topbar-title {
+    font-size: .9rem;
+  }
+
+  .dashboard-topbar > div:last-child {
     gap: 6px;
   }
 
-  .dashboard-main :is(button, .dashboard-action-button) {
+  .dashboard-topbar-account {
+    min-height: 38px;
+    padding: 4px 6px !important;
+    gap: 4px !important;
+  }
+
+  .dashboard-topbar-account > span:nth-child(2),
+  .dashboard-topbar-account > svg {
+    display: none;
+  }
+
+  .dashboard-topbar-account > span:first-child {
+    width: 30px;
+    height: 30px;
+  }
+
+  .dashboard-notification-trigger,
+  .dashboard-topbar > div:last-child > button {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    padding: 0;
+  }
+
+  .dashboard-welcome {
+    gap: 14px;
+    margin-top: 14px;
+    padding: 20px;
+    border-radius: 18px;
+  }
+
+  .dashboard-welcome h1 {
+    font-size: clamp(1.35rem, 5vw, 1.7rem);
+    line-height: 1.2;
+  }
+
+  .dashboard-welcome p {
+    font-size: .9rem;
+    line-height: 1.55;
+  }
+
+  .dashboard-summary-grid,
+  .dashboard-profit-values {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .dashboard-summary-card,
+  .dashboard-panel,
+  .dashboard-profit-card,
+  .inventory-panel,
+  .customers-panel,
+  .services-panel {
+    padding: 15px;
+    border-radius: 16px;
+  }
+
+  .dashboard-summary-card {
+    min-height: 112px;
+  }
+
+  .dashboard-summary-card strong {
+    font-size: clamp(1rem, 4vw, 1.3rem);
+  }
+
+  .dashboard-panel-heading {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .dashboard-panel-heading h2 {
+    font-size: 1rem;
+  }
+
+  .dashboard-main :is(.inventory-header, .customers-header, .categories-header, .services-header, .reports-toolbar) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .dashboard-main :is(.inventory-header > *, .customers-header > *, .categories-header > *, .services-header > *, .reports-toolbar > *) {
+    min-width: 0;
     max-width: 100%;
+  }
+
+  .dashboard-main :is(.inventory-search, .customers-search, .categories-search, .reports-toolbar input, .reports-toolbar select) {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .dashboard-main :is(.inventory-add-button, .categories-add-button) {
+    width: 100%;
+  }
+
+  .dashboard-main :is(.sales-line-items, .sales-cart-panel) {
+    border-radius: 16px;
+  }
+
+  .sales-line-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sales-line-field {
+    min-width: 0;
+  }
+
+  .dashboard-main :is(.product-dialog-backdrop, .category-dialog-backdrop, .customer-dialog-backdrop) {
+    align-items: end;
+    padding: 10px;
+  }
+
+  .dashboard-main :is(.product-dialog, .category-dialog, .customer-dialog, .team-member-dialog) {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
+    border-radius: 18px 18px 14px 14px;
+  }
+
+  .dashboard-main :is(.product-form, .customer-form, .settings-fields-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-main :is(.product-form button, .delete-dialog-actions button, .category-form-actions button) {
+    width: 100%;
+  }
+
+  .dashboard-main :is(.inventory-pagination, .pagination-controls, .sales-history-pagination) {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dashboard-main :is(.reports-summary-grid, .category-stat-grid, .service-stat-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-performance-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-data-notice {
+    left: 10px;
+    right: 10px;
+    width: auto;
+  }
+}
+
+@media (max-width: 380px) {
+  .dashboard-main {
+    padding-inline: 11px;
+  }
+
+  .dashboard-topbar {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 7px;
+  }
+
+  .dashboard-mobile-menu,
+  .dashboard-notification-trigger {
+    width: 36px;
+    height: 36px;
+  }
+
+  .dashboard-topbar-title {
+    font-size: .84rem;
+  }
+
+  .dashboard-summary-grid,
+  .dashboard-profit-values,
+  .dashboard-main :is(.reports-summary-grid, .category-stat-grid, .service-stat-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-summary-card {
+    min-height: 96px;
+  }
+
+  .sales-line-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sales-line-field:nth-child(2),
+  .sales-remove-button {
+    grid-column: 1;
+  }
+
+  .sales-remove-button {
+    justify-self: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-sidebar,
+  .dashboard-layout,
+  .dashboard-nav-item {
+    transition: none !important;
   }
 }
