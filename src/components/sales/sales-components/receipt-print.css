@@ -1,0 +1,107 @@
+/* Thermal receipt layout for Chrome's Android print dialog and installed PWA. */
+@media print {
+  @page {
+    margin: 2mm;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .receipt-overlay,
+  .receipt-overlay * {
+    visibility: visible !important;
+  }
+
+  .receipt-overlay {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #fff !important;
+  }
+
+  .receipt-dialog {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+
+  .receipt-dialog-toolbar,
+  .receipt-pdf-error,
+  .receipt-actions,
+  .receipt-close,
+  .receipt-print-button,
+  .receipt-save-button {
+    display: none !important;
+  }
+
+  .receipt-paper {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: #000 !important;
+    background: #fff !important;
+    break-inside: avoid;
+  }
+
+  .receipt-paper-58mm {
+    max-width: 54mm !important;
+  }
+
+  .receipt-paper-80mm {
+    max-width: 76mm !important;
+  }
+
+  .receipt-paper *,
+  .receipt-paper *::before,
+  .receipt-paper *::after {
+    color: #000 !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .receipt-paper-accent,
+  .receipt-brand-mark,
+  .receipt-paid-badge {
+    border-color: #000 !important;
+  }
+
+  .receipt-item,
+  .receipt-meta p,
+  .receipt-total,
+  .receipt-footer {
+    break-inside: avoid;
+  }
+}
