@@ -9213,3 +9213,149 @@
 .installed-pos-navigation :focus-visible { outline: 2px solid var(--pos-teal); outline-offset: -2px; }
 
 .installed-pos .dashboard-sidebar-close { display: grid; place-items: center; }
+
+
+/* Application-wide responsive hardening: apply to every dashboard route. */
+.dashboard-layout,
+.dashboard-layout * {
+  min-width: 0;
+}
+
+.dashboard-main,
+.dashboard-main > *,
+.dashboard-main :is(section, article, main, form) {
+  max-width: 100%;
+}
+
+.dashboard-main :is(input, select, textarea) {
+  max-width: 100%;
+}
+
+.dashboard-main :is(button, a) {
+  overflow-wrap: anywhere;
+}
+
+.dashboard-main :is([class*="table-wrap"], [class*="table-container"], [class*="table-scroll"], .inventory-table-wrap, .team-members-table-wrap) {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dashboard-main :is(table) {
+  max-width: 100%;
+}
+
+.dashboard-main :is(img, svg, canvas, video) {
+  max-width: 100%;
+}
+
+.dashboard-main :is(.dashboard-panel, .dashboard-summary-card, .settings-card, .reports-card, .inventory-panel, .customers-panel) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .dashboard-main {
+    padding-inline: clamp(10px, 3vw, 18px);
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .dashboard-main :is(.dashboard-summary-grid, .reports-summary-grid, .dashboard-insights-grid, .reports-content-grid, .reports-support-grid, .settings-fields-grid, .category-stat-grid, .service-stat-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-main :is(.dashboard-panel-heading, .inventory-header, .reports-toolbar) {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .dashboard-main :is(.dashboard-panel-heading > *, .inventory-header > *, .reports-toolbar > *) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .dashboard-main :is(.dashboard-panel-heading input, .inventory-header input, .reports-toolbar input, .dashboard-search input) {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dashboard-main :is(.settings-security-card, .settings-row, .dashboard-welcome, .dashboard-performance-body) {
+    min-width: 0;
+  }
+
+  .dashboard-main :is(.dashboard-dialog, .product-dialog, .customer-dialog, .service-dialog, .security-drawer) {
+    width: min(100%, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+  }
+}
+
+@media (max-width: 520px) {
+  .dashboard-main {
+    padding-inline: 10px;
+  }
+
+  .dashboard-main :is(.dashboard-summary-grid, .reports-summary-grid, .dashboard-insights-grid, .reports-content-grid, .reports-support-grid, .settings-fields-grid, .category-stat-grid, .service-stat-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-main :is(.dashboard-panel, .inventory-panel, .customers-panel, .sales-checkout-panel, .sales-history-panel) {
+    padding: 12px;
+    border-radius: 13px;
+  }
+
+  .dashboard-main :is(.dashboard-panel-heading, .inventory-header, .reports-toolbar) {
+    align-items: stretch;
+  }
+
+  .dashboard-main :is(.dashboard-panel-heading button, .inventory-header button, .reports-toolbar button) {
+    max-width: 100%;
+  }
+
+  .dashboard-main :is(input, select, textarea) {
+    font-size: 16px;
+  }
+
+  .dashboard-main :is(.customer-form, .product-form, .settings-fields-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-main :is(.customer-form-actions, .sales-checkout-actions, .reports-download-actions) {
+    flex-wrap: wrap;
+  }
+
+  .dashboard-main :is(.customer-form-actions button, .reports-download-actions button) {
+    flex: 1 1 100%;
+  }
+
+  .dashboard-main :is(.dashboard-summary-card strong, .dashboard-performance dd, .reports-summary-card strong) {
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-main :is(.dashboard-dialog, .product-dialog, .customer-dialog, .service-dialog) {
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 360px) {
+  .dashboard-main {
+    padding-inline: 8px;
+  }
+
+  .dashboard-main :is(.sales-line-grid, .sales-checkout-panel .sales-line-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-main :is(.sales-line-grid > *, .sales-checkout-panel .sales-line-grid > *) {
+    grid-column: 1 / -1;
+  }
+
+  .dashboard-main :is(.dashboard-topbar, .dashboard-topbar-controls) {
+    gap: 6px;
+  }
+
+  .dashboard-main :is(button, .dashboard-action-button) {
+    max-width: 100%;
+  }
+}
