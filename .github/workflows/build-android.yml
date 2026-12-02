@@ -63,7 +63,7 @@ jobs:
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           content = manifest.read_text()
           if "woyou.aidlservice.jiuiv5" not in content:
-              content = content.replace("</manifest>", '    <queries>\\n        <package android:name="woyou.aidlservice.jiuiv5" />\\n    </queries>\\n</manifest>')
+              content = content.replace("</manifest>", '    <queries>\n        <package android:name="woyou.aidlservice.jiuiv5" />\n    </queries>\n</manifest>')
           manifest.write_text(content)
           gradle = Path("android/app/build.gradle")
           text = gradle.read_text()
@@ -73,7 +73,7 @@ jobs:
               if marker not in text:
                   raise SystemExit("Could not find app dependencies block in build.gradle")
               start = text.index(marker) + len(marker)
-              text = text[:start] + "\\n" + dependency + text[start:]
+              text = text[:start] + "\n" + dependency + text[start:]
           gradle.write_text(text)
           PY
 
