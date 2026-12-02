@@ -77,3 +77,365 @@ body {
     color-scheme: dark;
   }
 }
+
+
+/* Dark-theme contrast fixes for surfaces that previously used fixed light colours. */
+.app-shell[data-theme="dark"] .dashboard-layout {
+  --pos-page: #0b1220;
+  --pos-surface: #151f30;
+  --pos-surface-soft: #1b293d;
+  --pos-ink: #f3f6fb;
+  --pos-muted: #bdc9d8;
+  --pos-border: #34445b;
+  --pos-teal: #42c5d5;
+  --pos-teal-dark: #65d6e2;
+  --pos-navy: #d9eaf0;
+}
+
+.app-shell[data-theme="dark"] .dashboard-layout :is(
+  .dashboard-panel,
+  .dashboard-summary-card,
+  .inventory-table-wrap,
+  .team-members-table-wrap,
+  .team-stat-card,
+  .team-role-card,
+  .team-member-dialog,
+  .cashier-actions,
+  .shift-closeout-channels > section,
+  .shift-live-transactions,
+  .shift-last-saved
+) {
+  background-color: var(--pos-surface);
+  color: var(--pos-ink);
+  border-color: var(--pos-border);
+}
+
+.app-shell[data-theme="dark"] .dashboard-layout :is(
+  .inventory-table th,
+  .team-members-table th,
+  .sales-history-table th,
+  .shift-paged-table .inventory-pagination
+) {
+  background: var(--pos-surface-soft);
+  color: var(--pos-muted);
+  border-color: var(--pos-border);
+}
+
+.app-shell[data-theme="dark"] .dashboard-layout :is(
+  .inventory-table td,
+  .team-members-table td,
+  .sales-history-table td,
+  .dashboard-panel-heading h2,
+  .dashboard-summary-card strong,
+  .team-stat-card strong,
+  .team-role-card h4,
+  .team-member-form label,
+  .team-member-dialog h2
+) {
+  color: var(--pos-ink);
+}
+
+.app-shell[data-theme="dark"] .dashboard-layout :is(
+  .inventory-table th,
+  .inventory-table td,
+  .team-members-table th,
+  .team-members-table td,
+  .sales-history-table th,
+  .sales-history-table td
+) {
+  border-color: var(--pos-border);
+}
+
+.app-shell[data-theme="dark"] .dashboard-layout :is(
+  .inventory-table tbody tr:hover,
+  .team-members-table tbody tr:hover
+) {
+  background: var(--pos-hover);
+}
+
+.app-shell[data-theme="dark"] .dashboard-layout :is(
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea,
+  .inventory-search,
+  .team-role-select,
+  .team-member-form input,
+  .team-member-form select,
+  .closeout-status-filter,
+  .shift-closeout :is(input, textarea)
+) {
+  border-color: var(--pos-border);
+  background-color: var(--pos-input);
+  color: var(--pos-ink);
+  color-scheme: dark;
+}
+
+.app-shell[data-theme="dark"] .dashboard-layout :is(
+  input,
+  textarea,
+  select
+)::placeholder {
+  color: #9eacc0;
+  opacity: 1;
+}
+
+.app-shell[data-theme="dark"] .dashboard-layout :is(
+  .dashboard-profit-card,
+  .dashboard-panel-badge,
+  .team-access-notice,
+  .team-member-status.is-active,
+  .team-member-status.is-draft,
+  .team-stat-green > span,
+  .team-stat-gold > span,
+  .sale-return-note
+) {
+  border-color: var(--pos-border);
+  background: var(--pos-surface-soft);
+  color: var(--pos-ink);
+}
+
+.app-shell[data-theme="dark"] .dashboard-layout :is(
+  .dashboard-profit-heading h2,
+  .dashboard-profit-heading p,
+  .dashboard-profit-heading > span,
+  .profit-value span,
+  .profit-value strong,
+  .profit-value.net strong,
+  .dashboard-panel-badge,
+  .team-access-notice
+) {
+  color: var(--pos-ink);
+}
+
+.app-shell[data-theme="dark"] .dashboard-layout :is(
+  .team-dialog-header,
+  .team-dialog-preview-note,
+  .cashier-actions-form fieldset label,
+  .shift-closeout-channels > section,
+  .shift-last-saved
+) {
+  background: var(--pos-surface-soft);
+  color: var(--pos-ink);
+  border-color: var(--pos-border);
+}
+
+.app-shell[data-theme="dark"] .dashboard-layout :is(
+  .team-remove-button,
+  .team-delete-button
+) {
+  border-color: #754747;
+  background: #39272d;
+  color: #ffb8b3;
+}
+
+.app-shell[data-theme="dark"] .dashboard-layout :is(
+  .team-remove-button:hover,
+  .team-delete-button:hover
+) {
+  background: #4a2c32;
+  color: #ffd0cb;
+}
+
+.app-shell[data-theme="dark"] .dashboard-layout :is(
+  .team-member-avatar,
+  .team-role-icon,
+  .team-dialog-title-row > span,
+  .cashier-actions-heading > span
+) {
+  background: #233c50;
+  color: #a8e8ef;
+}
+
+.app-shell[data-theme="dark"] .dashboard-layout :is(
+  button:not(.dashboard-nav-item):not(.team-add-button):not(.team-submit-button)
+):not(.dashboard-sidebar button) {
+  color: inherit;
+}
+
+.app-shell[data-theme="dark"] .dashboard-layout :is(
+  .team-cancel-button,
+  .team-dialog-close,
+  .team-remove-button,
+  .team-delete-button
+) {
+  border-color: var(--pos-border);
+  background: var(--pos-surface-soft);
+  color: var(--pos-ink);
+}
+
+.app-shell[data-theme="dark"] .dashboard-layout :is(
+  .team-owner-note,
+  .team-section-heading > span,
+  .team-access-header > div > p:last-child,
+  .team-member-identity small,
+  .team-dialog-title-row small,
+  .team-remove-copy
+) {
+  color: var(--pos-muted);
+}
+
+.app-shell[data-theme="dark"] .dashboard-layout .shift-closeout .sales-history-table th,
+.app-shell[data-theme="dark"] .dashboard-layout .shift-closeout .sales-history-table td {
+  background: var(--pos-surface);
+  color: var(--pos-ink);
+  border-color: var(--pos-border);
+}
+
+.app-shell[data-theme="dark"] .dashboard-layout .shift-closeout .sales-history-table th {
+  background: var(--pos-surface-soft);
+  color: var(--pos-muted);
+}
+
+@media (prefers-color-scheme: dark) {
+  .app-shell[data-theme="system"] .dashboard-layout {
+    --pos-page: #0b1220;
+    --pos-surface: #151f30;
+    --pos-surface-soft: #1b293d;
+    --pos-ink: #f3f6fb;
+    --pos-muted: #bdc9d8;
+    --pos-border: #34445b;
+    --pos-teal: #42c5d5;
+    --pos-teal-dark: #65d6e2;
+    --pos-navy: #d9eaf0;
+  }
+
+  .app-shell[data-theme="system"] .dashboard-layout :is(
+    .dashboard-panel,
+    .dashboard-summary-card,
+    .inventory-table-wrap,
+    .team-members-table-wrap,
+    .team-stat-card,
+    .team-role-card,
+    .team-member-dialog,
+    .cashier-actions,
+    .shift-closeout-channels > section,
+    .shift-live-transactions,
+    .shift-last-saved
+  ) {
+    background-color: var(--pos-surface);
+    color: var(--pos-ink);
+    border-color: var(--pos-border);
+  }
+
+  .app-shell[data-theme="system"] .dashboard-layout :is(
+    .inventory-table th,
+    .team-members-table th,
+    .sales-history-table th,
+    .shift-paged-table .inventory-pagination
+  ) {
+    background: var(--pos-surface-soft);
+    color: var(--pos-muted);
+    border-color: var(--pos-border);
+  }
+
+  .app-shell[data-theme="system"] .dashboard-layout :is(
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea,
+    .inventory-search,
+    .team-role-select,
+    .team-member-form input,
+    .team-member-form select,
+    .closeout-status-filter,
+    .shift-closeout :is(input, textarea)
+  ) {
+    border-color: var(--pos-border);
+    background-color: var(--pos-input);
+    color: var(--pos-ink);
+    color-scheme: dark;
+  }
+
+  .app-shell[data-theme="system"] .dashboard-layout :is(
+    .dashboard-profit-card,
+    .dashboard-panel-badge,
+    .team-access-notice,
+    .team-member-status.is-active,
+    .team-member-status.is-draft,
+    .team-stat-green > span,
+    .team-stat-gold > span,
+    .sale-return-note,
+    .team-dialog-header,
+    .team-dialog-preview-note,
+    .cashier-actions-form fieldset label
+  ) {
+    border-color: var(--pos-border);
+    background: var(--pos-surface-soft);
+    color: var(--pos-ink);
+  }
+
+  .app-shell[data-theme="system"] .dashboard-layout :is(
+    .inventory-table td,
+    .team-members-table td,
+    .sales-history-table td,
+    .dashboard-panel-heading h2,
+    .dashboard-summary-card strong,
+    .team-stat-card strong,
+    .team-role-card h4,
+    .team-member-form label
+  ) {
+    color: var(--pos-ink);
+    border-color: var(--pos-border);
+  }
+}
+
+
+/* Shared viewport and touch-layout safeguards for every route. */
+html {
+  min-width: 320px;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body,
+#root,
+.app-shell {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.app-shell :is(img, video, canvas, iframe) {
+  max-width: 100%;
+}
+
+.app-shell :is(input, select, textarea, button) {
+  font: inherit;
+}
+
+.app-shell :is(input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.app-shell :is(table) {
+  max-width: 100%;
+}
+
+@media (max-width: 600px) {
+  .app-shell {
+    min-height: 100svh;
+  }
+
+  .app-shell :is(input, select, textarea) {
+    font-size: 16px;
+  }
+
+  .app-shell :is(dialog, [role="dialog"]) {
+    max-width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+    overflow: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *,
+  .app-shell *::before,
+  .app-shell *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

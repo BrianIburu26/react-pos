@@ -1,5 +1,3 @@
-import InstalledNavigation from "./installed-navigation";
-import { useInstalledApp } from "../../app/installed-app.js";
 import requestWorkspaceApi from "../../api/workspace.js";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -13,7 +11,6 @@ import { getAdminAccess } from "../../api/admin.js";
 
 function Dashboard({ theme, onThemeChange, user, username, onSignOut }) {
   const navigate = useNavigate();
-  const installed = useInstalledApp();
   const location = useLocation();
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -87,7 +84,6 @@ function Dashboard({ theme, onThemeChange, user, username, onSignOut }) {
     dashboardPages.find((item) => item.path === location.pathname) ??
     dashboardNavigation[0];
 
-  const showInstalledLayout = installed && !isPlatformAdmin && !isAdminRoute;
 
   function handleNavigate(path) {
     navigate(path);
@@ -101,9 +97,7 @@ function Dashboard({ theme, onThemeChange, user, username, onSignOut }) {
 
   return (
     <div
-      className={`dashboard-layout ${
-        showInstalledLayout ? "installed-pos" : isSidebarCollapsed ? "sidebar-collapsed" : ""
-      }`}
+      className={`dashboard-layout ${isSidebarCollapsed ? "sidebar-collapsed" : ""}`}
       data-theme={theme}
     >
       <Sidebar
@@ -156,10 +150,6 @@ function Dashboard({ theme, onThemeChange, user, username, onSignOut }) {
 
         <DashboardRoute activePage={activePage} username={username} />
       </main>
-      {showInstalledLayout && (
-        <InstalledNavigation pathname={location.pathname} menuOpen={isSidebarOpen}
-          onToggleMenu={() => setIsSidebarOpen((open) => !open)} />
-      )}
     </div>
   );
 }
