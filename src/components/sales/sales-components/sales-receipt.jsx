@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import usePosData from "../../../contexts/use-pos-data";
 import { formatCurrency } from "../../../format-currency.js";
+import { isSunmiNativeApp, printSunmiText } from "../../../native/sunmi-printer.js";
 
 function formatPaymentMethod(method) {
   return String(method || "cash")
@@ -20,6 +21,8 @@ function formatPaymentMethod(method) {
 function SalesReceipt({ sale, onClose }) {
   const { businessSettings } = usePosData();
   const [pdfError, setPdfError] = useState("");
+  const [printError, setPrintError] = useState("");
+  const [isPrinting, setIsPrinting] = useState(false);
   const saleDate = new Date(sale.completedAt).toLocaleString("en-KE", {
     dateStyle: "medium",
     timeStyle: "short",
@@ -32,6 +35,18 @@ function SalesReceipt({ sale, onClose }) {
     (total, item) => total + Number(item.quantity || 0),
     0,
   );
+
+  async function handlePrint() {
+    setPrintError("");
+    if (!isSunmiNativeApp()) { window.print(); return; }
+    setIsPrinting(true);
+    const rows = [businessSettings.businessName || "Counter POS", "Receipt: " + sale.receiptNumber, saleDate, "Customer: " + (sale.customerName || "Walk-in customer"), "Payment: " + formatPaymentMethod(sale.paymentMethod), "--------------------------------"];
+    if (!sale.installment) sale.items.forEach((item) => rows.push(item.name, item.quantity + " x " + formatCurrency(item.unitPrice, businessSettings.currencySymbol) + " = " + formatCurrency(item.lineTotal, businessSettings.currencySymbol)));
+    rows.push("--------------------------------", "TOTAL: " + formatCurrency(sale.total, businessSettings.currencySymbol), balance > 0 ? "BALANCE: " + formatCurrency(balance, businessSettings.currencySymbol) : "PAID", "Thank you for shopping with us!");
+    try { await printSunmiText(rows.join("\\n")); }
+    catch (error) { setPrintError(error?.message || "Could not communicate with the SUNMI printer."); }
+    finally { setIsPrinting(false); }
+  }
 
   async function handleSavePdf() {
     setPdfError("");
@@ -68,10 +83,10 @@ function SalesReceipt({ sale, onClose }) {
             <button
               className="receipt-print-button"
               type="button"
-              onClick={() => window.print()}
+              onClick={handlePrint} disabled={isPrinting}
             >
               <Printer size={16} aria-hidden="true" />
-              Print
+              {isPrinting ? "Printing…" : "Print"}
             </button>
 
             <button
@@ -94,9 +109,9 @@ function SalesReceipt({ sale, onClose }) {
           </div>
         </header>
 
-        {pdfError && (
+        {(pdfError || printError) && (
           <p className="receipt-pdf-error" role="alert">
-            {pdfError}
+            {printError || pdfError}
           </p>
         )}
 
