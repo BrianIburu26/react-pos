@@ -1,0 +1,4 @@
+<!-- Merge this package visibility declaration into the generated AndroidManifest.xml. -->
+<queries>
+    <package android:name="woyou.aidlservice.jiuiv5" />
+</queries>
